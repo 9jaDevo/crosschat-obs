@@ -205,6 +205,32 @@ def test_a_removal_that_cannot_be_saved_says_so(home, monkeypatch):
     run(serving(test))
 
 
+def test_a_removal_that_could_not_be_saved_is_saved_once_the_disk_lets_it(home, monkeypatch):
+    home()
+    real, tries = hub.config_file.replace_file, []
+
+    def busy(path, data):
+        tries.append(path)
+        if len(tries) < 3:
+            raise PermissionError(13, "Permission denied")
+        real(path, data)
+
+    async def test(port):
+        code, _ = hub.DEV.start_pairing()
+        hub.DEV.pair(code, "Phone")
+        hub.DEV.save()
+        monkeypatch.setattr(hub, "DEVICES_RETRY", 0.05)
+        monkeypatch.setattr(hub.config_file, "replace_file", busy)
+        answer = json.loads((await post(port, "/devices/revoke", {"id": hub.DEV.listing()[0]["id"]}))[2])
+        assert answer["ok"] is False and "keeps trying" in answer["why"] and len(hub.Devices(hub.DEV.path).devices) == 1
+        for _ in range(200):
+            if not hub.DEV.unsaved and not hub.saving_devices:
+                break
+            await asyncio.sleep(0.02)
+        assert len(tries) == 3 and hub.Devices(hub.DEV.path).devices == [] and not hub.saving_devices
+    run(serving(test))
+
+
 # ---- replies and moderation as jobs -------------------------------------------------------------------------
 def test_replies_go_through_the_executor(home):
     home()

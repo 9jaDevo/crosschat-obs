@@ -47,7 +47,11 @@ class Devices:
         """Write the list, when something in it has changed. The hub does it away from the chat, one save at a time: a save
         begun before a device was removed must not end after the removal's own, or the device would be back at the next start."""
         self.unsaved = False
-        config_file.replace_file(self.path, json.dumps({"devices": self.devices}, indent=1))
+        try:
+            config_file.replace_file(self.path, json.dumps({"devices": self.devices}, indent=1))
+        except OSError:
+            self.unsaved = True
+            raise
 
     def listing(self):
         return [{k: d.get(k) for k in ("id", "name", "created", "last_seen")} for d in self.devices]

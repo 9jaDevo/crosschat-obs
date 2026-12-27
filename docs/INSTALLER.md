@@ -40,7 +40,7 @@ Two things only you can remove: the script in OBS (*Tools → Scripts*, select i
 & "$env:LOCALAPPDATA\CrossChat\uninstall.exe" /S       # removes; keeps settings and themes in Documents\CrossChat backup
 ```
 
-Setup ends with exit code 0 when CrossChat is installed. It ends with 2 when one of its files is in use and can't be replaced: close CrossChat and OBS, then run it again.
+Setup ends with exit code 0 when CrossChat is installed. It ends with 2 when another program is using one of CrossChat's files. The CrossChat you had is still there then: close that program and run setup again.
 
 ## Checking a download
 

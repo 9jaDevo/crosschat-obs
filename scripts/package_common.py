@@ -54,13 +54,24 @@ def stamp():
         sys.exit("Run this in a clone of the repository, or set SOURCE_DATE_EPOCH to the release's time")
 
 
+def git(folder, *words):
+    return subprocess.run(["git", "-C", folder, *words], capture_output=True, check=True).stdout.decode("utf-8")
+
+
 def sources(folder):
-    """(path inside `folder`, file on disk) for every source file in it, sorted. Git says which those are, so nothing that
-    happens to lie there gets in a download; without git, everything but what is known to be left behind."""
+    """(path inside `folder`, file on disk) for every source file in it, sorted. In a clone, git says which those are, and
+    a stray file stops the build: it would make the download another one than the commit's. In sources from an archive
+    (which may lie inside some other project's clone), everything but what is known to be left behind."""
     try:
-        listed = subprocess.run(["git", "-C", folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-                                capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+        clone = os.path.samefile(git(folder, "rev-parse", "--show-toplevel").strip(), os.path.dirname(os.path.abspath(folder)))
     except (OSError, subprocess.CalledProcessError):
+        clone = False
+    if clone:
+        listed = git(folder, "ls-files", "-z").split("\0")
+        stray = [name for name in git(folder, "ls-files", "-z", "--others", "--exclude-standard").split("\0") if name]
+        if stray:
+            sys.exit("Not in git, so not in the download: %s in %s. Add it (git add) or delete it." % (", ".join(stray), folder))
+    else:
         listed = [os.path.relpath(os.path.join(here, name), folder).replace(os.sep, "/") for here, _, names in os.walk(folder) for name in names]
     found = {inside: os.path.join(folder, *inside.split("/")) for inside in listed if inside and not LEFT_BEHIND & set(inside.split("/"))}
     return sorted((inside, path) for inside, path in found.items() if os.path.isfile(path))

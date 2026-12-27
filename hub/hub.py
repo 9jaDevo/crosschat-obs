@@ -2840,6 +2840,8 @@ if(/^[0-9]{6}$/.test(given)){history.replaceState(null,'','/pair');code.value=gi
 'The code is filled in. Press the button to pair this device.';f.querySelector('button').focus();}</script></body></html>""".encode()
 
 COOKIE = "cc_device"
+DEVICES_RETRY = 30                           # seconds before a list of devices that could not be saved is tried again
+saving_devices = False
 
 
 def device_cookie(token):
@@ -2854,15 +2856,39 @@ def cookie_token(headers):
     return ""
 
 
+async def save_devices():
+    """Save the list of paired devices, away from the chat. What went wrong, or None; then it is tried again until it works."""
+    try:
+        await away_from_chat(DEV.save)
+    except OSError as error:
+        log.warning("the paired devices could not be saved: %s", error)
+        spawn(save_devices_later())
+        return error.strerror or str(error)
+    return None
+
+
+async def save_devices_later():
+    global saving_devices
+    if saving_devices:
+        return
+    saving_devices = True
+    try:
+        while DEV.unsaved:
+            await asyncio.sleep(DEVICES_RETRY)
+            try:
+                await away_from_chat(DEV.save)
+            except OSError:
+                pass
+    finally:
+        saving_devices = False
+
+
 async def pair_device(code, headers):
     token = DEV.pair(code, device_name(headers.get("user-agent", "")))
     if token:
         log.info("paired a device")
         send(devices_event(), only=local_clients)
-        try:
-            await away_from_chat(DEV.save)
-        except OSError as error:                       # (it works until CrossChat closes)
-            log.warning("the paired device could not be saved: %s", error)
+        await save_devices()                           # (it works without that too, until CrossChat closes)
     return token
 
 
@@ -2872,11 +2898,10 @@ async def remove_device(device_id):
         return {"ok": False, "why": "That device is gone already."}
     hang_up(device=device_id)
     send(devices_event(), only=local_clients)
-    try:
-        await away_from_chat(DEV.save)
-    except OSError as error:
-        return {"ok": False, "why": "It is removed, but that could not be saved (%s), so it is back when CrossChat starts again"
-                                    % (error.strerror or error)}
+    why = await save_devices()
+    if why:
+        return {"ok": False, "why": "It is removed, but that could not be saved yet (%s). CrossChat keeps trying. If you close it "
+                                    "before that works, remove the device again" % why}
     return {"ok": True}
 
 
@@ -3189,8 +3214,8 @@ async def serve(reader, writer, remote=False):
         if ready and url.path != "/version":       # (still reading the sign-ins: nothing but "who are you" works yet)
             await ready.wait()
         device = DEV.check(cookie_token(headers)) if remote and DEV else None
-        if device and DEV.unsaved:                 # (when it was last seen)
-            spawn(away_from_chat(DEV.save))
+        if device and DEV.unsaved and not saving_devices:     # (when it was last seen)
+            spawn(save_devices())
         if device:
             companion_lines[writer] = (companion_lines[writer][0], device.get("id"))
             if sum(who == device.get("id") for _, who in companion_lines.values()) > REMOTE_EACH:     # (from several addresses)
@@ -3208,11 +3233,13 @@ async def serve(reader, writer, remote=False):
             body = {"remote": remote, "device": device["name"] if device else None, "version": VERSION, "lan_url": lan_url(), "app": state.get("app", "")}
             await reply(writer, "200 OK", TYPES[".json"], json.dumps(body).encode())
         elif url.path == "/":
-            await reply(writer, "200 OK", TYPES[".html"], page(WEB, "window.html"), app_rules(page(WEB, "window.html")))
+            html = page(WEB, "window.html")
+            await reply(writer, "200 OK", TYPES[".html"], html, app_rules(html))
         elif url.path == "/favicon.ico":           # browsers ask for it by themselves (OBS's overlays too)
             await reply(writer, "200 OK", TYPES[".ico"], page(WEB, "crosschat.ico"))
         elif url.path == "/studio":                # the Theme Studio
-            await reply(writer, "200 OK", TYPES[".html"], page(WEB, "studio.html"), app_rules(page(WEB, "studio.html")))
+            html = page(WEB, "studio.html")
+            await reply(writer, "200 OK", TYPES[".html"], html, app_rules(html))
         elif url.path.startswith("/overlay/") and url.path[9:] in WIDGETS:     # what viewers see: OBS browser sources
             await reply(writer, "200 OK", TYPES[".html"], page(WEB, "overlay.html"), OVERLAY_CSP)
         elif re.fullmatch(r"/web/(vendor/)?[\w-]+\.(js|css|svg|ico|png|webmanifest)", url.path) and not config_file.is_device(url.path):

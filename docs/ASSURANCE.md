@@ -72,7 +72,7 @@ These follow the principles of Saltzer and Schroeder.
 
 **December 2026, before and after 1.9.3: all of it.** The hub and its pages, the extension, the OBS script, the installers and the release workflow, measured against the five promises and the places where trust changes above.
 
-- **How.** Every place where something from outside comes in was followed through the code: each address the hub answers, each reader of a platform's data, each script on a platform's page. Two AI review tools from different makers did this separately. Every finding was then checked against the code, and tried out where that was possible. What held up was fixed, with a test wherever a test can show it.
+- **How.** Every place where something from outside comes in was followed through the code: each address the hub answers, each reader of a platform's data, each script on a platform's page. Two AI review tools from different makers did this separately. Every finding was then checked against the code, and tried out where that was possible. What held up was fixed, with a test wherever a test can show it. The fixes were then reviewed too, and what that found was fixed the same way.
 - **What it found.** The [changelog](../CHANGELOG.md) lists it under **Security** for 1.9.3 and the version after. The most serious: a shared theme's CSS could operate CrossChat (and go live on X, with X livestreams switched on), any browser extension could call the hub, one connection cut off at the wrong moment silenced the hub on Windows, and another account on the same computer could use it.
 - **What it isn't.** No outside company and no second person took part.
 

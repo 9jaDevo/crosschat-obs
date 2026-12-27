@@ -15,8 +15,8 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 - **Updating on a Mac or on Linux replaces every file.** Until now the installer passed over a changed file as long as the old one, so the OBS script and the extension's folder could go on saying the old version number.
 - **Only CrossChat's own windows are moved or closed.** An ordinary browser window with the chat in a tab, or another program built on Chrome's code with the same title, could be taken for the chat window on Windows without the extension.
-- **A device you remove stays removed.** On a slow disk, a save that was already under way could bring it back at the next start of CrossChat.
-- **Setup never calls a half-replaced CrossChat installed.** When another program holds one of its files open, setup now offers **Retry** or **Cancel** instead of going on without that file.
+- **A device you remove stays removed.** On a slow disk, a save that was already under way could bring it back at the next start of CrossChat. When the removal can't be saved, CrossChat says so and tries again until it can.
+- **Setup never calls a half-replaced CrossChat installed.** When another program holds one of its files open, setup now says which, and leaves the CrossChat you have as it is until the file is free. The installer in the zip no longer waits for such a file forever.
 - The Mac, Linux and zip installers also work when they are started from the folder CrossChat is installed in.
 - **A short outage at Twitch or Kick no longer signs you out.** Only a real refusal does. Two replies sent at the moment a sign-in runs out no longer sign you out either.
 - **Connecting Twitch survives a dropped connection.** Before, a short outage while you typed the code left the code on screen for good and CrossChat never connected. One right after the code was entered no longer costs the sign-in either. A sign-in at Twitch or Kick that fails halfway now says so and can be started again.

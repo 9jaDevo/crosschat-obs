@@ -89,11 +89,19 @@ Section "CrossChat" SecMain
   SetShellVarContext current
   InitPluginsDir
 
-  ; CrossChat may be running (for OBS, or the demo): stop it before its files are replaced
+  ; CrossChat may be running (for OBS, or the demo): stop it before its files are replaced. When another program holds one
+  ; of them, nothing is touched and the old version goes on: "Retry" or "Cancel", and Cancel when silent.
   File "/oname=$PLUGINSDIR\steps.ps1" "${STAGE}\installer\steps.ps1"
   DetailPrint "Stopping CrossChat if it's running"
-  nsExec::ExecToLog '${PS} "$PLUGINSDIR\steps.ps1" -Step stop-hub -App "$INSTDIR"'
+  again:
+  nsExec::ExecToStack '${PS} "$PLUGINSDIR\steps.ps1" -Step stop-hub -App "$INSTDIR"'
   Pop $0
+  Pop $1
+  ${If} $0 == 3
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Another program is using one of CrossChat's files:$\r$\n$INSTDIR\$1$\r$\n$\r$\nClose that program and press Retry. Cancel leaves the CrossChat you have as it is." /SD IDCANCEL IDRETRY again
+    SetErrorLevel 2
+    Abort "Nothing was changed: another program is using $INSTDIR\$1"
+  ${EndIf}
 
   ; The program folders are replaced whole. Your files (config.json, themes, sign-ins, chat history) live beside them
   ; and are left alone.
@@ -107,8 +115,8 @@ Section "CrossChat" SecMain
   Delete "$INSTDIR\Uninstall.cmd"
   Delete "$INSTDIR\Install.cmd"
 
-  ; A file that can't be replaced (another program has it open) stops setup: "Retry" or "Cancel", and Cancel when silent.
-  ; Half of a new version beside half of an old one must never be called installed.
+  ; Half of a new version beside half of an old one must never be called installed: a file that can't be written after all
+  ; stops setup ("Retry" or "Cancel", and Cancel when silent).
   AllowSkipFiles off
   SetOutPath "$INSTDIR"
   ClearErrors

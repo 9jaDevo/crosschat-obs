@@ -170,6 +170,43 @@ def test_setups_uninstall_step_keeps_what_it_is_told_to(windows, flags, kept):
         assert sorted(os.listdir(windows.keep)) == sorted(kept)
 
 
+def stop_hub(windows, timeout=120):
+    done = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(ROOT, "installer", "steps.ps1"),
+                           "-Step", "stop-hub", "-App", str(windows.app)], capture_output=True, timeout=timeout,
+                          env={**os.environ, "TEMP": str(windows.menu)})             # (where it notes what to start again)
+    return done.returncode, done.stdout.decode(errors="replace"), done.stderr.decode(errors="replace")
+
+
+def contents(folder):
+    return {str(path.relative_to(folder)): path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+
+
+@windows_only
+@pytest.mark.parametrize("name", ["control.py", "hub.py"])
+def test_setup_names_a_file_in_use_and_leaves_the_old_version_whole(windows, name):
+    (windows.app / "hub" / "hub.py").write_text("old", encoding="utf-8")
+    before = contents(windows.app)
+    with open(windows.app / "hub" / name, "rb"):
+        code, said, wrong = stop_hub(windows)
+    assert (code, said) == (3, "hub\\" + name), wrong
+    assert contents(windows.app) == before
+
+
+@windows_only
+def test_setup_waits_for_a_file_in_use_for_a_moment(windows):
+    held = open(windows.app / "hub" / "control.py", "rb")
+
+    def let_go():
+        while (windows.app / "hub" / "hub.py").exists():      # (put aside, so OBS's script can't start the hub again)
+            time.sleep(0.02)
+        time.sleep(1)
+        held.close()
+
+    threading.Thread(target=let_go, daemon=True).start()
+    code, said, wrong = stop_hub(windows)
+    assert (code, said) == (0, ""), wrong
+
+
 # ---- macOS and Linux: scripts/uninstall.sh ---------------------------------------------------------------------------
 class Shell:
     def __init__(self, tmp_path):

@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 # What CrossChat's setup program does besides copying files. Setup runs it hidden (no console window) through NSIS's
 # nsExec, with Windows PowerShell 5.1:
-#   -Step stop-hub     stop CrossChat (and the demo) before its files are replaced; note an OBS-started hub to restart
+#   -Step stop-hub     stop CrossChat (and the demo) before its files are replaced; note an OBS-started hub to restart.
+#                      Exit code 3, with the file's path in it, when another program holds one of them: nothing is changed then
 #   -Step obs-status   print on | running | off: OBS's WebSocket server is on; or it's off and OBS is open; or both off
 #   -Step finish       a first config.json, OBS's WebSocket server (with -EnableWebSocket), the hub again for an open
 #                      OBS, and the OBS script's path on the clipboard
@@ -33,10 +34,42 @@ function Stop-Hubs {
     # (stopped twice: OBS's script restarts a hub that stops with an error within seconds, unless hub.py is gone)
     for ($round = 0; $round -lt 2; $round++) {
         foreach ($p in Hubs) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
-        if ($round -eq 0) {
-            Remove-Item (Join-Path $App 'hub\hub.py') -Force -ErrorAction SilentlyContinue     # replaced or removed in a moment
+        if ($round -eq 0) {                                                              # replaced or removed in a moment
+            Move-Item (Join-Path $App 'hub\hub.py') (Join-Path $App 'hub\hub.py.old') -Force -ErrorAction SilentlyContinue
         }
         for ($i = 0; $i -lt 40 -and @(Hubs).Count; $i++) { Start-Sleep -Milliseconds 250 }
+    }
+}
+
+# The first of CrossChat's program files another program holds open, or nothing. (An antivirus lets go within seconds.)
+function Held {
+    $files = foreach ($folder in 'hub', 'extension', 'obs', 'python', 'docs', 'installer', 'scripts') {
+        Get-ChildItem (Join-Path $App $folder) -Recurse -File -Force -ErrorAction SilentlyContinue
+    }
+    for ($i = 0; $i -lt 10; $i++) {
+        $held = $null
+        foreach ($file in $files) {
+            try { [IO.File]::Open($file.FullName, 'Open', 'ReadWrite', 'None').Close() }
+            catch [IO.FileNotFoundException], [IO.DirectoryNotFoundException] { }
+            catch [IO.IOException] { $held = $file.FullName; break }
+            catch [UnauthorizedAccessException] { }                                      # marked read-only: can be replaced
+        }
+        if (-not $held) { return }
+        Start-Sleep -Milliseconds 500
+    }
+    return $held
+}
+
+# The hub an open OBS had started, once more.
+function Start-HubAgain {
+    if (-not (Test-Path $RestartNote)) { return }
+    $line = Get-Content $RestartNote -Raw
+    Remove-Item $RestartNote -Force
+    if ($line -match '--obs-pid (\d+)' -and (Get-Process -Id $Matches[1] -ErrorAction SilentlyContinue)) {
+        $obsPid = $Matches[1]
+        $obsConfig = if ($line -match '--obs-config "([^"]+)"') { $Matches[1] } else { Join-Path $env:APPDATA 'obs-studio' }
+        Start-Process (Join-Path $App 'python\pythonw.exe') -WorkingDirectory (Join-Path $App 'hub') `
+            -ArgumentList "`"$(Join-Path $App 'hub\hub.py')`" --obs-pid $obsPid --obs-config `"$obsConfig`""
     }
 }
 
@@ -49,6 +82,13 @@ switch ($Step) {
         Stop-Hubs
         if ($restart) { Set-Content -Path $RestartNote -Value $restart -Encoding UTF8 }
         elseif (Test-Path $RestartNote) { Remove-Item $RestartNote -Force }
+        $held = Held
+        if ($held) {
+            Move-Item (Join-Path $App 'hub\hub.py.old') (Join-Path $App 'hub\hub.py') -Force -ErrorAction SilentlyContinue
+            Start-HubAgain
+            [Console]::Out.Write($held.Substring($App.Length + 1))
+            exit 3
+        }
     }
     'obs-status' {
         $on = $false
@@ -65,16 +105,7 @@ switch ($Step) {
             & $python $setup websocket $WebSocket
             if ($LASTEXITCODE -ne 0) { throw "could not turn on OBS's WebSocket server" }
         }
-        if (Test-Path $RestartNote) {
-            $line = Get-Content $RestartNote -Raw
-            Remove-Item $RestartNote -Force
-            if ($line -match '--obs-pid (\d+)' -and (Get-Process -Id $Matches[1] -ErrorAction SilentlyContinue)) {
-                $obsPid = $Matches[1]
-                $obsConfig = if ($line -match '--obs-config "([^"]+)"') { $Matches[1] } else { Join-Path $env:APPDATA 'obs-studio' }
-                Start-Process (Join-Path $App 'python\pythonw.exe') -WorkingDirectory (Join-Path $App 'hub') `
-                    -ArgumentList "`"$(Join-Path $App 'hub\hub.py')`" --obs-pid $obsPid --obs-config `"$obsConfig`""
-            }
-        }
+        Start-HubAgain
         try { Set-Clipboard -Value (Join-Path $App 'obs\crosschat.lua') } catch { }
     }
     'uninstall' {

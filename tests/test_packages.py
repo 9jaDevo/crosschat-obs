@@ -81,10 +81,23 @@ def test_what_a_system_or_an_editor_leaves_behind_stays_out(tmp_path):
         (tmp_path / name).write_text("", encoding="utf-8")
     assert [inside for inside, _ in common.sources(str(tmp_path / "hub"))] == ["hub.py", "web/app.js"]        # without git
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    (tmp_path / ".gitignore").write_text("*.log\n", encoding="utf-8")
+    (tmp_path / ".gitignore").write_text("*.log\n__pycache__\n.DS_Store\nThumbs.db\n", encoding="utf-8")
     (tmp_path / "hub" / "crosschat.log").write_text("", encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True, capture_output=True)
     assert [inside for inside, _ in common.sources(str(tmp_path / "hub"))] == ["hub.py", "web/app.js"]
+    (tmp_path / "hub" / "notes.txt").write_text("", encoding="utf-8")
+    with pytest.raises(SystemExit, match="notes.txt"):                      # not in the commit, so not in its download either
+        common.sources(str(tmp_path / "hub"))
     assert [inside for inside, _ in common.sources(os.path.join(ROOT, "obs"))] == ["crosschat.lua"]
+
+
+def test_sources_unpacked_inside_another_clone_are_all_packed(tmp_path):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / ".gitignore").write_text("web/\n", encoding="utf-8")          # that project's rules, not ours
+    (tmp_path / "crosschat" / "hub" / "web").mkdir(parents=True)
+    for name in ("hub.py", "web/app.js"):
+        (tmp_path / "crosschat" / "hub" / name).write_text("", encoding="utf-8")
+    assert [inside for inside, _ in common.sources(str(tmp_path / "crosschat" / "hub"))] == ["hub.py", "web/app.js"]
 
 
 def test_every_release_has_a_time_of_its_own(dist, monkeypatch):
