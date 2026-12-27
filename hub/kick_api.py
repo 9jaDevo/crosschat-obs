@@ -83,10 +83,15 @@ class Kick:
         self.pending = {"verifier": verifier, "state": state, "url": url, "expires": time.time() + PENDING_SECONDS}
         return url
 
+    def expects(self, state):
+        """Whether this is the answer to the sign-in this hub has under way."""
+        p = self.pending
+        return bool(p and time.time() <= p["expires"] and secrets.compare_digest(str(state).encode(), p["state"].encode()))
+
     def finish(self, code, state):
         """Kick sent the browser back: trade the code for tokens. The state must be the one this hub started."""
         p = self.pending
-        if not p or time.time() > p["expires"] or not secrets.compare_digest(str(state), p["state"]):
+        if not self.expects(state):
             raise KickError("That Kick sign-in doesn't match one CrossChat started. Press Connect Kick again.")
         self.pending = None
         r = requests.post(ID + "/token", timeout=15, data=self._client({
@@ -122,16 +127,15 @@ class Kick:
             os.remove(self.path)
         except OSError:
             pass
-        done = True
-        for kind in ("refresh_token", "access_token"):
-            if tokens.get(kind):
-                try:                             # Kick takes these as query parameters
-                    r = requests.post(ID + "/revoke", params={"token": tokens[kind], "token_hint_type": kind}, timeout=10,
-                                      headers={"Content-Type": "application/x-www-form-urlencoded"})
-                    done = done and r.status_code == 200
-                except requests.RequestException:
-                    done = False
-        return done
+        kind = next((k for k in ("refresh_token", "access_token") if tokens.get(k)), None)
+        if not kind:
+            return True
+        try:                                     # (since December 17, 2026: the app signs in, and revoking either token ends both)
+            r = requests.post(ID + "/revoke", data={"token": tokens[kind], "token_type_hint": kind},
+                              auth=(self.client_id, self.client_secret), timeout=10)
+            return r.status_code == 200
+        except requests.RequestException:
+            return False
 
     # ---- the API -------------------------------------------------------------------------------------------
     def call(self, method, path, params=None, body=None, retry=True):

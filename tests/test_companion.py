@@ -51,6 +51,14 @@ def post(port, path, data, headers=None):
     return http(port, "POST", path, headers or same_origin(port), json.dumps(data).encode())
 
 
+async def pair(port, headers=None):
+    """A paired device, as the pairing page makes one: its cookie."""
+    code, _ = hub.DEV.start_pairing()
+    _, head, body = await post(port, "/pair", {"code": code}, same_origin(port, headers))
+    assert json.loads(body) == {"ok": True}
+    return {"Cookie": "cc_device=" + head.split("cc_device=")[1].split(";")[0]}
+
+
 def drain(queue):
     return [queue.get_nowait() for _ in range(queue.qsize())]
 
@@ -121,8 +129,10 @@ def test_pairing_then_using_the_companion(home):
 
     async def test(port):
         code, _ = hub.DEV.start_pairing()
-        status, head, _ = await http(port, "GET", "/pair?code=" + code, {"User-Agent": "Mozilla/5.0 (iPhone)"})
-        assert status == 303 and "Location: /" in head and "HttpOnly" in head and "SameSite=Strict" in head
+        status, head, page = await http(port, "GET", "/pair?code=" + code)       # the QR code's link: a page, which sends the code itself
+        assert status == 200 and "Set-Cookie" not in head and b"requestSubmit" in page and hub.DEV.pairing_open()
+        status, head, body = await post(port, "/pair", {"code": code}, same_origin(port, {"User-Agent": "Mozilla/5.0 (iPhone)"}))
+        assert status == 200 and json.loads(body) == {"ok": True} and "HttpOnly" in head and "SameSite=Strict" in head
         token = head.split("cc_device=")[1].split(";")[0]
         cookie = {"Cookie": "cc_device=" + token}
         who = json.loads((await http(port, "GET", "/whoami", cookie))[2])

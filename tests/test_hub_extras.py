@@ -15,7 +15,7 @@ import discord_relay
 import hub
 import tailscale
 import updates
-from test_companion import drain, http, post, run, same_origin, serving
+from test_companion import drain, http, pair, post, run, same_origin, serving
 
 HOOK_ID = "123456789012345678"
 HOOK_TOKEN = "abcDEF123_-" * 6                         # made-up, the shape of a webhook token  # gitleaks:allow
@@ -211,9 +211,7 @@ def test_tailscale_switch_is_this_pc_only(home):
     home({})
 
     async def remote(port):
-        code, _ = hub.DEV.start_pairing()
-        _, head, _ = await http(port, "GET", "/pair?code=" + code)
-        cookie = {"Cookie": "cc_device=" + head.split("cc_device=")[1].split(";")[0]}
+        cookie = await pair(port)
         for path in ("/companion/tailscale", "/updates", "/discord/connect", "/discord/test", "/discord/disconnect"):
             assert (await post(port, path, {"on": True}, same_origin(port, cookie)))[0] == 403, path
     run(serving(remote, remote=True))

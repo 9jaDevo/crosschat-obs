@@ -14,7 +14,7 @@ import hub
 import kick_api
 import twitch_api
 from chatlog import ChatLog
-from test_companion import http, post, run, same_origin, serving
+from test_companion import http, pair, post, run, same_origin, serving
 
 
 def events_in(payload):
@@ -348,9 +348,7 @@ def test_paired_devices_cannot_change_settings_or_read_history(fresh):
     fresh()
 
     async def test(port):
-        code, _ = hub.DEV.start_pairing()
-        _, head, _ = await http(port, "GET", "/pair?code=" + code)
-        cookie = {"Cookie": "cc_device=" + head.split("cc_device=")[1].split(";")[0]}
+        cookie = await pair(port)
         for path in ("/logs", "/logs/2026-01-01_0000.csv", "/kick/callback?code=x&state=y"):
             assert (await http(port, "GET", path, cookie))[0] == 403, path
         for path in ("/filters", "/tts", "/kick/connect", "/kick/disconnect"):
@@ -438,8 +436,9 @@ def test_sign_outs_are_revoked_and_checked(tmp_path, monkeypatch):
     asked = []
     monkeypatch.setattr(kick_api.requests, "post", lambda url, **kw: asked.append((url, kw)) or Answer(200, {}))
     assert k.forget() is True and not k.on()
-    assert [kw["params"] for _, kw in asked] == [{"token": "RT", "token_hint_type": "refresh_token"},
-                                                 {"token": "AT", "token_hint_type": "access_token"}]
+    # as Kick has it since December 17, 2026: the app's own sign-in, the token in the body, and one of the two ends both
+    assert [(kw["data"], kw["auth"]) for _, kw in asked] == [({"token": "RT", "token_type_hint": "refresh_token"}, ("cid", ""))]
+    assert "params" not in asked[0][1]
     k.tokens = {"access_token": "AT"}
     monkeypatch.setattr(kick_api.requests, "post", lambda url, **kw: Answer(500, {}))
     assert k.forget() is False and not k.on()                       # gone from this PC either way
@@ -478,14 +477,23 @@ def test_kick_moderation_requests(tmp_path, monkeypatch):
         k.moderate("", "ban", "not-a-number")
 
 
-def test_kick_callback_page_is_escaped(fresh):
+def test_kick_callback_heeds_only_its_own_sign_in_and_moves_on_without_the_code(fresh):
     fresh()
 
     async def test(port):
-        status, _, page = await http(port, "GET", "/kick/callback?error=%3Cscript%3Ealert(1)%3C/script%3E")
-        assert status == 200 and b"<script>" not in page and b"&lt;script&gt;" in page
-        status, _, page = await http(port, "GET", "/kick/callback?code=abc&state=forged", CROSS_SITE)
-        assert status == 200 and b"was not connected" in page and not hub.KK.on()
+        for query in ("error_description=Your%20account%20is%20locked", "code=abc&state=forged", "code=abc&state=%C3%A9"):
+            status, head, body = await http(port, "GET", "/kick/callback?" + query, CROSS_SITE)
+            assert status == 303 and "Location: http://127.0.0.1:%d/kick/done\r\n" % port in head and "abc" not in head and not body
+            assert "Cross-Origin-Opener-Policy: same-origin" in head
+            assert hub.KK.why == "" and not hub.KK.on()                  # a website can't put words into Settings
+        status, _, page = await http(port, "GET", "/kick/done", CROSS_SITE)
+        assert status == 200 and b"was not connected" in page
+        hub.KK.start()
+        await http(port, "GET", "/kick/callback?error=access_denied&error_description=You%20said%20no&state=" + hub.KK.pending["state"], CROSS_SITE)
+        assert hub.KK.why == "You said no" and hub.KK.pending is None    # Kick's own answer, to the sign-in under way
+        hub.KK.tokens, hub.KK.user = {"access_token": "AT"}, {"login": "<b>me</b>"}
+        page = (await http(port, "GET", "/kick/done"))[2]
+        assert b"<b>" not in page and b"&lt;b&gt;me" in page
     run(serving(test))
 
 

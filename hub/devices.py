@@ -57,7 +57,7 @@ class Devices:
         if not self.pairing_open():
             self.code = None
             return None
-        if not hmac.compare_digest(str(code).strip(), self.code["code"]):
+        if not hmac.compare_digest(str(code).strip().encode(), self.code["code"].encode()):
             self.code["tries"] += 1
             if self.code["tries"] >= CODE_TRIES:
                 self.code = None             # too many wrong guesses: start again from the chat window

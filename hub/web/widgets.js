@@ -160,7 +160,7 @@
 
   // born: when the message counts as arrived (a held message's time on screen starts when it shows).
   function chatAdd(m, animate, born) {
-    if (chat.seen.has(m.id) || m.hidden) return;
+    if (chat.seen.has(m.id) || m.hidden || m.gone) return;
     chat.seen.add(m.id);
     if (chat.seen.size > 2000) chat.seen.delete(chat.seen.values().next().value);
     born = born || m.t || Date.now();
@@ -178,7 +178,7 @@
   const hold = F.holdQueue();
   let holdTimer = 0;
   function chatIn(m, live, at) {
-    if (m.hidden || chat.seen.has(m.id)) return;
+    if (m.hidden || m.gone || chat.seen.has(m.id)) return;
     const now = Date.now();
     if (!themed && !DEMO) { early.push({ m, live, at: at || now }); return; }
     const wait = theme.chat.delay * 1000;
@@ -286,7 +286,7 @@
   }
 
   function alertAdd(m, fresh) {
-    if (alerts.seen.has(m.id) || m.hidden || !alertShows(m) || (!fresh && !DEMO)) return;
+    if (alerts.seen.has(m.id) || m.hidden || m.gone || !alertShows(m) || (!fresh && !DEMO)) return;
     alerts.seen.add(m.id);
     alerts.queue.push(m);
     if (alerts.queue.length > 20) alerts.queue.shift();
