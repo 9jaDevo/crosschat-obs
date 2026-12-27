@@ -4,6 +4,10 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-27
+
+A security release: please update. It closes what a second look found after 1.9.3, and makes CrossChat easier to read, to update and to check.
+
 ### Security
 
 - **Another account signed in to the same computer can no longer use your CrossChat** (Windows and Linux). Before, any program on the computer could read the chat and reply through it.
@@ -30,7 +34,6 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ### Changed
 
-- **The project is called `crosschat` on GitHub** instead of `crosschat-obs`. Old links still lead there.
 - **Text is easier to read, in dark and in light.** All text, names in the colors viewers picked included, now has a contrast of at least 4.5:1 (WCAG 2.2, level AA). On a phone, the keyboard also reaches the row of platforms. When your system asks for less motion, nothing moves.
 - The setup program's welcome page shows CrossChat instead of a stock picture.
 - **A new README, and three new documents:** [every setting](docs/SETTINGS.md), [what is tested, on which versions](docs/TESTED.md), and [what is planned](docs/ROADMAP.md). The other documents and the wiki were checked line by line against the program, and the comparison with other tools against their own pages. Every picture and video of CrossChat's own pages is new.
@@ -65,7 +68,7 @@ A security release: please update. It fixes what a review of the whole hub found
 
 ### Fixed
 
-- **X chat shows up again.** X changed how its Live Studio page builds a chat line, and the extension read none of them: X said "connected" in **Settings → Connections** and stayed at "no messages yet" ([#4](https://github.com/RandyNorthrup/crosschat/issues/4)). The extension now finds a line by where the name and the words sit, not by what X builds them from, so a change like this one no longer stops it. An emoji that X draws as a picture is kept too. Checked on X's own page of a running livestream, as it was on December 18, 2026: its chat lines, viewer count, message box and End button (`tests/browser/x_page.cjs` runs the extension on that page in a real browser). The fix is in the extension: the Chrome Web Store updates it by itself, and with **Load unpacked**, reload it in `chrome://extensions`.
+- **X chat shows up again.** X changed how its Live Studio page builds a chat line, and the extension read none of them: X said "connected" in **Settings → Connections** and stayed at "no messages yet" ([#4](https://github.com/RandyNorthrup/crosschat-obs/issues/4)). The extension now finds a line by where the name and the words sit, not by what X builds them from, so a change like this one no longer stops it. An emoji that X draws as a picture is kept too. Checked on X's own page of a running livestream, as it was on December 18, 2026: its chat lines, viewer count, message box and End button (`tests/browser/x_page.cjs` runs the extension on that page in a real browser). The fix is in the extension: the Chrome Web Store updates it by itself, and with **Load unpacked**, reload it in `chrome://extensions`.
 - **Settings → Connections** no longer says "connected 23 m" beside a chat that has gone off or is waiting for the stream (a TikTok page that was closed, say): only a chat that is on is connected.
 
 ## [1.9.1] - 2026-11-11
@@ -80,7 +83,7 @@ A security release: please update. It fixes what a review of the whole hub found
 
 - **Your own logos and names on stream**, or none at all: one button hides which platform a message came from.
 - **Streamlabs Desktop**, and a **Start stream** button for any other streaming app. CrossChat no longer needs OBS.
-- **A [wiki](https://github.com/RandyNorthrup/crosschat/wiki)** with step-by-step guides.
+- **A [wiki](https://github.com/RandyNorthrup/crosschat-obs/wiki)** with step-by-step guides.
 
 ### Added
 
@@ -315,7 +318,7 @@ A security release: please update. It fixes what a review of the whole hub found
 - **Chat history**: every stream's chat is kept on your PC for 90 days. Search it, filter by platform or questions, and export it as CSV or HTML (Settings → Chat history).
 - New screenshots: text-to-speech, filters, chat history and connection health.
 - **[API documentation](docs/API.md)** for your own overlays and tools.
-- Release downloads come with a signed **build provenance attestation**: `gh attestation verify <zip> --repo RandyNorthrup/crosschat`.
+- Release downloads come with a signed **build provenance attestation**: `gh attestation verify <zip> --repo RandyNorthrup/crosschat-obs`.
 
 ### Changed
 
@@ -452,19 +455,20 @@ First public release.
 - Overlays are served by the hub over `http://127.0.0.1`. OBS 33 blocks local-file overlays from reaching the hub.
 - Fonts are Windows' own: Segoe UI Variable and Cascadia Mono.
 
-[Unreleased]: https://github.com/RandyNorthrup/crosschat/compare/v1.9.3...HEAD
-[1.9.3]: https://github.com/RandyNorthrup/crosschat/compare/v1.9.2...v1.9.3
-[1.9.2]: https://github.com/RandyNorthrup/crosschat/compare/v1.9.1...v1.9.2
-[1.9.1]: https://github.com/RandyNorthrup/crosschat/compare/v1.9.0...v1.9.1
-[1.9.0]: https://github.com/RandyNorthrup/crosschat/compare/v1.8.0...v1.9.0
-[1.8.0]: https://github.com/RandyNorthrup/crosschat/compare/v1.7.2...v1.8.0
-[1.7.2]: https://github.com/RandyNorthrup/crosschat/compare/v1.7.1...v1.7.2
-[1.7.1]: https://github.com/RandyNorthrup/crosschat/compare/v1.7.0...v1.7.1
-[1.7.0]: https://github.com/RandyNorthrup/crosschat/compare/v1.6.0...v1.7.0
-[1.6.0]: https://github.com/RandyNorthrup/crosschat/compare/v1.5.0...v1.6.0
-[1.5.0]: https://github.com/RandyNorthrup/crosschat/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/RandyNorthrup/crosschat/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/RandyNorthrup/crosschat/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/RandyNorthrup/crosschat/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/RandyNorthrup/crosschat/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/RandyNorthrup/crosschat/releases/tag/v1.0.0
+[Unreleased]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.3...v1.10.0
+[1.9.3]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.2...v1.9.3
+[1.9.2]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.1...v1.9.2
+[1.9.1]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.0...v1.9.1
+[1.9.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.8.0...v1.9.0
+[1.8.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.7.2...v1.8.0
+[1.7.2]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.7.1...v1.7.2
+[1.7.1]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.7.0...v1.7.1
+[1.7.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/RandyNorthrup/crosschat-obs/releases/tag/v1.0.0

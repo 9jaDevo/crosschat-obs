@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please report security problems privately through GitHub: **[Report a vulnerability](https://github.com/RandyNorthrup/crosschat/security/advisories/new)**. Don't open a public issue for them. You'll get an answer within a few days.
+Please report security problems privately through GitHub: **[Report a vulnerability](https://github.com/RandyNorthrup/crosschat-obs/security/advisories/new)**. Don't open a public issue for them. You'll get an answer within a few days.
 
 Fixes go into the newest release only. [docs/ASSURANCE.md](docs/ASSURANCE.md) says who might attack CrossChat, what stops them, and where each rule is tested.
 
@@ -208,10 +208,8 @@ A settings file CrossChat can't read is kept beside the new one with `.bad` at t
 Every download comes with a `.sha256` file and a signed build provenance attestation. The attestation proves the download was built by this repository's release workflow from the tagged source. With the GitHub CLI:
 
 ```powershell
-gh attestation verify CrossChat-Setup-<version>.exe --repo RandyNorthrup/crosschat
+gh attestation verify CrossChat-Setup-<version>.exe --repo RandyNorthrup/crosschat-obs
 ```
-
-The project was called `crosschat-obs` until the end of 2026, and an attestation keeps the name from the day it was made. For 1.9.3 and older, use `--repo RandyNorthrup/crosschat-obs`.
 
 The Windows setup program also carries an Authenticode signature by **Randy Northrup** (Azure Artifact Signing), timestamped. To check it: right-click the file → Properties → Digital Signatures, or in PowerShell `Get-AuthenticodeSignature .\CrossChat-Setup-<version>.exe` (Status should be `Valid`, the signer `CN=Randy Northrup, …`).
 

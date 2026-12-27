@@ -1,12 +1,12 @@
 # Contributing
 
-Bug reports, ideas and pull requests are welcome on [GitHub](https://github.com/RandyNorthrup/crosschat/issues). Please open an issue before a large change, so we can agree on it first. The [code of conduct](CODE_OF_CONDUCT.md) applies everywhere, and [GOVERNANCE.md](GOVERNANCE.md) says who decides what.
+Bug reports, ideas and pull requests are welcome on [GitHub](https://github.com/RandyNorthrup/crosschat-obs/issues). Please open an issue before a large change, so we can agree on it first. The [code of conduct](CODE_OF_CONDUCT.md) applies everywhere, and [GOVERNANCE.md](GOVERNANCE.md) says who decides what.
 
-Found a security problem? Please [report it privately](https://github.com/RandyNorthrup/crosschat/security/advisories/new), not in an issue. [SECURITY.md](SECURITY.md) has the details.
+Found a security problem? Please [report it privately](https://github.com/RandyNorthrup/crosschat-obs/security/advisories/new), not in an issue. [SECURITY.md](SECURITY.md) has the details.
 
 ## Good places to start
 
-- Issues labeled [good first issue](https://github.com/RandyNorthrup/crosschat/labels/good%20first%20issue) are small and explained.
+- Issues labeled [good first issue](https://github.com/RandyNorthrup/crosschat-obs/labels/good%20first%20issue) are small and explained.
 - A platform changed its page and something stopped working: the scripts in `extension/` are short, one per platform, with tests in `tests/js/`.
 - A new preset theme: make it in the Theme Studio, export it, and add the file to `hub/presets/`.
 - Anything in the documentation that is wrong or unclear.
@@ -16,8 +16,8 @@ Found a security problem? Please [report it privately](https://github.com/RandyN
 You need Python 3.10 or newer, and Node.js 22 or newer for the JavaScript tests. There is nothing to build.
 
 ```sh
-git clone https://github.com/RandyNorthrup/crosschat
-cd crosschat
+git clone https://github.com/RandyNorthrup/crosschat-obs
+cd crosschat-obs
 python -m venv .venv
 .venv/bin/python -m pip install --require-hashes -r hub/requirements.lock              # Windows: .venv\Scripts\python
 .venv/bin/python -m pip install --require-hashes -r scripts/requirements-dev.lock

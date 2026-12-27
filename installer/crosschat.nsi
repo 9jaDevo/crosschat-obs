@@ -23,7 +23,7 @@ SetCompressor /SOLID lzma
 
 !define APP "CrossChat"
 !define PUBLISHER "Randy Northrup"
-!define HOMEPAGE "https://github.com/RandyNorthrup/crosschat"
+!define HOMEPAGE "https://github.com/RandyNorthrup/crosschat-obs"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrossChat"
 !define PS 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File'
 

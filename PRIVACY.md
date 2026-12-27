@@ -28,7 +28,7 @@ CrossChat is an open-source program that runs on your own computer, and a browse
 
 ## The CrossChat program
 
-Everything it keeps stays on your computer: its settings, your sign-ins (encrypted for your user account) and, if you leave it on, your chat history, which you can delete at any time. It connects only to the services you set up and a few named helpers. [SECURITY.md](https://github.com/RandyNorthrup/crosschat/blob/main/SECURITY.md#what-leaves-your-pc) lists every connection it makes and what it sends.
+Everything it keeps stays on your computer: its settings, your sign-ins (encrypted for your user account) and, if you leave it on, your chat history, which you can delete at any time. It connects only to the services you set up and a few named helpers. [SECURITY.md](https://github.com/RandyNorthrup/crosschat-obs/blob/main/SECURITY.md#what-leaves-your-pc) lists every connection it makes and what it sends.
 
 ## Removing your data
 
@@ -36,4 +36,4 @@ Remove the extension from your browser and uninstall CrossChat. Nothing about yo
 
 ## Changes and contact
 
-Changes to this policy are made in this file, so its [history](https://github.com/RandyNorthrup/crosschat/commits/main/PRIVACY.md) shows every one. Questions: [open an issue](https://github.com/RandyNorthrup/crosschat/issues).
+Changes to this policy are made in this file, so its [history](https://github.com/RandyNorthrup/crosschat-obs/commits/main/PRIVACY.md) shows every one. Questions: [open an issue](https://github.com/RandyNorthrup/crosschat-obs/issues).

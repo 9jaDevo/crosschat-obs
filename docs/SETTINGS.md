@@ -15,11 +15,11 @@ Most settings are in the chat window: the gear (**Settings**), on the streaming 
 | `twitch`, `youtube`, `kick` | `""` | Your channels. A name, an `@handle`, a channel ID or a link all work. |
 | `tiktok` | `""` | Your TikTok `@name`. Its LIVE page opens in your browser when you go live (see [TikTok LIVE](../README.md#tiktok-live)). |
 | `tiktok_window` | `"auto"` | Where that page goes: under the chat window, or `{"x", "y", "width", "height"}`. |
-| `facebook` | `false` | `true`: Facebook Live comments from Live Producer (see [Platforms](https://github.com/RandyNorthrup/crosschat/wiki/Platforms#facebook-live)). |
-| `instagram` | `false` | `true`: Instagram Live comments from its Live producer (see [Platforms](https://github.com/RandyNorthrup/crosschat/wiki/Platforms#instagram-live)). |
+| `facebook` | `false` | `true`: Facebook Live comments from Live Producer (see [Platforms](https://github.com/RandyNorthrup/crosschat-obs/wiki/Platforms#facebook-live)). |
+| `instagram` | `false` | `true`: Instagram Live comments from its Live producer (see [Platforms](https://github.com/RandyNorthrup/crosschat-obs/wiki/Platforms#instagram-live)). |
 | `facebook_window`, `instagram_window`, `rumble_window` | `"auto"` | Where Live Producer, instagram.com and Rumble's chat window go. |
 | `port` | `4466` | The hub's port on `127.0.0.1`. The extension expects 4466. |
-| `broadcaster` | `"auto"` | How CrossChat knows you are live: `"obs"`, `"streamlabs"`, `"manual"` (a Start stream button), or `"auto"`: the OBS that started it, else a Streamlabs Desktop that is already running, else OBS. See [Streaming Apps](https://github.com/RandyNorthrup/crosschat/wiki/Streaming-Apps). |
+| `broadcaster` | `"auto"` | How CrossChat knows you are live: `"obs"`, `"streamlabs"`, `"manual"` (a Start stream button), or `"auto"`: the OBS that started it, else a Streamlabs Desktop that is already running, else OBS. See [Streaming Apps](https://github.com/RandyNorthrup/crosschat-obs/wiki/Streaming-Apps). |
 | `browser` | `"auto"` | `"auto"` (Chrome, else Edge), `"chrome"`, `"edge"` or a full path. On a Mac also `"chromium"`; on Linux also `"chromium"` and `"brave"` (after Edge), or a program on your PATH. It must be the browser that has the extension. |
 | `window` | `"auto"` | `"auto"` docks the chat at the right edge of the main screen, or `{"x", "y", "width", "height"}`. Put it where OBS doesn't capture. |
 | `open_window_on_stream_start` | `true` | Open the chat window when your stream starts. |

@@ -3,10 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RandyNorthrup/crosschat/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/RandyNorthrup/crosschat?label=release&color=e3a57b"></a>
+  <a href="https://github.com/RandyNorthrup/crosschat-obs/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/RandyNorthrup/crosschat-obs?label=release&color=e3a57b"></a>
   <a href="https://chromewebstore.google.com/detail/crosschat/bnjoldkacppoejikoiccgkblbajbenhj"><img alt="Chrome Web Store" src="https://img.shields.io/chrome-web-store/v/bnjoldkacppoejikoiccgkblbajbenhj?label=Chrome%20Web%20Store&color=4285F4"></a>
-  <a href="https://github.com/RandyNorthrup/crosschat/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/RandyNorthrup/crosschat/total?label=downloads&color=2b9c9a"></a>
-  <a href="https://github.com/RandyNorthrup/crosschat/actions/workflows/ci.yml"><img alt="Checks" src="https://img.shields.io/github/actions/workflow/status/RandyNorthrup/crosschat/ci.yml?branch=main&label=checks"></a>
+  <a href="https://github.com/RandyNorthrup/crosschat-obs/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/RandyNorthrup/crosschat-obs/total?label=downloads&color=2b9c9a"></a>
+  <a href="https://github.com/RandyNorthrup/crosschat-obs/actions/workflows/ci.yml"><img alt="Checks" src="https://img.shields.io/github/actions/workflow/status/RandyNorthrup/crosschat-obs/ci.yml?branch=main&label=checks"></a>
+  <a href="https://www.bestpractices.dev/projects/18899"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/18899/badge"></a>
   <img alt="Runs on Windows, macOS and Linux" src="https://img.shields.io/badge/runs%20on-Windows%20%7C%20macOS%20%7C%20Linux-0078D4">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-b87045"></a>
   <a href="https://github.com/sponsors/RandyNorthrup"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/sponsor-GitHub-db61a2"></a>
@@ -45,7 +46,7 @@ It runs on your own computer: no account, no CrossChat server, no telemetry.
 **And**
 - **[Phone or second PC](docs/COMPANION.md):** pair it with a QR code to read, answer and moderate from there, at home or away through Tailscale.
 - **[X Live](#x-live)** goes live and ends with your stream.
-- **[Discord](https://github.com/RandyNorthrup/crosschat/wiki/Discord):** a going-live notice, the messages you show on stream, or all chat.
+- **[Discord](https://github.com/RandyNorthrup/crosschat-obs/wiki/Discord):** a going-live notice, the messages you show on stream, or all chat.
 
 | Live chat | A message's actions | A viewer's card |
 |:-:|:-:|:-:|
@@ -56,7 +57,7 @@ It runs on your own computer: no account, no CrossChat server, no telemetry.
 <p align="center"><img src="assets/screenshots/obs-window.png" alt="OBS while it streams: CrossChat's widgets in the scene, and its chat docked on the right" width="100%"></p>
 <p align="center"><img src="assets/screenshots/studio.png" alt="The Theme Studio: a list of themes, every setting, and a live preview of all four widgets" width="100%"></p>
 
-More pictures are in the [wiki](https://github.com/RandyNorthrup/crosschat/wiki) and the [theme guide](docs/THEMES.md). How it stands next to Restream, Streamlabs, Social Stream Ninja and others, with a source for every claim: [docs/COMPARISON.md](docs/COMPARISON.md).
+More pictures are in the [wiki](https://github.com/RandyNorthrup/crosschat-obs/wiki) and the [theme guide](docs/THEMES.md). How it stands next to Restream, Streamlabs, Social Stream Ninja and others, with a source for every claim: [docs/COMPARISON.md](docs/COMPARISON.md).
 
 ## What you need
 
@@ -73,9 +74,9 @@ CrossChat doesn't send your video anywhere: your streaming app does. To stream t
 
 ## Install
 
-**Windows.** For a [Mac](https://github.com/RandyNorthrup/crosschat/wiki/Install#mac) or [Linux](https://github.com/RandyNorthrup/crosschat/wiki/Install#linux), follow the wiki.
+**Windows.** For a [Mac](https://github.com/RandyNorthrup/crosschat-obs/wiki/Install#mac) or [Linux](https://github.com/RandyNorthrup/crosschat-obs/wiki/Install#linux), follow the wiki.
 
-1. **Download** `CrossChat-Setup-<version>.exe` from **[Releases](https://github.com/RandyNorthrup/crosschat/releases/latest)** and run it. It installs for your account only, needs no administrator rights, and asks before it switches on OBS's WebSocket server.
+1. **Download** `CrossChat-Setup-<version>.exe` from **[Releases](https://github.com/RandyNorthrup/crosschat-obs/releases/latest)** and run it. It installs for your account only, needs no administrator rights, and asks before it switches on OBS's WebSocket server.
 2. **Set your channels:** Start menu → CrossChat → **Open chat** → the gear (**Settings**).
 3. **Add the script to OBS:** *Tools → Scripts → +*, then paste the path setup put on your clipboard: `%LOCALAPPDATA%\CrossChat\obs\crosschat.lua`. (No OBS? See [Other streaming apps](#other-streaming-apps).)
 4. **Add the extension:** open **[CrossChat on the Chrome Web Store](https://chromewebstore.google.com/detail/crosschat/bnjoldkacppoejikoiccgkblbajbenhj)** and press **Add to Chrome**. In Edge, press **Allow extensions from other stores** on that page first.
@@ -101,7 +102,7 @@ Choose your app in **Settings → Channels & options → Streaming app**, skip t
 - **Streamlabs Desktop:** CrossChat follows it by itself.
 - **XSplit, vMix, Meld Studio and others:** press **Start stream** and **End stream** at the top of the chat window.
 
-[Streaming Apps](https://github.com/RandyNorthrup/crosschat/wiki/Streaming-Apps) in the wiki has the steps and pictures.
+[Streaming Apps](https://github.com/RandyNorthrup/crosschat-obs/wiki/Streaming-Apps) in the wiki has the steps and pictures.
 
 ## Using it
 
@@ -133,15 +134,15 @@ Keep the chat window open in Chrome or Edge while you stream, even with the chat
 | **Instagram Live** | ✅ Live producer | ✅ | in Instagram | ✅ | — |
 | **Rumble** | ✅ official API | ✅ | delete; mute for 5 minutes, the stream or forever | ✅ | Rants, subs, gifted subs |
 
-Setting up each one: [Platforms](https://github.com/RandyNorthrup/crosschat/wiki/Platforms) in the wiki.
+Setting up each one: [Platforms](https://github.com/RandyNorthrup/crosschat-obs/wiki/Platforms) in the wiki.
 
 ### X Live
 
-X starts a livestream only when someone presses **Go Live** in X Live Studio. The extension can do that when your stream starts, and end it when you stop: switch on **X livestreams** and **Go live on X by itself** in Settings. You need X Premium with [X Live Studio](https://studio.x.com/live). It works by operating X's page in your browser, so read X's [automation rules](https://help.x.com/en/rules-and-policies/x-automation) and decide for yourself, or press **Go Live** by hand. [The steps, and how to rehearse](https://github.com/RandyNorthrup/crosschat/wiki/Platforms#x-live).
+X starts a livestream only when someone presses **Go Live** in X Live Studio. The extension can do that when your stream starts, and end it when you stop: switch on **X livestreams** and **Go live on X by itself** in Settings. You need X Premium with [X Live Studio](https://studio.x.com/live). It works by operating X's page in your browser, so read X's [automation rules](https://help.x.com/en/rules-and-policies/x-automation) and decide for yourself, or press **Go Live** by hand. [The steps, and how to rehearse](https://github.com/RandyNorthrup/crosschat-obs/wiki/Platforms#x-live).
 
 ### TikTok LIVE
 
-TikTok has no public chat API, and tools that connect to its chat directly usually go through an outside "signing" service. CrossChat uses none: it reads your own LIVE page in your own browser, and nothing on any other TikTok page. [How to set it up](https://github.com/RandyNorthrup/crosschat/wiki/Platforms#tiktok-live).
+TikTok has no public chat API, and tools that connect to its chat directly usually go through an outside "signing" service. CrossChat uses none: it reads your own LIVE page in your own browser, and nothing on any other TikTok page. [How to set it up](https://github.com/RandyNorthrup/crosschat-obs/wiki/Platforms#tiktok-live).
 
 ## How it works
 
@@ -173,7 +174,7 @@ The **hub** is a small Python program that OBS's script starts. It reads chat, f
 - **Ready for quantum computers where it can be:** the Windows app offers a hybrid post-quantum key exchange and uses it with every service that supports it. [What that covers, and what it doesn't](SECURITY.md#encryption-and-quantum-computers).
 - **Every download can be checked** back to this source: [how](SECURITY.md#checking-a-download).
 
-Found a security problem? Please [report it privately](https://github.com/RandyNorthrup/crosschat/security/advisories/new).
+Found a security problem? Please [report it privately](https://github.com/RandyNorthrup/crosschat-obs/security/advisories/new).
 
 ## Known limits
 
@@ -181,19 +182,19 @@ Found a security problem? Please [report it privately](https://github.com/RandyN
 - YouTube lives that are unlisted aren't found.
 - Rumble gives the latest 50 messages every 5 seconds, so a very busy chat can miss lines.
 - On a Mac or Linux, the phone companion needs [one setting](docs/COMPANION.md#pair-a-device) first.
-- Twitch's written rules don't allow other platforms' chat on a Twitch stream, though its CEO said in February 2026 that it won't act on it. [Your choices](https://github.com/RandyNorthrup/crosschat/wiki/Platforms#showing-other-platforms-chat-on-twitch).
+- Twitch's written rules don't allow other platforms' chat on a Twitch stream, though its CEO said in February 2026 that it won't act on it. [Your choices](https://github.com/RandyNorthrup/crosschat-obs/wiki/Platforms#showing-other-platforms-chat-on-twitch).
 
-The rest, platform by platform: [Known Limits](https://github.com/RandyNorthrup/crosschat/wiki/Known-Limits) in the wiki.
+The rest, platform by platform: [Known Limits](https://github.com/RandyNorthrup/crosschat-obs/wiki/Known-Limits) in the wiki.
 
 ## Troubleshooting
 
-Start with [Troubleshooting](https://github.com/RandyNorthrup/crosschat/wiki/Troubleshooting) in the wiki. The log is `%LOCALAPPDATA%\CrossChat\crosschat.log`. Still stuck? [SUPPORT.md](SUPPORT.md) says where to ask.
+Start with [Troubleshooting](https://github.com/RandyNorthrup/crosschat-obs/wiki/Troubleshooting) in the wiki. The log is `%LOCALAPPDATA%\CrossChat\crosschat.log`. Still stuck? [SUPPORT.md](SUPPORT.md) says where to ask.
 
 ## Documentation
 
 | | |
 |---|---|
-| **[Wiki](https://github.com/RandyNorthrup/crosschat/wiki)** | Install on every system, each platform, the chat window, streaming apps, troubleshooting |
+| **[Wiki](https://github.com/RandyNorthrup/crosschat-obs/wiki)** | Install on every system, each platform, the chat window, streaming apps, troubleshooting |
 | [Companion](docs/COMPANION.md) | Phone or second PC, and away from home with Tailscale |
 | [Themes](docs/THEMES.md) | The Theme Studio, every theme setting, logos, CSS |
 | [Settings](docs/SETTINGS.md) | Everything in `config.json` |
@@ -209,8 +210,8 @@ Start menu → CrossChat → **Uninstall CrossChat** (on a Mac or Linux, the app
 ## Development
 
 ```sh
-git clone https://github.com/RandyNorthrup/crosschat
-cd crosschat
+git clone https://github.com/RandyNorthrup/crosschat-obs
+cd crosschat-obs
 python -m pip install --require-hashes -r hub/requirements.lock
 python hub/hub.py --demo --port 4477          # then open http://127.0.0.1:4477/
 ```

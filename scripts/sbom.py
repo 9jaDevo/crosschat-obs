@@ -60,7 +60,7 @@ def bill():
     me = "crosschat@" + number
     return {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
             "metadata": {"component": {"type": "application", "name": "CrossChat", "version": number, "bom-ref": me,
-                                       "licenses": [{"license": {"id": "MIT"}}], "purl": "pkg:github/RandyNorthrup/crosschat@v" + number,
+                                       "licenses": [{"license": {"id": "MIT"}}], "purl": "pkg:github/RandyNorthrup/crosschat-obs@v" + number,
                                        "externalReferences": [{"type": "vcs", "url": REPOSITORY}]}},
             "components": found, "dependencies": [{"ref": me, "dependsOn": [part["bom-ref"] for part in found]}]}
 

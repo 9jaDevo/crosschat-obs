@@ -26,7 +26,7 @@ FOLDERS = ("extension", "hub", "obs")
 LEFT_BEHIND = {"__pycache__", ".DS_Store", "Thumbs.db", "desktop.ini"}      # by Python and by file managers
 DOCUMENTS = ("README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "SECURITY.md", "PRIVACY.md",
              "docs/THEMES.md", "docs/COMPANION.md", "docs/SETTINGS.md", "docs/API.md")
-REPOSITORY = "https://github.com/RandyNorthrup/crosschat"
+REPOSITORY = "https://github.com/RandyNorthrup/crosschat-obs"
 PICTURES = (".png", ".webp", ".jpg", ".gif", ".svg")
 
 

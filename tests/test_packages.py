@@ -34,12 +34,12 @@ def dist(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("inside, text, expected", [
     ("README.md", "[t](docs/THEMES.md#fonts)", "[t](docs/THEMES.md#fonts)"),
-    ("README.md", "[t](docs/TESTED.md#x)", "[t](https://github.com/RandyNorthrup/crosschat/blob/main/docs/TESTED.md#x)"),
-    ("README.md", '<img src="assets/a.png" width="9">', '<img src="https://github.com/RandyNorthrup/crosschat/raw/main/assets/a.png" width="9">'),
-    ("docs/THEMES.md", "![a](../assets/a.webp)", "![a](https://github.com/RandyNorthrup/crosschat/raw/main/assets/a.webp)"),
+    ("README.md", "[t](docs/TESTED.md#x)", "[t](https://github.com/RandyNorthrup/crosschat-obs/blob/main/docs/TESTED.md#x)"),
+    ("README.md", '<img src="assets/a.png" width="9">', '<img src="https://github.com/RandyNorthrup/crosschat-obs/raw/main/assets/a.png" width="9">'),
+    ("docs/THEMES.md", "![a](../assets/a.webp)", "![a](https://github.com/RandyNorthrup/crosschat-obs/raw/main/assets/a.webp)"),
     ("docs/THEMES.md", "[c](../config.example.json)", "[c](../config.example.json)"),
     ("README.md", "[a](#install) [b](https://example.com/x.png) [m](mailto:a@b.c)", "[a](#install) [b](https://example.com/x.png) [m](mailto:a@b.c)"),
-    ("README.md", "`GET /x` (a note) [n](CONTRIBUTING.md)", "`GET /x` (a note) [n](https://github.com/RandyNorthrup/crosschat/blob/main/CONTRIBUTING.md)"),
+    ("README.md", "`GET /x` (a note) [n](CONTRIBUTING.md)", "`GET /x` (a note) [n](https://github.com/RandyNorthrup/crosschat-obs/blob/main/CONTRIBUTING.md)"),
 ])
 def test_links_to_what_is_not_in_the_download_go_to_github(inside, text, expected):
     assert common.stand_alone(text, inside, SHIPPED) == expected
@@ -130,7 +130,7 @@ def test_the_documents_of_the_setup_program_are_prepared_in_place(tmp_path):
     theirs = tmp_path / "python" / "Lib" / "site-packages" / "NOTES.md"
     theirs.write_bytes(b"[x](other.md)")
     common.main(str(tmp_path))
-    assert (tmp_path / "README.md").read_bytes() == b"[t](docs/THEMES.md) [c](https://github.com/RandyNorthrup/crosschat/blob/main/CONTRIBUTING.md)\r\n"
+    assert (tmp_path / "README.md").read_bytes() == b"[t](docs/THEMES.md) [c](https://github.com/RandyNorthrup/crosschat-obs/blob/main/CONTRIBUTING.md)\r\n"
     assert (tmp_path / "docs" / "THEMES.md").read_bytes() == b"[r](../README.md)" and theirs.read_bytes() == b"[x](other.md)"
 
 

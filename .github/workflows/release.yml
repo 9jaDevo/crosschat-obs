@@ -153,7 +153,7 @@ jobs:
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
           description: CrossChat
-          description-url: https://github.com/RandyNorthrup/crosschat
+          description-url: https://github.com/RandyNorthrup/crosschat-obs
           exclude-environment-credential: true
       - name: Check the signature, then write the checksum again
         shell: pwsh
@@ -182,8 +182,8 @@ jobs:
           $match = [regex]::Match($text, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)")
           if (-not $match.Success) { throw "CHANGELOG.md has no section for $version" }
           $footer = "`n`n---`n**Code signing:** the Windows setup program is signed with Azure Artifact Signing (publisher: Randy Northrup). " +
-            "Policy: see the [README](https://github.com/RandyNorthrup/crosschat#code-signing-policy). " +
-            "Check any download with ``gh attestation verify <file> --repo RandyNorthrup/crosschat``."
+            "Policy: see the [README](https://github.com/RandyNorthrup/crosschat-obs#code-signing-policy). " +
+            "Check any download with ``gh attestation verify <file> --repo RandyNorthrup/crosschat-obs``."
           Set-Content notes.md ($match.Groups[1].Value.Trim() + $footer)
       - name: Publish
         env:

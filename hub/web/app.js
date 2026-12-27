@@ -364,9 +364,9 @@
   // ---- the update notice, Discord ------------------------------------------------------------------------------------
   // The only link the update notice may open: a CrossChat release page on GitHub ('' for anything else).
   // The link is rebuilt from CrossChat's own address and the version's numbers, so nothing from the message reaches the page.
-  const RELEASES = 'https://github.com/RandyNorthrup/crosschat/releases/tag/v';
+  const RELEASES = 'https://github.com/RandyNorthrup/crosschat-obs/releases/tag/v';
   const releaseLink = (url) => {
-    const m = /^https:\/\/github\.com\/RandyNorthrup\/crosschat\/releases\/tag\/v(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(typeof url === 'string' ? url : '');
+    const m = /^https:\/\/github\.com\/RandyNorthrup\/crosschat-obs\/releases\/tag\/v(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(typeof url === 'string' ? url : '');
     return m ? RELEASES + [m[1], m[2], m[3]].map(Number).join('.') : '';
   };
   // The extension in this browser is older than CrossChat: an unpacked extension keeps its old code after an update

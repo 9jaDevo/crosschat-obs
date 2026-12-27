@@ -47,10 +47,8 @@ Setup ends with exit code 0 when CrossChat is installed. It ends with 2 when ano
 Each setup program comes with a `.sha256` file and a signed build provenance attestation:
 
 ```powershell
-gh attestation verify CrossChat-Setup-<version>.exe --repo RandyNorthrup/crosschat
+gh attestation verify CrossChat-Setup-<version>.exe --repo RandyNorthrup/crosschat-obs
 ```
-
-For 1.9.3 and older, use `--repo RandyNorthrup/crosschat-obs`, the project's name when they were made.
 
 The setup program is code-signed by Randy Northrup through Azure Artifact Signing (see the README's [code signing policy](../README.md#code-signing-policy)). A newly signed program can still get a "Windows protected your PC" notice until Windows has seen enough downloads of it: choose **More info**, check the publisher says Randy Northrup, then **Run anyway**. The bundled `python.exe` and `pythonw.exe` are signed by the Python Software Foundation.
 

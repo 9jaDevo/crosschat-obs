@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path');
 const { HUB, HOME, NOW, VERSION, SETTINGS, COUNTS, chromium, msg, alert, feed, hub, json, picture, total } = require('./pictures.cjs');
 
 const OUT = path.join(__dirname, '..', 'assets', 'video'), FPS = 30, FRAME = 1000 / FPS;
-const ADDRESS = 'github.com/RandyNorthrup/crosschat';
+const ADDRESS = 'github.com/RandyNorthrup/crosschat-obs';
 const NAMES = ['Twitch', 'YouTube', 'Kick', 'X', 'TikTok', 'Facebook', 'Instagram', 'Rumble'];
 
 // ---- the stage: a page with the scene, the pages in frames, captions, title cards and a mouse ----------------------------

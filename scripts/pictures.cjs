@@ -240,7 +240,7 @@ const PICTURES = {
     await section(page, 'devices-section');
     return page;
   },
-  'update-notice': () => open('/', { ...WINDOW, events: feed({ update: { check: true, version: '9.9.9', url: 'https://github.com/RandyNorthrup/crosschat/releases/tag/v9.9.9' } }) }),
+  'update-notice': () => open('/', { ...WINDOW, events: feed({ update: { check: true, version: '9.9.9', url: 'https://github.com/RandyNorthrup/crosschat-obs/releases/tag/v9.9.9' } }) }),
   'companion-phone': () => open('/', { width: 390, height: 844, phone: true, who: { remote: true, device: 'iPhone', lan_url: null } }),
   'companion-phone-mod': async () => {
     const page = await open('/', { width: 390, height: 844, phone: true, who: { remote: true, device: 'iPhone', lan_url: null } });

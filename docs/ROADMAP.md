@@ -2,13 +2,13 @@
 
 What the maintainer means to do with CrossChat until the end of 2027, and what CrossChat won't become. These are plans, not promises: one person works on it, and a platform that changes its page comes first.
 
-Something missing? [Say so in an issue](https://github.com/RandyNorthrup/crosschat/issues). Security fixes never wait for a plan.
+Something missing? [Say so in an issue](https://github.com/RandyNorthrup/crosschat-obs/issues). Security fixes never wait for a plan.
 
 ## All year
 
 - **Keep every platform working.** Pages and APIs change without notice, and chat that stopped is fixed before anything new is made.
 - **Keep the parts current:** the two packages, the bundled Python, and the newest OBS, Chrome and systems, tested on every change.
-- **See the missing things work.** [What was tested](TESTED.md#not-seen-yet) lists what nobody has seen on a real stream yet. Each needs a streamer who goes live there: [TikTok LIVE](https://github.com/RandyNorthrup/crosschat/issues/2) comes first.
+- **See the missing things work.** [What was tested](TESTED.md#not-seen-yet) lists what nobody has seen on a real stream yet. Each needs a streamer who goes live there: [TikTok LIVE](https://github.com/RandyNorthrup/crosschat-obs/issues/2) comes first.
 
 ## Planned
 

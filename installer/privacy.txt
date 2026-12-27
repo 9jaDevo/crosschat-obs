@@ -20,4 +20,4 @@ Python from python.org. It doesn't need administrator rights and changes nothing
 except, if you agree, switching on OBS's WebSocket server so CrossChat can follow your stream.
 
 Every connection CrossChat makes and what it sends:
-https://github.com/RandyNorthrup/crosschat/blob/main/SECURITY.md#what-leaves-your-pc
+https://github.com/RandyNorthrup/crosschat-obs/blob/main/SECURITY.md#what-leaves-your-pc

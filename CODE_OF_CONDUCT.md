@@ -60,7 +60,7 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the project maintainer via
-[GitHub Security Advisories](https://github.com/RandyNorthrup/crosschat/security/advisories/new)
+[GitHub Security Advisories](https://github.com/RandyNorthrup/crosschat-obs/security/advisories/new)
 or by contacting `@RandyNorthrup` directly. All complaints will be reviewed and
 investigated promptly and fairly.
 

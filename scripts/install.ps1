@@ -118,7 +118,7 @@ Say 'CrossChat runs only on this PC. It has no server, no account and no telemet
 Say 'It connects only to the chat platforms you set up, and, unless you turn them off, to 7TV, BetterTTV and'
 Say 'FrankerFaceZ for emote pictures (they get your Twitch channel''s public id). If you want it, it also asks GitHub'
 Say 'once a day whether a newer CrossChat is out (off unless you say yes below).'
-Say 'Every connection and what it sends: https://github.com/RandyNorthrup/crosschat/blob/main/SECURITY.md#what-leaves-your-pc'
+Say 'Every connection and what it sends: https://github.com/RandyNorthrup/crosschat-obs/blob/main/SECURITY.md#what-leaves-your-pc'
 
 # ---- your channels ----------------------------------------------------------------------------------------
 Step 'Your channels'

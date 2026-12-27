@@ -72,7 +72,7 @@ With vMix, XSplit and Meld Studio, **Start stream** and **End stream** were pres
 
 **Windows 11** (December 27, 2026): the published 1.9.2 setup program installed, updated to 1.9.3 and uninstalled. Settings and quick replies were kept, the update check answered, and the backup was in `Documents\CrossChat backup`.
 
-The same day, with the version after 1.9.3: a program in another Windows sign-in session asked the hub for a page. It got "not from another account on this computer" (403), and a program in the hub's own session got its answer. On Linux, a test with a second real account does the same on every change. With one of CrossChat's files held open by another program, setup stopped (exit code 2) and left every file as it was, tried with three different files; the version already there still ran. Once the file was free, setup stopped the running demo and installed over what was there, and uninstalling left nothing behind.
+The same day, with 1.10.0 before its release: a program in another Windows sign-in session asked the hub for a page. It got "not from another account on this computer" (403), and a program in the hub's own session got its answer. On Linux, a test with a second real account does the same on every change. With one of CrossChat's files held open by another program, setup stopped (exit code 2) and left every file as it was, tried with three different files; the version already there still ran. Once the file was free, setup stopped the running demo and installed over what was there, and uninstalling left nothing behind.
 
 **Mac** (October 2026, OBS 33.0.1 from Homebrew):
 
@@ -112,4 +112,4 @@ CrossChat's windows were also placed, moved and closed on Wayland (KWin 6.4.5, v
 - **Mac:** Streamlabs Desktop for Mac.
 - **Streaming apps:** going live to a real platform through any app but OBS.
 
-Did you see one of these work, or not work? [Tell us](https://github.com/RandyNorthrup/crosschat/issues).
+Did you see one of these work, or not work? [Tell us](https://github.com/RandyNorthrup/crosschat-obs/issues).

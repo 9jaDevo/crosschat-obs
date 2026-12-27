@@ -1,12 +1,12 @@
 # Governance
 
-CrossChat has one maintainer, who makes the final decisions. Everything is discussed and decided in the open, in [issues](https://github.com/RandyNorthrup/crosschat/issues) and pull requests, except security reports, which stay private until they are fixed.
+CrossChat has one maintainer, who makes the final decisions. Everything is discussed and decided in the open, in [issues](https://github.com/RandyNorthrup/crosschat-obs/issues) and pull requests, except security reports, which stay private until they are fixed.
 
 | Role | Who | What they do |
 |---|---|---|
 | Owner and maintainer | Randy Northrup ([@RandyNorthrup](https://github.com/RandyNorthrup)) | Decides what fits, reviews and merges changes, answers security reports, keeps the [code of conduct](CODE_OF_CONDUCT.md), and makes the releases |
 | Contributors | Anyone who opens an issue or a pull request | Follow [CONTRIBUTING.md](CONTRIBUTING.md) and the code of conduct |
-| Security reporters | Anyone who finds a weakness | Report it [privately](https://github.com/RandyNorthrup/crosschat/security/advisories/new), as [SECURITY.md](SECURITY.md) describes |
+| Security reporters | Anyone who finds a weakness | Report it [privately](https://github.com/RandyNorthrup/crosschat-obs/security/advisories/new), as [SECURITY.md](SECURITY.md) describes |
 
 ## How decisions are made
 
