@@ -9,6 +9,8 @@ const camel = (name) => name.replace(/-([a-z])/g, (all, c) => c.toUpperCase());
 
 class Text {
   constructor(text) { this.nodeType = 3; this.textContent = String(text); this.parentNode = null; }
+  get nodeValue() { return this.textContent; }
+  get parentElement() { return this.parentNode instanceof Element ? this.parentNode : null; }
   remove() { if (this.parentNode) this.parentNode.childNodes.splice(this.parentNode.childNodes.indexOf(this), 1); this.parentNode = null; }
 }
 
@@ -62,6 +64,11 @@ class Element {
   get children() { return this.childNodes.filter((n) => n instanceof Element); }
   get parentElement() { return this.parentNode instanceof Element ? this.parentNode : null; }
   get nextElementSibling() { const all = this.parentNode ? this.parentNode.children : []; return all[all.indexOf(this) + 1] || null; }
+  get previousElementSibling() { const all = this.parentNode ? this.parentNode.children : []; return all[all.indexOf(this) - 1] || null; }
+  get alt() { return this.getAttribute('alt') || ''; }
+  get href() { const to = this.getAttribute('href'); return to == null ? '' : new URL(to, this.ownerDocument.address).href; }
+  compareDocumentPosition(other) { const order = this.ownerDocument.documentElement.walk(); return order.indexOf(other) > order.indexOf(this) ? 4 : 2; }
+  walk() { return this.childNodes.flatMap((n) => [n, ...(n instanceof Element ? n.walk() : [])]); }   // everything inside, in the page's order
   get options() { return this.children.filter((n) => n.localName === 'option'); }
   get firstChild() { return this.childNodes[0] || null; }
   get lastChild() { return this.childNodes[this.childNodes.length - 1] || null; }
@@ -126,6 +133,11 @@ function makeDocument(html) {
     getElementById: (id) => doc.documentElement.all().concat(doc.documentElement).find((e) => e.id === id) || null,
     querySelector: (s) => doc.documentElement.querySelector(s), querySelectorAll: (s) => doc.documentElement.querySelectorAll(s),
     addEventListener() {}, removeEventListener() {},
+    createTreeWalker: (root, show) => {
+      const rest = root.walk().filter((n) => show & (n.nodeType === 3 ? 4 : 1));
+      return { nextNode: () => rest.shift() || null };
+    },
+    execCommand: (what, ui, text) => { if (what === 'insertText' && doc.activeElement) doc.activeElement.textContent = text; return true; },
   };
   doc.documentElement = new Element('html', doc);
   const stack = [doc.documentElement];
@@ -181,6 +193,7 @@ export async function openPage(html, scripts, { url, routes = {}, platform = 'Wi
   const doc = makeDocument(read(html));
   Object.assign(doc.documentElement.dataset, dataset);
   const address = new URL(url);
+  doc.address = address.href;
   const page = { document: doc, clock, feeds: [], fetched: [], posted: [], routes, listeners: new Map(), animation: { animationName: 'none', animationDuration: '0s', animationDelay: '0s' } };
   class EventSource { constructor(where) { this.url = where; this.closed = false; page.feeds.push(this); } close() { this.closed = true; } }
   async function fetchFake(path, init = {}) {
@@ -195,6 +208,7 @@ export async function openPage(html, scripts, { url, routes = {}, platform = 'Wi
   const sandbox = {
     document: doc, location: address, navigator: { platform, language: 'en-US' }, fetch: fetchFake, EventSource, console,
     URL, URLSearchParams, TextEncoder, TextDecoder,
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_POSITION_FOLLOWING: 4 }, NodeFilter: { SHOW_ELEMENT: 1, SHOW_TEXT: 4 },
     setTimeout: (fn, ms) => clock.add(fn, ms), clearTimeout: (id) => clock.drop(id),
     setInterval: (fn, ms) => clock.add(fn, ms, ms), clearInterval: (id) => clock.drop(id),
     requestAnimationFrame: (fn) => clock.add(() => fn(clock.now()), 16), cancelAnimationFrame: (id) => clock.drop(id),
