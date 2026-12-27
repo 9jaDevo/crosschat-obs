@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Settings → Channels & options and viewer cards: the pure part of hub/web/app.js. Run: node --test "tests/js/*.test.mjs"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

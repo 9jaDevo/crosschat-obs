@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // A stand-in for a browser tab, so the tests can run the real page scripts in Node: a small DOM built from the page's own
 // HTML, an address, a clock the test moves by hand, and fetch, EventSource and postMessage that do what the test says.
 import { readFileSync } from 'node:fs';

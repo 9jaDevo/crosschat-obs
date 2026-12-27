@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # CrossChat uninstaller. Run Uninstall.cmd (in the CrossChat folder or the Start menu).
 #   -Quiet   ask nothing: keep a backup of your settings and themes, then remove everything else (chat history too)
 # Where things are can be named (setup's steps.ps1 takes -App the same way): a test runs this on folders of its own.

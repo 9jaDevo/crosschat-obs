@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Secrets at rest: readable back on this account, useless anywhere else, and never stored as plain text."""
 import base64
 import json

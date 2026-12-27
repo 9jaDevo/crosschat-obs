@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Linux: the few jobs the hub does with Windows' own tools, done the Linux way.
 
   windows / place / close   X11 (libX11, through ctypes), for when the CrossChat extension isn't there to do it (it does

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The installers' and uninstallers' behaviour, run for real on folders of the test's own: never this computer's CrossChat,
 Start menu, Documents or keyring. uninstall.ps1 and steps.ps1 are told where to work; uninstall.sh has stand-ins for its
 keyring tools first on the PATH and a home folder of its own. (On Windows, install.sh and uninstall.sh run in Git's bash,

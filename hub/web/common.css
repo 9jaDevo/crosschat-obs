@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Randy Northrup
+   SPDX-License-Identifier: MIT */
 /* CrossChat overlays: the four on-stream widgets. Every size, colour and font comes from the theme as --cc-*
    variables (theme.js), and the layout switches come as data-* on <html>. The class names here are the public
    styling API documented in docs/THEMES.md: keep them stable. */

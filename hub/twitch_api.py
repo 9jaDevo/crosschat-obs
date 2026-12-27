@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Twitch's official API for CrossChat: sending chat messages and moderating, as the signed-in streamer.
 
 Sign-in uses Twitch's device code flow for public apps: CrossChat shows a short code, the streamer enters it at

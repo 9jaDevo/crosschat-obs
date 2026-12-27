@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Platform glyphs for the overlays and the Theme Studio.
 // Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram and Rumble paths are from Simple Icons 16.33.0 (CC0 1.0, https://simpleicons.org),
 // copied from https://unpkg.com/simple-icons@16.33.0/icons/<name>.svg. The brands themselves belong to their owners.

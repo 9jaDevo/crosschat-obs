@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Discord, outgoing only: CrossChat posts to one channel of the streamer's Discord server through a webhook (Discord:
 Server Settings → Integrations → Webhooks → New Webhook → Copy Webhook URL). No bot and no Discord sign-in: a webhook
 can only post in its own channel.

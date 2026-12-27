@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 name: Idea
 description: Something CrossChat could do better, or do as well.
 labels: ["enhancement"]

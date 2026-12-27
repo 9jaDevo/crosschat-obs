@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Builds the macOS download: dist/CrossChat-<version>-mac.zip and its .sha256 file.
 
   python scripts/package_mac.py

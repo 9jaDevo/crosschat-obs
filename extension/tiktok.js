@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // On the streamer's own TikTok LIVE page (CrossChat opens it when OBS goes live), this script:
 //   - passes new chat lines, gifts, follows, shares, likes (and joins, when the streamer wants them) and the viewer
 //     count to the CrossChat hub on this PC, which shows them in the CrossChat window and as alerts;

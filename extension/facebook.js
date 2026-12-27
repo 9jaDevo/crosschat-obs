@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // On Facebook's Live Producer (where a Facebook live is started and ended; CrossChat opens it when OBS goes live), this
 // script, while a live is running and CrossChat says Facebook is on:
 //   - passes new comments and the viewer count to the CrossChat hub on this PC, which shows them in the CrossChat

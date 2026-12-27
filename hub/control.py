@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Ask the running CrossChat hub to do something. The OBS script's buttons and hotkeys and the Start-menu shortcuts (on a
 Mac, the apps in ~/Applications/CrossChat; on Linux, the CrossChat entries in the desktop's app menu) use this.
 

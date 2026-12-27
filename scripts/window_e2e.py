@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Real check of CrossChat's windows with the CrossChat extension: a real browser, the hub, a stand-in for OBS.
 
 It starts a browser of its own (a throwaway profile) with this checkout's extension loaded over DevTools

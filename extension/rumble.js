@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // In the Rumble chat pop-out of the streamer's own live (CrossChat opens it once Rumble's official API says the live
 // has started), this script:
 //   - types a reply from the CrossChat window into Rumble's chat box and sends it;

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Used by the installers: write config.json, and switch on OBS's WebSocket server.
 
   python setup_config.py config TEMPLATE TARGET     answers in CROSSCHAT_* environment variables (Install.cmd)

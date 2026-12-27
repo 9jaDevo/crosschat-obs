@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // extension/x-chat.js on a real browser page built from tests/fixtures/x_studio_chat.html (no X, no network): X Live
 // Studio's own markup of a running livestream, with three chat lines in it. What X's page does when a button is
 // pressed is played by STAND_IN below, as X did it on 18 December 2026.

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Linux: hub/linux.py, the hub's Linux paths and Tailscale on Linux. The rules run everywhere; what needs Linux says
 so. One test opens a real browser window under X the system's way (an Xvfb display, a throwaway browser profile): it
 runs only when CROSSCHAT_WINDOW_TESTS=1, so it never touches anyone's own browser. (The extension's way, on X11 and

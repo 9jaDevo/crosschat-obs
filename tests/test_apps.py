@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The hub following Streamlabs Desktop, or a Start stream button, instead of OBS."""
 import asyncio
 import json

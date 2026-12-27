@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """hub/control.py, which the OBS script's buttons and the shortcuts run: it starts the hub when it has to, and waits until
 the hub really answers."""
 import io

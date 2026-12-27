@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """End-to-end check of CrossChat against a real OBS, without touching your own OBS or going live anywhere.
 
 It sets up an OBS with its own settings: the CrossChat script loaded, obs-websocket on port 4456, the chat window

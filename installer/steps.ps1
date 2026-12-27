@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # What CrossChat's setup program does besides copying files. Setup runs it hidden (no console window) through NSIS's
 # nsExec, with Windows PowerShell 5.1:
 #   -Step stop-hub     stop CrossChat (and the demo) before its files are replaced; note an OBS-started hub to restart

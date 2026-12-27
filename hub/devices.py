@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Paired devices for the CrossChat companion (a phone, tablet or other PC on the home network).
 
 Pairing: the chat window on the streaming PC asks for a 6-digit code (it lasts five minutes and allows five wrong

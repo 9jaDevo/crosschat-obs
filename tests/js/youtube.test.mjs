@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Tests for extension/youtube-menu.js and youtube.js: which button opens a chat message's own menu, and telling the
 // extension when YouTube's chat has come. Run: node --test "tests/js/*.test.mjs"
 import { test } from 'node:test';

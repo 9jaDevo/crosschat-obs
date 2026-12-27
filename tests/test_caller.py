@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Who may talk to the hub on its own port: the person running it, not another account signed in to the same computer."""
 import asyncio
 import os

@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # CrossChat installer for macOS and Linux. On a Mac, run Install.command (it starts this), or:
 # bash scripts/install.sh. On Linux, open a terminal in the unpacked folder and run: bash scripts/install.sh
 # Safe to run again: it updates CrossChat and keeps your settings and themes.

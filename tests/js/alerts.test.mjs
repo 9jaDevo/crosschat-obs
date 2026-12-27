@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Alerts look the same for every platform: hub/web/theme.js alertKind, alertParts and alertLine, used by the alerts
 // widget, the chat feed on stream and the CrossChat window. Run: node --test "tests/js/*.test.mjs"
 import { test } from 'node:test';

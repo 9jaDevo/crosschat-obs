@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Small jobs several parts of CrossChat share: replacing a file in one step, keeping a damaged one out of the way, the
 switches the CrossChat window flips in config.json itself (the update notice, Tailscale for the companion, so the file
 stays the one place settings live), and the two things the Mac and Linux helpers do alike."""

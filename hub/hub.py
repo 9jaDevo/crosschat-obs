@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """CrossChat hub: the chat of every platform the stream goes to, in one window, following your streaming app.
 
 OBS starts this (obs/crosschat.lua) and it leaves when OBS closes; for other streaming apps see follow_app. When the

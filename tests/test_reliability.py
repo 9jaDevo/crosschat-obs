@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Staying up: a message CrossChat can't read is skipped, a job that fails on something unexpected starts again, and
 what goes wrong is told instead of passing in silence."""
 import asyncio

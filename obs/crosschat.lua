@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Randy Northrup
+-- SPDX-License-Identifier: MIT
 -- CrossChat for OBS. Add it in OBS with Tools > Scripts > +.
 -- It starts the CrossChat hub (hub\hub.py) alongside OBS. The hub follows OBS from there: it opens the chat window
 -- when the stream starts, closes it after the stream ends, and leaves when OBS closes. The buttons below and the

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """What a hostile theme, website, viewer or device on the network can't do (the December 2026 security review)."""
 import asyncio
 import json

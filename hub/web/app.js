@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // The CrossChat app: the chat window on the streaming PC (http://127.0.0.1:4466/) and the companion on a phone, tablet
 // or another PC on the home network (http://<this PC>:4467/). One page for both; GET /whoami says which it is.
 //

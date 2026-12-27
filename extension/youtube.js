@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Runs inside YouTube's live chat page (the copy that sits out of sight in the CrossChat window, or a chat
 // pop-out). Types a reply that comes from the CrossChat window into YouTube's own chat box and sends it.
 // It only acts for the video the CrossChat hub names, so it can never post into somebody else's chat.

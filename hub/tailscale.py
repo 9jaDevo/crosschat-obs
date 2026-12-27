@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """This PC's own Tailscale address, for the companion away from home.
 
 Tailscale (tailscale.com) joins the streamer's own devices in a private, encrypted network. With "remote":

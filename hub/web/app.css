@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Randy Northrup
+   SPDX-License-Identifier: MIT */
 /* The CrossChat app: the chat window on the streaming PC and the companion on a phone or another PC.
    Dark, light, or whatever the device uses. Windows' own fonts where they exist, the system's elsewhere. */
 :root { --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;

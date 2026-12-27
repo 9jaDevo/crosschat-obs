@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The macOS helpers in hub/macos.py. The path handling and the rules run everywhere; the rest needs a Mac."""
 import asyncio
 import os

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // CrossChat themes: what a theme may contain, how a theme file is checked and filled in, and how it turns into
 // CSS custom properties (--cc-*) and data-* switches on the page. Used by the overlays, the Theme Studio and the
 // tests (Node loads this file too, so nothing here may touch the page unless it is handed a document).

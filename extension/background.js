@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Background part of the CrossChat extension. Three jobs:
 //   1. carry questions and reports between X's Live Studio page, the streamer's own TikTok LIVE page, Facebook's
 //      Live Producer, Instagram's Live producer and the CrossChat hub on this PC (hub/hub.py), which a page script

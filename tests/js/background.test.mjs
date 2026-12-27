@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Tests for extension/background.js: where YouTube moderation is carried out. YouTube offers the channel owner
 // Remove, timeout and Hide user only on its own chat page, not in the chat embedded in the CrossChat window.
 // Run: node --test "tests/js/*.test.mjs"

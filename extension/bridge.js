@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Runs inside the CrossChat window (the page served by the hub, hub/hub.py). Hands a reply, a moderation job or a
 // window job from that page to the extension, which carries it out, and passes the outcome back to the page.
 document.documentElement.dataset.crosschat = chrome.runtime.getManifest().version;

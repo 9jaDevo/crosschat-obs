@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // extension/tiktok.js on a real browser page built from tests/fixtures/tiktok_rows.json (no TikTok, no network).
 // Needs Playwright and Edge: set PLAYWRIGHT to Playwright's folder if it isn't installed here.
 //   node tests/browser/tiktok_page.cjs

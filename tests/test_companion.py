@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The companion: paired devices, who may do what on the home-network port, and replies and moderation as jobs."""
 import asyncio
 import json

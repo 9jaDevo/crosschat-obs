@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Secrets at rest (sign-in tokens, the Rumble API URL): bytes only this user on this computer can read back.
 
 Windows: DPAPI, for the current Windows user. macOS: AES-256 (CommonCrypto) sealed with HMAC-SHA256, under a random key

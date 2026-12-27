@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # Builds the release download: dist\CrossChat-<version>-windows.zip and its .sha256 file.
 #   pwsh scripts/package.ps1
 $ErrorActionPreference = 'Stop'

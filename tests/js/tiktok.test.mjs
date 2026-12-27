@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Tests for extension/tiktok-rows.js: what each row of TikTok's LIVE chat becomes, and one alert per gift streak.
 // Run: node --test "tests/js/*.test.mjs"   (tests/browser/tiktok_page.cjs runs the same rows on a real page)
 import { test } from 'node:test';

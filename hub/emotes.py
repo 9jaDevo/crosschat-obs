@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Third-party emotes for the chat: 7TV, BetterTTV and FrankerFaceZ.
 
 Twitch's own emotes come with each message. These three services add more, by name: a chat line containing the

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Who is at the other end of a connection to the hub on this PC.
 
 Every program on a PC can reach 127.0.0.1, those of another account signed in to it at the same time included (Windows'

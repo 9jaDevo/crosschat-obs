@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // On instagram.com (CrossChat opens its home page when OBS goes live, and Instagram's Live producer opens over it from
 // Create → Live video), this script, while a live is running and CrossChat says Instagram is on:
 //   - passes new comments and the viewer count to the CrossChat hub on this PC, which shows them in the CrossChat

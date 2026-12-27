@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // CrossChat's own windows, for the hub (hub/hub.py): the chat window, and the platform pages the hub opens with the
 // browser's --app switch (X Live Studio, your TikTok LIVE page, Live Producer, Instagram, Rumble's chat pop-out). The
 // hub asks through the chat window (bridge.js) for one of them to be placed, moved or closed, and the browser's own

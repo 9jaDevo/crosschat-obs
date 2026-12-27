@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """macOS: the few jobs the hub does with Windows' own tools, done the Mac way.
 
   windows / place / close   the browser's own AppleScript dictionary (Chrome, Edge and Chromium all have one), for when

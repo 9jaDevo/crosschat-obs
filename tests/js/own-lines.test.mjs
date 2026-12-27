@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Which chat lines the page scripts mark as the streamer's own. A display name proves nothing: any viewer can take the
 // streamer's. Run: node --test "tests/js/*.test.mjs"
 import { test } from 'node:test';

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """What scripts/package_mac.py and scripts/package_linux.py share: the version, and the files that go in a download.
 
 Standard library only, as they are.

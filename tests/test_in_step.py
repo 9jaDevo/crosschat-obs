@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """What the hub, its web pages and the extension must agree on, read from the source files.
 
 The hub is the authority. The copies in JavaScript have drifted apart from it before (a reply's voice name, the default
@@ -151,3 +153,21 @@ def test_the_widgets_may_read_settings_at_either_address():
     for address in ("127.0.0.1:%d" % hub.PORT, "localhost:%d" % hub.PORT):
         assert hub.refused("GET", {"host": address, "sec-fetch-site": "same-origin"}, "/settings") == ""
     assert "connect-src 'self'" in hub.OVERLAY_CSP
+
+
+SOURCES = (".py", ".js", ".mjs", ".cjs", ".lua", ".sh", ".command", ".ps1", ".nsi", ".cmd", ".css", ".html", ".yml")
+NOT_OURS = ("hub/web/vendor/", "tests/fixtures/")               # another project's file, a copy of X's page
+
+
+def test_every_source_file_says_its_license():
+    missing = []
+    for folder in ("hub", "extension", "obs", "scripts", "installer", "tests", ".github", "."):
+        for where, folders, names in os.walk(os.path.join(ROOT, folder)):
+            folders[:] = [] if folder == "." else [f for f in folders if f != "__pycache__"]
+            for name in names:
+                path = os.path.relpath(os.path.join(where, name), ROOT).replace(os.sep, "/")
+                if os.path.splitext(name)[1] in SOURCES and not path.startswith(NOT_OURS):
+                    head = source(path)[:400]
+                    if "SPDX-License-Identifier: MIT" not in head or "SPDX-FileCopyrightText: " not in head:
+                        missing.append(path)
+    assert missing == []

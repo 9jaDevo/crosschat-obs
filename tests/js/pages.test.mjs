@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // The on-stream widgets and the chat window as whole pages (tests/js/fake-page.mjs stands in for the browser).
 // Run: node --test "tests/js/*.test.mjs"
 import { test } from 'node:test';

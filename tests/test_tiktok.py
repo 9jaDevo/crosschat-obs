@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """TikTok LIVE: chat from the streamer's own LIVE page, passed on by the extension; nothing from anyone else's."""
 import asyncio
 import json

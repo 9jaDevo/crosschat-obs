@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Viewer cards (GET /viewer): one viewer's messages this stream and in earlier streams, checked inputs, capped output,
 for this PC's window and paired devices only."""
 import json

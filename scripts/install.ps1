@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # CrossChat installer. Run Install.cmd (it starts this). Safe to run again: it updates CrossChat and keeps your
 # settings and themes.
 #

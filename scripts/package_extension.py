@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Builds the Chrome Web Store upload: dist/CrossChat-extension-<version>.zip, manifest.json at its root.
 
   python scripts/package_extension.py

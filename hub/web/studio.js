@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Theme Studio: pick a theme, change it with live preview, save it for your stream. The preview frames are the real overlay
 // page (/overlay/<widget>?preview) showing made-up chat; the Studio sends them the theme being edited.
 (() => {

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Viewer cards: one viewer's messages this stream and in earlier streams' chat history, for the CrossChat window and
 paired devices.
 

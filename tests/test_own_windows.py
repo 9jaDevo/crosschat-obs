@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Which windows CrossChat takes for its own, and file names Windows keeps for devices."""
 import ctypes
 import os

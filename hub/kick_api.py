@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Kick's official API for CrossChat: sending chat messages and moderating, as the signed-in streamer.
 
 Sign-in is Kick's OAuth 2.1 code flow with PKCE: CrossChat opens Kick's authorize page in the browser, Kick sends the

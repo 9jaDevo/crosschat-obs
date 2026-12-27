@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Which link of a Live Producer comment names its writer, whose profile a link leads to, and what is left of the words. facebook.js reads the page.
 globalThis.CrossChatFacebookComments = (() => {
   const { clean } = globalThis.CrossChatCommon;

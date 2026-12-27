@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """scripts/package_extension.py: the zip for the Chrome Web Store, and what the store would refuse."""
 import importlib.util
 import json

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Settings → Channels & options in the CrossChat window: the parts of config.json people change, so nobody has to edit
 the file by hand.
 

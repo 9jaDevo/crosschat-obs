@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # CrossChat uninstaller for macOS and Linux. On a Mac, run Uninstall.command (in the CrossChat folder, or Applications >
 # CrossChat); on Linux, "Uninstall CrossChat" in the app menu, or: bash ~/.local/share/CrossChat/scripts/uninstall.sh
 #   --quiet   ask nothing: keep a backup of your settings and themes, then remove everything else (chat history too)

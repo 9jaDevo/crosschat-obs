@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # Builds dist\CrossChat-Setup-<version>.exe (and its .sha256): CrossChat with its own Python, as one setup program
 # made with NSIS. Every download is pinned and checked against its published checksum before use.
 #   pwsh installer/build.ps1

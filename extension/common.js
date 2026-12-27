@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // What the page scripts share. manifest.json lists this file before them, and the scripts of one entry run in order in
 // one global scope of their own (never the page's), so each just takes what it needs from CrossChatCommon.
 globalThis.CrossChatCommon = (() => {

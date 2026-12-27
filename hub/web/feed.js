@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // What the chat window and the on-stream widgets both do to a message before it shows: third-party emotes (7TV,
 // BetterTTV, FrankerFaceZ) and the chat widget's delay. No page needed: tests/js/feed.test.mjs loads it in node.
 (function (root, factory) {

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // What one row of TikTok's LIVE chat is, and one alert per gift streak (no page access here). tiktok.js reads the page.
 globalThis.CrossChatTikTokRows = (() => {
   const { clean } = globalThis.CrossChatCommon;

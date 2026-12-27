@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Tests for hub/web/theme.js and the built-in presets. Run: node --test tests/js
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

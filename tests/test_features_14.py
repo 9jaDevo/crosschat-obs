@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """1.4: third-party emotes, chat history, filters, first-time chatters, connection health, reading chat aloud,
 Kick replies and moderation, and the safety rules around them."""
 import asyncio

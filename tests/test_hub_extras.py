@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The update notice (opt-in), the companion on Tailscale (opt-in), and posting to Discord through a webhook."""
 import asyncio
 import json

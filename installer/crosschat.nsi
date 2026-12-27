@@ -1,3 +1,5 @@
+; SPDX-FileCopyrightText: 2026 Randy Northrup
+; SPDX-License-Identifier: MIT
 ; CrossChat setup: installs CrossChat for the current Windows user, without administrator rights, with its own Python.
 ; installer\build.ps1 builds it and passes VERSION (x.y.z), STAGE (the folder laid out as installed) and OUTFILE.
 ;

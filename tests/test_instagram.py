@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Instagram Live (comments from its Live producer on instagram.com, through the extension)."""
 import json
 import time

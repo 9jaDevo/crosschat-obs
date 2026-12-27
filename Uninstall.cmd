@@ -1,4 +1,6 @@
 @echo off
+rem SPDX-FileCopyrightText: 2026 Randy Northrup
+rem SPDX-License-Identifier: MIT
 rem Removes CrossChat. It runs scripts\uninstall.ps1, which removes this file's folder too, so this window waits
 rem outside that folder, and the rest of this file is one line (a batch file is read one line at a time as it runs).
 set "HERE=%~dp0"

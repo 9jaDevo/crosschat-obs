@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The hub against a stand-in for obs-websocket 5: authentication, stream start and stop, a wrong password."""
 import asyncio
 import json
