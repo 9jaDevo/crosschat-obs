@@ -4,6 +4,10 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- **The update notice keeps working when the repository is renamed.** CrossChat now asks GitHub for the newest release by the repository's permanent number instead of its name. Earlier versions ask by name and refuse to be sent elsewhere, so after a rename they would stop finding new releases without saying so.
+
 ## [1.9.2] - 2026-12-18
 
 ### Fixed

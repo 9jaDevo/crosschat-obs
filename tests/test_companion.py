@@ -31,7 +31,7 @@ async def http(port, method, path, headers=None, body=b"", read=65536):
     data = b""
     try:
         while len(data) < read:
-            chunk = await asyncio.wait_for(reader.read(read), 1)
+            chunk = await asyncio.wait_for(reader.read(read), 1 if data else 10)    # (a save waits for the disk, now and then for a second)
             if not chunk:
                 break
             data += chunk
