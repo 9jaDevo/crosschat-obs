@@ -108,16 +108,20 @@ class Twitch:
             raise TwitchError("The code ran out. Press Connect again.")
         r = requests.post(ID + "/token", timeout=15, data={"client_id": self.client_id, "scopes": SCOPES, "device_code": p["device_code"],
                                                            "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
-        if r.status_code == 400 and "authorization_pending" in r.text:
-            return False
+        if (r.status_code == 400 and "authorization_pending" in r.text) or r.status_code == 429 or r.status_code >= 500:
+            return False                         # not entered yet, or Twitch can't say right now: ask again
         if r.status_code != 200:
             self.pending = None
             raise TwitchError("Twitch did not sign in (%s)." % (r.json().get("message", r.status_code) if r.text.startswith("{") else r.status_code))
         d = r.json()
         self.pending = None
         self.tokens = {"access_token": d["access_token"], "refresh_token": d.get("refresh_token", "")}
-        me = self.call("GET", "/users")["data"][0]
-        self.user = {"id": me["id"], "login": me["login"]}
+        try:
+            me = self.call("GET", "/users")["data"][0]
+            self.user = {"id": me["id"], "login": me["login"]}
+        except (TwitchError, requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+            self.tokens = {}                     # nothing works without knowing who it is: not half signed in
+            raise TwitchError("Twitch didn't say which account this is. Press Connect again.") from None
         self.save()
         return True
 

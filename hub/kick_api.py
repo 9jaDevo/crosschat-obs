@@ -105,8 +105,12 @@ class Kick:
             raise KickError(self.why)
         d = r.json()
         self.tokens = {"access_token": d["access_token"], "refresh_token": d.get("refresh_token", "")}
-        me = (self.call("GET", "/users").get("data") or [{}])[0]
-        self.user = {"id": me.get("user_id"), "login": me.get("name", "")}
+        try:
+            me = self.call("GET", "/users")["data"][0]
+            self.user = {"id": me["user_id"], "login": me["name"]}
+        except (KickError, requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+            self.tokens = {}                     # nothing works without knowing who it is: not half signed in
+            raise KickError("Kick didn't say which account this is. Press Connect Kick again.") from None
         self.save()
 
     def refresh(self, used):

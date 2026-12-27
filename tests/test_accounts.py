@@ -13,6 +13,8 @@ import requests
 import rumble_api
 import twitch_api
 
+pytestmark = pytest.mark.usefixtures("plain_files")
+
 
 class Answer:
     def __init__(self, status=200, body=None, text=None, reason="OK"):

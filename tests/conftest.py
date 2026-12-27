@@ -8,7 +8,11 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "hub"))
 
+import discord_relay  # noqa: E402
 import hub  # noqa: E402
+import kick_api  # noqa: E402
+import rumble_api  # noqa: E402
+import twitch_api  # noqa: E402
 import vault  # noqa: E402
 
 vault.SERVICE = "CrossChat tests"
@@ -61,6 +65,15 @@ def no_windows(monkeypatch):
     monkeypatch.setattr(hub, "close_window", lambda: None)
     monkeypatch.setattr(hub, "close_handle", lambda handle: None)
     return opened
+
+
+@pytest.fixture
+def plain_files(monkeypatch):
+    """The sign-ins are saved as they are, for tests about something else than how they are kept safe (test_vault.py): so
+    those run on a Linux without a keyring too."""
+    for module in (discord_relay, kick_api, rumble_api, twitch_api):
+        monkeypatch.setattr(module, "protect", bytes)
+        monkeypatch.setattr(module, "unprotect", bytes)
 
 
 @pytest.fixture

@@ -13,6 +13,8 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 ### Fixed
 
 - **Only CrossChat's own windows are moved or closed.** An ordinary browser window with the chat in a tab, or another program built on Chrome's code with the same title, could be taken for the chat window on Windows without the extension.
+- **A short outage at Twitch or Kick no longer signs you out.** Only a real refusal does. Two replies sent at the moment a sign-in runs out no longer sign you out either.
+- **Connecting Twitch survives a dropped connection.** Before, a short outage while you typed the code left the code on screen for good and CrossChat never connected. A sign-in at Twitch or Kick that fails halfway now says so and can be started again.
 - **Saving a setting no longer holds up the chat** when the disk is busy, and CrossChat says so when a setting could not be saved.
 
 ## [1.9.3] - 2026-12-27

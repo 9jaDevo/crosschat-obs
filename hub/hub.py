@@ -501,7 +501,7 @@ async def twitch(channel_name):
                         break
                 except (ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
                     skipped("twitch", error)
-        except (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError) as error:
+        except (OSError, ValueError, asyncio.TimeoutError) as error:     # (ValueError: a line longer than the reader takes)
             skipped("twitch", error, "chat connection dropped")
         finally:
             if writer:
@@ -2535,8 +2535,13 @@ async def twitch_connect():
     """Twitch's device sign-in: show the code, then wait for the streamer to enter it at twitch.tv/activate."""
     try:
         pending = await asyncio.to_thread(TW.start)
-    except (TwitchError, requests.RequestException) as error:
+    except TwitchError as error:
         TW.why = str(error)
+        send(twitch_event())
+        return
+    except (requests.RequestException, ValueError, KeyError) as error:
+        log.info("Twitch sign-in: %s", error)
+        TW.why = "Twitch did not answer. Try again in a moment."
         send(twitch_event())
         return
     send(twitch_event())
@@ -2546,8 +2551,13 @@ async def twitch_connect():
             if await asyncio.to_thread(TW.poll):
                 log.info("Twitch connected as %s", TW.user.get("login"))
                 break
-        except (TwitchError, requests.RequestException) as error:
+        except TwitchError as error:             # refused, or the code ran out
             TW.why = str(error)
+            break
+        except requests.RequestException as error:
+            log.info("Twitch sign-in: %s", error)    # a short outage: the code on the screen still works, so keep asking
+        except OSError as error:                 # signed in, but the file couldn't be written
+            note(not_saved(error))
             break
     send(twitch_event())
 
@@ -3157,8 +3167,13 @@ async def serve(reader, writer, remote=False):
                         raise KickError((query.get("error_description") or query.get("error") or ["Kick did not sign in."])[0][:200])
                     await asyncio.to_thread(KK.finish, code, got_state)
                     log.info("Kick connected as %s", KK.user.get("login"))
-                except (KickError, requests.RequestException, KeyError, ValueError) as error:
+                except KickError as error:
                     KK.why = str(error)
+                except (requests.RequestException, KeyError, ValueError) as error:
+                    log.info("Kick sign-in: %s", error)
+                    KK.why = "Kick did not answer. Press Connect Kick again."
+                except OSError as error:         # signed in, but the file couldn't be written
+                    note(not_saved(error))
                 send(kick_event())
             # On to an address without the code. This one is your overlay pages' own (localhost), and one of them could read
             # it out of a tab it had opened itself.
