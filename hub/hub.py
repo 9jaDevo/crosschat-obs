@@ -2940,6 +2940,25 @@ async def read_head(reader):
     return lines[0].split(), headers
 
 
+async def hung_up(reader):
+    """Ends once the other side has closed the connection. Anything it still sends is dropped."""
+    try:
+        while await reader.read(1024):
+            pass
+    except OSError:
+        pass
+
+
+async def next_event(queue, gone, seconds):
+    """The next event for a live feed; None when there was none for that long, or the page has gone."""
+    event = asyncio.ensure_future(queue.get())
+    try:
+        await asyncio.wait({event, gone}, timeout=seconds, return_when=asyncio.FIRST_COMPLETED)
+        return event.result() if event.done() else None
+    finally:
+        event.cancel()
+
+
 async def serve(reader, writer, remote=False):
     global remote_open
     if remote:
@@ -3079,15 +3098,14 @@ async def serve(reader, writer, remote=False):
                 if query.get("speaker") == ["1"]:            # the chat window on this PC (not in OBS): it reads chat aloud
                     take_role("speaker", queue)
             queue.put_nowait(executor_event())        # (not to a PublicFeed)
+            gone = asyncio.ensure_future(hung_up(reader))     # a closed page is noticed at once
             try:
-                while True:
-                    try:                   # the executor is checked often, so paired devices soon learn it has gone
-                        event = await asyncio.wait_for(queue.get(), 5 if state["executor"] is queue else 15)
-                        writer.write(("data: " + json.dumps(event) + "\n\n").encode())
-                    except asyncio.TimeoutError:
-                        writer.write(b": still here\n\n")
+                while not gone.done():     # (and one that vanished without a word, when writing to it fails: the executor is checked often)
+                    event = await next_event(queue, gone, 5 if state["executor"] is queue else 15)
+                    writer.write(b": still here\n\n" if event is None else ("data: " + json.dumps(event) + "\n\n").encode())
                     await writer.drain()
             finally:
+                gone.cancel()
                 clients.discard(queue)
                 local_clients.discard(queue)
                 if drop_role("executor", queue):

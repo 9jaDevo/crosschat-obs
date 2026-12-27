@@ -310,3 +310,25 @@ def test_quick_replies_stars_and_questions(home):
         await post(port, "/star", {"id": "tw-q", "on": False})
         assert hub.starred == []
     run(serving(test))
+
+
+def test_a_closed_window_gives_its_job_back_at_once(home):
+    """Not at the next heartbeat, 5 to 30 seconds later: until then replies would go to a window that isn't there."""
+    home()
+
+    async def test(port):
+        _, writer = await asyncio.open_connection("127.0.0.1", port)
+        writer.write(b"GET /events?executor=1 HTTP/1.1\r\nHost: 127.0.0.1:%d\r\n\r\n" % port)
+        await writer.drain()
+        for _ in range(100):
+            if hub.state["executor"]:
+                break
+            await asyncio.sleep(0.05)
+        assert hub.state["executor"] and len(hub.clients) == 1
+        writer.close()
+        for _ in range(40):
+            if not hub.state["executor"]:
+                break
+            await asyncio.sleep(0.05)
+        assert hub.state["executor"] is None and not hub.clients
+    run(serving(test))
