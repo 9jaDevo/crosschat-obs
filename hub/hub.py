@@ -886,18 +886,37 @@ if not (MAC or LINUX):
     user32.GetForegroundWindow.restype = wintypes.HWND
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.QueryFullProcessImageNameW.argtypes = (wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD))
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(2)
     except (AttributeError, OSError):
         pass
 
 
+def program_of(hwnd):
+    """The file name of the program a window belongs to ("chrome.exe"), or ''. Windows only."""
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(wintypes.HWND(hwnd), ctypes.byref(pid))
+    process = kernel32.OpenProcess(0x1000, False, pid)         # PROCESS_QUERY_LIMITED_INFORMATION
+    if not process:
+        return ""
+    try:
+        path, size = ctypes.create_unicode_buffer(32768), wintypes.DWORD(32768)
+        found = kernel32.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
+        return os.path.basename(path.value).lower() if found else ""
+    finally:
+        kernel32.CloseHandle(process)
+
+
 def browser_windows(prefix=None):
+    """The windows of the browser CrossChat uses, or its bare windows titled `prefix`. Many programs (Discord, VS Code) are
+    built on the same browser and have windows of the same class, so the program is looked at too."""
     if MAC:
         return macos.windows(browser_exe(), prefix) or []
     if LINUX:
         return linux.windows(browser_exe(), prefix) or []
-    out = []
+    out, program = [], os.path.basename(browser_exe() or "").lower()
 
     def each(hwnd, _):
         cls = ctypes.create_unicode_buffer(64)
@@ -905,7 +924,7 @@ def browser_windows(prefix=None):
         if cls.value == "Chrome_WidgetWin_1" and user32.IsWindowVisible(hwnd):
             title = ctypes.create_unicode_buffer(256)
             user32.GetWindowTextW(hwnd, title, 256)
-            if prefix is None or title.value.startswith(prefix):
+            if (prefix is None or config_file.bare_title(title.value, prefix)) and program_of(hwnd) == program:
                 out.append(hwnd)
         return True
 
@@ -1939,7 +1958,7 @@ def default_theme():
 def theme_change(body, what):
     """Save, delete or pick a theme for the Studio. Returns the answer it shows."""
     name = str(body.get("name") or "")
-    if not THEME_NAME.fullmatch(name):
+    if not THEME_NAME.fullmatch(name) or config_file.is_device(name):
         return {"ok": False, "why": "A theme name is 1 to 40 lowercase letters, digits or dashes."}
     builtin = os.path.isfile(os.path.join(PRESETS, name + ".json"))
     mine = os.path.join(themes_dir(), name + ".json")
@@ -2857,7 +2876,7 @@ def custom_file(path):
     from here instead. Only files inside that folder, of the kinds listed above, are served.
     """
     root = CFG.get("custom_overlays") or ""
-    if not root or not re.fullmatch(r"[\w .-]+(/[\w .-]+)*", path) or ".." in path.split("/"):
+    if not root or not re.fullmatch(r"[\w .-]+(/[\w .-]+)*", path) or ".." in path.split("/") or config_file.is_device(path):
         return None
     root = os.path.realpath(os.path.expandvars(root))
     full = os.path.realpath(os.path.join(root, *path.split("/")))
@@ -3069,7 +3088,7 @@ async def serve(reader, writer, remote=False):
             await reply(writer, "200 OK", TYPES[".html"], page(WEB, "studio.html"), NO_FRAMES)
         elif url.path.startswith("/overlay/") and url.path[9:] in WIDGETS:     # what viewers see: OBS browser sources
             await reply(writer, "200 OK", TYPES[".html"], page(WEB, "overlay.html"), OVERLAY_CSP)
-        elif re.fullmatch(r"/web/(vendor/)?[\w-]+\.(js|css|svg|ico|png|webmanifest)", url.path):
+        elif re.fullmatch(r"/web/(vendor/)?[\w-]+\.(js|css|svg|ico|png|webmanifest)", url.path) and not config_file.is_device(url.path):
             await reply(writer, "200 OK", TYPES[os.path.splitext(url.path)[1]], page(WEB, url.path[5:]))
         elif url.path == "/logs" and LOG:               # chat history (this PC only)
             listing = await asyncio.get_running_loop().run_in_executor(VIEWER_POOL, LOG.listing)     # (every line of every file: not on the loop)

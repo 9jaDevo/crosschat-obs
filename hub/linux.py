@@ -21,6 +21,7 @@ import subprocess
 import threading
 import time
 
+from config_file import bare_title
 from config_file import on_the_side as _later
 from config_file import process_running as running  # noqa: F401  (the hub asks for linux.running)
 
@@ -218,14 +219,14 @@ def _top_windows(lib, display):
 
 
 def windows(app, prefix=None):
-    """The browser's windows whose title starts with `prefix`, as X window ids; None when there's no X display to ask."""
+    """The browser's bare windows titled `prefix` (None: all its windows), as X window ids; None when there's no X display to ask."""
     if not app:
         return []
     with _display() as (lib, display):
         if display is None:
             return None
         return [int(w) for w in _top_windows(lib, display)
-                if _is_browser(lib, display, w) and (prefix is None or _title(lib, display, w).startswith(prefix))]
+                if _is_browser(lib, display, w) and (prefix is None or bare_title(_title(lib, display, w), prefix))]
 
 
 def _move(handle, x, y, width, height):
@@ -260,7 +261,7 @@ def close(handle):
 
 
 def close_titled(app, prefix):
-    """Close the browser's windows whose title starts with `prefix` (the chat window)."""
+    """Close the browser's bare windows titled `prefix` (the chat window)."""
     def job():
         for handle in windows(app, prefix) or []:
             _close(handle)

@@ -3,6 +3,7 @@ switches the CrossChat window flips in config.json itself (the update notice, Ta
 stays the one place settings live), and the two things the Mac and Linux helpers do alike."""
 import json
 import os
+import re
 import threading
 
 
@@ -49,6 +50,25 @@ def change(path, key, value):
     else:
         data[section] = value
     replace_file(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+# Names Windows keeps for devices, with any ending: on Windows 10 opening "com1.js" talks to a serial port.
+DEVICE = re.compile(r"(con|prn|aux|nul|conin\$|conout\$|(com|lpt)[0-9\u00b9\u00b2\u00b3])\s*(\..*)?", re.I)
+
+
+def is_device(path):
+    """Whether a part of a path from an address is one of Windows' device names, which no file of ours has."""
+    return any(DEVICE.fullmatch(part) for part in re.split(r"[/\\]", path))
+
+
+# An ordinary browser window ends its title with the browser's name; a bare one (--app) shows the page's title alone.
+ORDINARY = re.compile(r" - (Google Chrome|Chromium|Brave|Vivaldi|Opera|Microsoft\W* Edge)( \w+)?$")
+
+
+def bare_title(title, prefix):
+    """Whether a window's title is that of a bare window showing the page titled `prefix`: never a window of yours with
+    that page in one of its tabs."""
+    return title.startswith(prefix) and not ORDINARY.search(title)
 
 
 # ---- macOS and Linux ----------------------------------------------------------------------------------------------
