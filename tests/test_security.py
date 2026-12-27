@@ -214,3 +214,90 @@ def test_secret_addresses_stay_out_of_the_log(home):
             logging.getLogger().removeHandler(handler)
     text = (folder / "crosschat.log").read_text(encoding="utf-8")
     assert "a line of its own" in text and "SECRET" not in text
+
+
+def test_a_cheer_deleted_on_twitch_goes_as_a_chat_line_and_as_an_alert(home, monkeypatch):
+    home()
+    lines = ["@badges=;bits=100;display-name=Ann;id=c1 :ann!ann@ann.tmi.twitch.tv PRIVMSG #chan :Cheer100 regrettable",
+             "@target-msg-id=c1 :tmi.twitch.tv CLEARMSG #chan :Cheer100 regrettable"]
+
+    class Writer:
+        def write(self, data): pass
+        async def drain(self): pass
+        def close(self): pass
+
+    async def connection(*_, **__):
+        reader = asyncio.StreamReader()
+        reader.feed_data(("\r\n".join(lines) + "\r\n").encode())
+        return reader, Writer()
+    monkeypatch.setattr(hub.asyncio, "open_connection", connection)
+
+    async def test():
+        reading = asyncio.create_task(hub.twitch("chan"))
+        for _ in range(200):
+            await asyncio.sleep(0.01)
+            if any(m.get("gone") for m in hub.messages):
+                break
+        reading.cancel()
+    run(test())
+    assert {m["id"]: m.get("gone") for m in hub.messages if m["p"] == "twitch"} == {"tw-c1": True, "tw-cheer-c1": True}
+
+
+def test_the_words_filter_reads_a_tiktok_gifts_name_but_no_platform_sentence(home):
+    home()
+    hub.FILTERS = hub.clean_filters({"words": ["rose", "sub", "gifted"]})
+    hub.tiktok_event("gift", "ann", {"gift": "Rose", "count": 3}, "tt-1")
+    hub.publish("twitch", "bob", "", mid="tw-1", kind="event", alert="gift", amount="a sub", system="bob gifted a sub")
+    assert [m.get("hidden") for m in list(hub.messages)[-2:]] == ["word", None]
+
+
+def test_a_paired_device_with_several_addresses_has_one_share(home, monkeypatch):
+    home()
+    monkeypatch.setattr(hub, "REMOTE_EACH", 3)
+    monkeypatch.setattr(hub, "remote_open", type(hub.remote_open)())
+
+    async def test(port):
+        cookie, other = await pair(port), await pair(port)
+        lines = []
+
+        async def feed(mine):                                        # as if each came from an address of its own
+            hub.remote_open.clear()
+            reader, writer = await asyncio.open_connection("127.0.0.1", port)
+            writer.write(("GET /events HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nCookie: %s\r\n\r\n" % (port, mine["Cookie"])).encode())
+            lines.append(writer)
+            try:
+                return b"200 OK" in await asyncio.wait_for(reader.readline(), 5)
+            except ConnectionError:
+                return False
+        try:
+            assert [await feed(cookie) for _ in range(4)] == [True, True, True, False]
+            assert await feed(other)                                 # the others still get theirs
+        finally:
+            for writer in lines:
+                writer.close()
+    run(serving(test, remote=True))
+
+
+def test_your_overlay_pages_cannot_read_which_kick_account_is_connected(home):
+    home()
+
+    async def test(port):
+        elsewhere = {"Host": "127.0.0.1:%d" % port, "Sec-Fetch-Site": "cross-site", "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate"}
+        assert (await http(port, "GET", "/kick/done", elsewhere))[0] == 200                    # on the way back from Kick
+        assert (await http(port, "GET", "/kick/done", {"Host": "localhost:%d" % port}))[0] == 403
+        assert (await http(port, "GET", "/kick/callback", {**elsewhere, "Host": "localhost:%d" % port}))[0] == 303
+    run(serving(test))
+
+
+def test_old_history_goes_every_day_while_crosschat_stays_open(home, monkeypatch):
+    home()
+    went = []
+    monkeypatch.setattr(hub, "HISTORY_EVERY", 0.01)
+    monkeypatch.setattr(hub.LOG, "prune", lambda: went.append(1))
+
+    async def test():
+        watching = asyncio.create_task(hub.history_watch())
+        await asyncio.sleep(0.3)
+        watching.cancel()
+    run(test())
+    assert len(went) > 1

@@ -302,10 +302,19 @@
     root.firstChild.appendChild(alerts.el);
     if (theme.alerts.sound && !PREVIEW && !STILL) chime(theme.alerts.volume);
     if (STILL) return;
-    alerts.timer = setTimeout(() => {
-      alerts.m = null;
-      leave(alerts.el, () => { alerts.el = null; setTimeout(nextAlert, 350); });
-    }, theme.alerts.seconds * 1000);
+    alerts.timer = setTimeout(endAlert, theme.alerts.seconds * 1000);
+  }
+
+  function endAlert() {
+    alerts.m = null;
+    leave(alerts.el, () => { alerts.el = null; setTimeout(nextAlert, 350); });
+  }
+
+  function alertDrop(e) {                         // deleted, or hidden by a filter: neither shown later nor left up
+    alerts.queue = alerts.queue.filter((m) => !F.takes(e, m));
+    if (!alerts.m || !F.takes(e, alerts.m)) return;
+    clearTimeout(alerts.timer);
+    endAlert();
   }
 
   function alertCard(m) {
@@ -373,6 +382,7 @@
       hold.drop((held) => F.takes(m, held));
       chat.items.filter((i) => F.takes(m, i.m)).forEach((i) => drop(i));
       if (featured.m && F.takes(m, featured.m)) feature(null);
+      if (WIDGET === 'alerts') alertDrop(m);
     } else if (m.type === 'clear') {
       early = []; hold.clear();
       chat.items.slice().forEach((i) => drop(i, true));

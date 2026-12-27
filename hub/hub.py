@@ -318,6 +318,14 @@ def hidden_reason(name, text, handle="", kind="chat"):
     return ""
 
 
+def filtered(m):
+    """hidden_reason() of a message or event as it is shown. A TikTok gift's name is shown big too, so it counts as said."""
+    said = m.get("text") or ""
+    if m.get("p") == "tiktok" and m.get("alert") == "gift":
+        said = "%s %s" % (said, m.get("amount") or "")
+    return hidden_reason(m["name"], said, m.get("handle", ""), m["kind"])
+
+
 def publish(platform, name, text, color="", badges=(), mid="", kind="chat", raw="", first="", **more):
     """raw: the platform's own message id (for moderating it). first: "ever" when the platform says it's the viewer's
     first message in the channel. more: emotes (Twitch's "id:from-to,..." list), handle (the @name on X), uid (the
@@ -336,7 +344,7 @@ def publish(platform, name, text, color="", badges=(), mid="", kind="chat", raw=
             event["first"] = first or "stream"
         seen.add(who)
     if kind in ("chat", "event") and platform != "system" and name:
-        reason = hidden_reason(name, text, more.get("handle", ""), kind)
+        reason = filtered(event)
         if reason:
             event["hidden"] = reason
     if platform in health:
@@ -482,7 +490,8 @@ async def twitch(channel_name):
                         publish("twitch", tags.get("display-name", ""), said if alert != "other" else (system + "  " + said).strip(),
                                 kind="event", alert=alert, amount=amount, system=system, mid="tw-" + tags.get("id", ""))
                     elif command == "CLEARMSG":
-                        send({"type": "delete", "id": "tw-" + tags.get("target-msg-id", "")})
+                        for made in ("tw-", "tw-cheer-"):        # (a cheer is an alert too)
+                            send({"type": "delete", "id": made + tags.get("target-msg-id", "")})
                     elif command == "CLEARCHAT" and len(parts) == 4:
                         send({"type": "purge", "p": "twitch", "name": parts[3][1:].lower()})
                     elif command == "RECONNECT":
@@ -2196,7 +2205,7 @@ def hide_earlier():
     """New filters also hide what is already on screen: matching messages from earlier are marked and taken off."""
     for m in messages:
         if m.get("type") == "msg" and m.get("kind") in ("chat", "event") and m.get("p") != "system" and m.get("name") and not m.get("hidden"):
-            reason = hidden_reason(m["name"], m.get("text", ""), m.get("handle", ""), m["kind"])
+            reason = filtered(m)
             if reason:
                 m["hidden"] = reason
                 send({"type": "hide", "id": m["id"], "why": reason})
@@ -2726,7 +2735,7 @@ background:#0d141c;color:#f0e8dc}@media(prefers-color-scheme:light){body{backgro
 h1{font-size:24px;margin:0 0 8px}p{opacity:.8;line-height:1.5}input{width:100%;box-sizing:border-box;font:600 28px "Cascadia Mono",Consolas,monospace;
 letter-spacing:.3em;text-align:center;padding:12px;border-radius:12px;border:1px solid #b87045;background:transparent;color:inherit;margin:12px 0}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:#b87045;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}#why{color:#e8a34a;min-height:1.5em}
-</style></head><body><main><h1>Pair with CrossChat</h1><p>On the streaming PC, open the CrossChat window, Settings, <b>Pair a device</b>,
+</style></head><body><main><h1>Pair with CrossChat</h1><p id="how">On the streaming PC, open the CrossChat window, Settings, <b>Pair a device</b>,
 and type the 6-digit code here.</p><form id="f"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Pairing code"
 required pattern="[0-9]{6}"><button>Pair this device</button></form><p id="why" role="alert"></p></main><script>
 const f=document.getElementById('f'),code=document.getElementById('code');
@@ -2734,7 +2743,8 @@ f.onsubmit=async(e)=>{e.preventDefault();const r=await fetch('/pair',{method:'PO
 body:JSON.stringify({code:code.value})}).then(r=>r.json()).catch(()=>({ok:false,why:'CrossChat did not answer.'}));
 if(r.ok)location.replace('/');else document.getElementById('why').textContent=r.why||'That code did not work.';};
 const given=new URLSearchParams(location.search).get('code')||'';
-if(/^[0-9]{6}$/.test(given)){history.replaceState(null,'','/pair');code.value=given;f.requestSubmit();}</script></body></html>""".encode()
+if(/^[0-9]{6}$/.test(given)){history.replaceState(null,'','/pair');code.value=given;document.getElementById('how').textContent=
+'The code is filled in. Press the button to pair this device.';f.querySelector('button').focus();}</script></body></html>""".encode()
 
 COOKIE = "cc_device"
 
@@ -2925,7 +2935,8 @@ def refused(method, headers, path):
         return "not this address"
     # /kick/callback is Kick's own redirect back to this PC: a top-level visit from id.kick.com. It is only acted on
     # with the one-time state this hub made when the streamer pressed Connect Kick. /kick/done only says how it went.
-    if path in ("/kick/callback", "/kick/done") and method == "GET":
+    # (It names your Kick account, so not at your overlay pages' own address: one of them could read it there.)
+    if method == "GET" and (path == "/kick/callback" or (path == "/kick/done" and not overlay_address(headers))):
         return ""
     if by_markup(headers, path):
         return "not from a page's markup"
@@ -3049,10 +3060,12 @@ async def serve(reader, writer, remote=False):
         device = DEV.check(cookie_token(headers)) if remote and DEV else None
         if device:
             companion_lines[writer] = (companion_lines[writer][0], device.get("id"))
+            if sum(who == device.get("id") for _, who in companion_lines.values()) > REMOTE_EACH:     # (from several addresses)
+                return
         why = remote_refused(method, headers, url.path, device) if remote else refused(method, headers, url.path)
         if remote and method == "GET" and why != "not this address" and (url.path == "/pair" or (url.path == "/" and not device)):
-            # (the QR code's link has the code: the page itself sends it. Visiting an address never pairs or uses up a try,
-            # so another website can't do either.)
+            # (the QR code's link has the code: the page fills it in and waits for the button. Visiting an address never
+            # pairs or uses up a try, so another website can't do either.)
             await reply(writer, "200 OK", TYPES[".html"], PAIR_PAGE, NO_FRAMES)
         elif why:
             await reply(writer, "401 Unauthorized" if why.startswith("pair") else "403 Forbidden", "text/plain", why.encode())
@@ -3481,11 +3494,19 @@ def companion_setup():
     RB = Rumble(os.path.join(HOME, "rumble.bin"))
     DC = Discord(os.path.join(HOME, "discord.bin"), NAMES, changed=lambda: send(discord_event()))
     LOG = ChatLog(os.path.join(HOME, "logs"), int((CFG.get("logs") or {}).get("keep_days") or 90), warn)
-    LOG.prune()                                  # (old history goes even when no new stream is kept)
+    LOG.prune()                                  # (then once a day: history_watch)
     FILTERS = settings_file("filters.json", FILTER_DEFAULTS, clean_filters, "your chat filters")
     TTS = settings_file("tts.json", TTS_DEFAULTS, clean_tts, "your text-to-speech settings")
 
 
+async def history_watch():
+    """Chat history past its keeping time goes even when no new stream is kept and CrossChat is never closed."""
+    while True:
+        await asyncio.sleep(HISTORY_EVERY)
+        await asyncio.to_thread(LOG.prune)
+
+
+HISTORY_EVERY = 86400
 ALREADY_RUNNING = 3                          # the exit code that says so: the OBS script's watchdog then starts no hub of its own
 PORT_TAKEN = 4                               # another program has the port: the streamer has been told, and starting again wouldn't help
 ready = None                                 # set once companion_setup is done (main makes it); requests but /version wait for it
@@ -3550,6 +3571,7 @@ async def main():
         tasks.append(asyncio.create_task(keep_running("companion", remote_watch)))
         tasks.append(asyncio.create_task(keep_running("discord", DC.run)))
         tasks.append(asyncio.create_task(keep_running("updates", update_watch)))
+        tasks.append(asyncio.create_task(keep_running("history", history_watch)))
     try:
         if TEST:
             await stream_started()

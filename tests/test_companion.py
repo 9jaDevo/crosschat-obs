@@ -129,8 +129,8 @@ def test_pairing_then_using_the_companion(home):
 
     async def test(port):
         code, _ = hub.DEV.start_pairing()
-        status, head, page = await http(port, "GET", "/pair?code=" + code)       # the QR code's link: a page, which sends the code itself
-        assert status == 200 and "Set-Cookie" not in head and b"requestSubmit" in page and hub.DEV.pairing_open()
+        status, head, page = await http(port, "GET", "/pair?code=" + code)       # the QR code's link: a page that fills the code in
+        assert status == 200 and "Set-Cookie" not in head and b"Pair this device" in page and b"requestSubmit" not in page and hub.DEV.pairing_open()
         status, head, body = await post(port, "/pair", {"code": code}, same_origin(port, {"User-Agent": "Mozilla/5.0 (iPhone)"}))
         assert status == 200 and json.loads(body) == {"ok": True} and "HttpOnly" in head and "SameSite=Strict" in head
         token = head.split("cc_device=")[1].split(";")[0]

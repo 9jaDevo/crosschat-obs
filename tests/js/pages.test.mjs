@@ -135,6 +135,24 @@ test('the next alert waits until the one before has really gone', async () => {
   assert.deepEqual(page.document.querySelectorAll('.cc-alert').map((a) => a.dataset.id), ['a2']);
 });
 
+test('an alert deleted or hidden by a filter is neither shown later nor left up', async () => {
+  const page = await widget('/overlay/alerts', { theme: { alerts: { seconds: 5 } } });
+  page.said({ type: 'status', live: true, status: {} });
+  const showing = () => page.document.querySelectorAll('.cc-alert').map((a) => a.dataset.id);
+  ['a1', 'a2', 'a3', 'a4'].forEach((id, i) => page.said({ type: 'msg', kind: 'event', alert: 'sub', id, p: 'twitch', name: i < 3 ? id : 'troll', text: '', t: page.clock.now() }));
+  await page.settle();
+  assert.deepEqual([...showing()], ['a1']);
+  page.said({ type: 'hide', id: 'a2', why: 'word' });          // still waiting its turn
+  page.said({ type: 'purge', p: 'twitch', name: 'Troll' });
+  page.said({ type: 'delete', id: 'a1' });                      // on screen
+  await page.settle();
+  assert.deepEqual([...showing()], []);
+  await page.advance(400);
+  assert.deepEqual([...showing()], ['a3']);
+  await page.advance(20000);
+  assert.deepEqual([...showing()], []);                         // the others never came
+});
+
 // ---- the chat window -------------------------------------------------------------------------------------------------
 const CHAT_SCRIPTS = ['hub/web/vendor/qrcode.js', 'hub/web/feed.js', 'hub/web/theme.js', 'hub/web/app.js'];
 const THIS_PC = { remote: false, device: null, version: '1.9.0', lan_url: null, app: 'obs' };
