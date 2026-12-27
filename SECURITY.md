@@ -43,7 +43,9 @@ Viewers' names and messages are public chat. CrossChat keeps them only on your P
 - A page from another website can't read anything from the hub, not even the chat, and can't make it do anything: open a window, go live on X, feature a message, send test events, read chat history.
 - The CrossChat window, the Theme Studio and the pairing page refuse to be put in another site's frame, where a hidden frame could take your clicks.
 - One exception lets the CrossChat window itself open: **Click here to retry** in OBS's dock. When the CrossChat dock in OBS loaded before CrossChat answered, OBS shows its own error page, which counts as another site. So the hub opens the chat window for a click on a link to it, as a whole page, in OBS's own browser (its User-Agent says `OBS/`, which no website can make a browser say). That only opens the window, as you'd open it yourself; nothing is read or done for the page that had the link.
-- Changes are accepted only as JSON from the hub's own pages. A page elsewhere can't send that without the browser checking first, and the hub refuses those checks.
+- Changes are accepted only as JSON from the hub's own pages, or from a program on this PC. A page elsewhere can't send that without the browser checking first, and the hub refuses those checks.
+- What does something is refused when a page's markup or style sheet asks for it rather than its code, so a shared theme's CSS can't operate CrossChat.
+- **Programs on this PC are trusted**, those of another account signed in to the same PC included: they can read chat and reply through the hub. On a PC you share with someone you don't trust, close CrossChat when you're done.
 - If a second CrossChat window takes over posting replies or reading aloud and then closes, the job goes back to the window that had it.
 - Requests are limited: headers to 16 KB, bodies to 256 KB, theme files to 224 KB.
 - Theme and history names are restricted to letters, digits, dashes and, for history, underscores, so a request can't reach other files.
@@ -52,19 +54,19 @@ Viewers' names and messages are public chat. CrossChat keeps them only on your P
 
 - Pages in your `custom_overlays` folder are served at `http://localhost:4466/custom/`. The browser keeps that address apart from the CrossChat window's `http://127.0.0.1:4466/`.
 - They get their own files and the chat as viewers see it on stream: no filtered messages, notes, accounts, devices, filters, history or replies.
-- They can't reply, moderate, change settings or open the CrossChat window, so an overlay pack downloaded from somewhere is safe to try.
+- They can't reply, moderate, change settings or open the CrossChat window. Kick's sign-in comes back to that address too, so the hub moves the browser on at once, to an address without the code.
 
 **The widgets load nothing from elsewhere.** OBS's widgets only load CrossChat's own files, emote pictures from 7TV, BetterTTV, FrankerFaceZ and Twitch, and Google Fonts. A shared theme's custom CSS can't make them contact any other server. Custom CSS can still change what the widgets show, so only import themes from people you trust.
 
 **The companion (paired devices on your home network)** runs on a second port, 4467 by default.
 
 - It only starts listening once you pair a device or start a pairing, so nothing is exposed before you ask for it.
-- It listens on your PC's home-network address only, not on every network adapter.
+- It listens on your PC's home-network address only, not on every network adapter. (With an address of your own in `"remote": {"bind": ...}` it listens there and doesn't check the network; `"0.0.0.0"` is every adapter.)
 - **It refuses to start on a network Windows calls Public**, such as café or hotel Wi-Fi, where other people could listen in, or when Windows can't say. If your home network shows as Public, set it to Private: Settings > Network & internet > your network.
 - If your PC moves to another network (a laptop taken out), or the network is switched to Public, the companion closes and starts again only on a Private network.
 - **On a Mac or Linux** there is no such Private/Public setting for apps to ask, so the companion never starts by itself: it listens only on the address you put in `"remote": {"bind": ...}`.
-- It closes when no device is paired and no pairing is in progress.
-- Oversized or slow requests are dropped, and it takes at most 64 connections at once, so nobody on the network can tie it up.
+- It closes when no device is paired and no pairing is in progress. Removing a device ends its open pages at once.
+- Oversized or slow requests are dropped, and it takes at most 64 connections at once and 16 from one address, so one device on the network can't tie it up.
 - It answers only requests addressed to a plain IP address, so a website can't reach it under its own name (DNS rebinding).
 - Every request needs a paired device's key, except the pairing page itself.
   - The key is 32 random bytes in an HttpOnly, SameSite=Strict cookie.
@@ -76,7 +78,7 @@ Viewers' names and messages are public chat. CrossChat keeps them only on your P
   - connect Twitch, Kick, Rumble or Discord;
   - switch Tailscale or the update notice;
   - change themes, filters or text-to-speech settings;
-  - read chat history;
+  - read or export whole streams of chat history (a viewer card does show that viewer's earlier messages);
   - open windows;
   - go live on X;
   - act as the extension;
@@ -155,8 +157,8 @@ Viewers' names and messages are public chat. CrossChat keeps them only on your P
 **Chat history:**
 
 - Each stream's chat is saved on your PC, in `logs\` in your CrossChat folder, one file per stream, and deleted after 90 days. Set `"logs": {"enabled": false}` in `config.json` to keep none, or delete the folder at any time.
-- History is only readable from the CrossChat window on your PC. Paired devices and websites can't read it.
-- CSV exports neutralise spreadsheet formulas: a chat line starting with `=`, `+`, `-` or `@` is written as text, so opening the file in Excel can't run anything a viewer typed.
+- Whole streams are only readable from this PC. A paired device sees one viewer's earlier messages at a time, on their viewer card. Websites can't read any of it.
+- CSV exports neutralize spreadsheet formulas: a chat line starting with `=`, `+`, `-` or `@` (or with one of them after a semicolon) is written as text, so opening the file in Excel can't run anything a viewer typed.
 - HTML exports escape everything.
 
 **OBS:** the hub reads OBS's WebSocket port and password from OBS's own settings file each time it connects. It never writes them anywhere and never logs them.

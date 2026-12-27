@@ -4,9 +4,25 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-27
+
+A security release: please update. It fixes what a review of the whole hub found.
+
+### Security
+
+- **A shared theme's custom CSS could operate CrossChat**: open its window, end a stream started with **Start stream**, close CrossChat, or, with X livestreams switched on and your stream running, go live on X. Opening such a theme in the Theme Studio was enough. A theme can now only change how things look.
+- **A removed device stops reading chat at once.** Before, a chat page it already had open went on, and so did one on a network switched to Public.
+- **Deleted messages stay off the stream.** A widget that reloaded showed them again, and so did the featured message.
+- **Your filters now hold for Super Chats, resubs, Rants and other events**, on stream, read aloud and in Discord.
+- **Kick:** **Disconnect** cancels the sign-in at Kick again (Kick changed how on December 17, 2026), and an overlay page of yours can no longer read a sign-in code from Kick's way back.
+- **The phone companion:** one device on your network can no longer take every connection, opening a link never uses up a pairing try, and paired devices no longer see a Twitch or Kick sign-in that is under way.
+- Links in Discord posts can't be cut so that they become clickable. CSV exports also neutralize formulas after a semicolon. Rumble's and Discord's secret addresses can't reach the log through a library's warning. Chat history past its keeping time also goes when no new stream is kept.
+- **Updated parts:** urllib3 2.8.1 and websockets 17.4 (16.1.1 on Python 3.10) fix memory exhaustion by a hostile server; the Windows setup program brings Python 3.14.11.
+
 ### Fixed
 
-- **The update notice keeps working when the repository is renamed.** CrossChat now asks GitHub for the newest release by the repository's permanent number instead of its name. Earlier versions ask by name and refuse to be sent elsewhere, so after a rename they would stop finding new releases without saying so.
+- **The update notice keeps working when the repository is renamed.** CrossChat now asks GitHub for the newest release by the repository's permanent number instead of its name. Versions before this one ask by name and refuse to be sent elsewhere, so after the rename to `crosschat` they stop finding new releases without saying so.
+- **A closed CrossChat window gives its job back at once.** Until now it took 5 to 30 seconds before another window posted replies and read chat aloud.
 
 ## [1.9.2] - 2026-12-18
 
@@ -399,7 +415,8 @@ First public release.
 - Overlays are served by the hub over `http://127.0.0.1`. OBS 33 blocks local-file overlays from reaching the hub.
 - Fonts are Windows' own: Segoe UI Variable and Cascadia Mono.
 
-[Unreleased]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.3...HEAD
+[1.9.3]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.8.0...v1.9.0

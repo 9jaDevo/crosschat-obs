@@ -12,11 +12,11 @@ Set-StrictMode -Version 2
 $Root = Split-Path -Parent $PSScriptRoot
 
 # ---- pinned downloads ---------------------------------------------------------------------------------------
-$PythonVersion = '3.14.10'
+$PythonVersion = '3.14.11'
 $PythonTag = '314'
 $Python = @{
     Url    = "https://www.python.org/ftp/python/$PythonVersion/python-$PythonVersion-embed-amd64.zip"
-    Sha256 = '90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159'   # published on python.org's 3.14.10 release page
+    Sha256 = '52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964'   # published on python.org's 3.14.11 release page
 }
 $NsisVersion = '3.13'
 $Nsis = @{
