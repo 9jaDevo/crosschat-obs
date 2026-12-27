@@ -167,6 +167,35 @@ async function chatWindow({ whoami = ok(THIS_PC), platform = 'Win32', address = 
   return page;
 }
 
+test('f shows and hides the focused message using the show button, when available', async () => {
+  const page = await chatWindow({ routes: { '/feature': ok({ ok: true }) } });
+  const list = page.$('list');
+  const shown = message(page, 'feat', 'twitch');
+  [shown, message(page, 'hidden', 'twitch', { hidden: 'word' }), message(page, 'unnamed', 'twitch', { name: '' })].forEach((m) => page.said(m));
+  const row = (id) => list.querySelector('.m[data-id="' + id + '"]');
+  // The fake page has no layout or tabIndex reflection.
+  list.querySelectorAll('.m').forEach((r) => { r.offsetParent = list; r.setAttribute('tabindex', '-1'); });
+  const calls = () => page.fetched.filter((f) => f.path === '/feature').map((f) => JSON.parse(f.init.body));
+  const press = async (id, init = {}) => {
+    row(id).focus();
+    list.dispatch('keydown', { key: 'f', ...init });
+    await page.settle();
+  };
+  await press('hidden');
+  await press('unnamed');
+  await press('feat', { ctrlKey: true });
+  await press('feat', { metaKey: true });
+  await press('feat', { altKey: true });
+  await press('feat', { repeat: true });
+  assert.deepEqual(calls(), []);
+  await press('feat');
+  assert.deepEqual(calls(), [{ id: 'feat' }]);
+  page.said({ type: 'feature', msg: shown });
+  await page.settle();
+  await press('feat');
+  assert.deepEqual(calls(), [{ id: 'feat' }, { id: null }]);
+});
+
 test('a bug while drawing a message is not swallowed; only a line that is not JSON is', async () => {
   const page = await chatWindow();
   assert.doesNotThrow(() => page.feed().onmessage({ data: 'not json' }));
