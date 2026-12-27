@@ -152,6 +152,11 @@ These are set up on the streaming PC, in Settings there.
 
 ## Settings
 
+<p align="center">
+  <img src="../assets/screenshots/chat-dark.png" alt="The CrossChat window in its dark look" width="280">
+  <img src="../assets/screenshots/chat-light.png" alt="The same window in its light look" width="280">
+</p>
+
 | | |
 |---|---|
 | **Channels & options** | Your Twitch, YouTube, Kick and TikTok channels, Facebook, Instagram and X on or off, the streaming app, X's title, the window, emotes, chat history and the companion, each with a line on what it does (on the streaming PC). **Save** checks every value and says which changes wait for OBS or CrossChat to restart, and has **Close CrossChat** when it follows Streamlabs or nothing. The first time CrossChat runs without any channel, Settings opens here. |

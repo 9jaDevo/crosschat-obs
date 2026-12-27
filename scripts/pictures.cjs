@@ -147,7 +147,22 @@ async function section(page, id, block = 'start') {
 }
 
 // ---- the pictures --------------------------------------------------------------------------------------------------------
+// A widget as viewers see it, over a made-up evening scene. says: what the hub sends it once it is there.
+async function widget(name, [width, height], says) {
+  const page = await open('/overlay/' + name, { width, height, events: [{ type: 'status', ...BASE.status }] });
+  await page.addStyleTag({ content: 'html{background:radial-gradient(120% 160% at 85% 110%,#5b3a4e 0,transparent 55%),radial-gradient(110% 150% at 10% -10%,#1f4c5c 0,transparent 60%),#101b2b!important}' });
+  for (const m of says) await say(page, { ...m, t: NOW });
+  await page.waitForTimeout(700);
+  return page;
+}
+const ALERT = [800, 150];
 const PICTURES = {
+  'featured': () => widget('featured', [900, 170], [{ type: 'feature', msg: msg('youtube', 'Sam Ortiz', 'can you explain that last part again?') }]),
+  'viewers': () => widget('viewers', [600, 120], [{ type: 'viewers', ...BASE.viewers }]),
+  'alert-sub': () => widget('alerts', ALERT, [alert('twitch', 'kiwi_codes', 'sub', '', 'kiwi_codes subscribed')]),
+  'alert-raid': () => widget('alerts', ALERT, [alert('twitch', 'raid_leader', 'raid', '37', '37 raiders from raid_leader have joined!')]),
+  'alert-superchat': () => widget('alerts', ALERT, [alert('youtube', 'Sam Ortiz', 'superchat', '$5.00', 'Super Chat $5.00', 'Keep it up!')]),
+  'alert-cheer': () => widget('alerts', ALERT, [alert('twitch', 'bitbucket', 'cheer', '500 bits', 'bitbucket cheered 500 bits', 'great stream')]),
   'chat-dark': () => open('/', WINDOW),
   'chat-light': () => open('/', { ...WINDOW, dark: false }),
   'chat-alerts': () => open('/', { ...WINDOW, events: feed({}, [

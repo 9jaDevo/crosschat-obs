@@ -2,6 +2,11 @@
 
 `CrossChat-Setup-<version>.exe` is the normal way to install CrossChat. The zip with `Install.cmd` is still published for anyone who prefers it.
 
+<p align="center">
+  <img src="../assets/screenshots/setup-welcome.png" alt="The first page of setup: what CrossChat is, and that it installs for your Windows account only" width="400">
+  <img src="../assets/screenshots/setup-done.png" alt="The last page of setup: open CrossChat, and show how to add it to OBS" width="400">
+</p>
+
 ## What it does
 
 - Installs CrossChat for **your Windows account only**, in `%LOCALAPPDATA%\CrossChat`. It needs no administrator rights.
@@ -34,6 +39,8 @@ Two things only you can remove: the script in OBS (*Tools → Scripts*, select i
 .\CrossChat-Setup-<version>.exe /S                        # installs; switches on OBS's WebSocket server if it's off
 & "$env:LOCALAPPDATA\CrossChat\uninstall.exe" /S       # removes; keeps settings and themes in Documents\CrossChat backup
 ```
+
+Setup ends with exit code 0 when CrossChat is installed. It ends with 2 when one of its files is in use and can't be replaced: close CrossChat and OBS, then run it again.
 
 ## Checking a download
 

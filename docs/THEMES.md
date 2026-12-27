@@ -9,6 +9,12 @@ CrossChat puts four widgets on your stream. Each one is a **Browser Source** (in
 | Viewer counter | `http://127.0.0.1:4466/overlay/viewers` | 600 × 120 |
 | Alerts | `http://127.0.0.1:4466/overlay/alerts` | 800 × 300 |
 
+<p align="center">
+  <img src="../assets/screenshots/viewers.png" alt="The viewer counter: 1,059 watching in total, then the number on each of the eight platforms" width="420">
+  <img src="../assets/screenshots/alert-superchat.png" alt="An alert: Sam Ortiz sent a Super Chat of $5.00, with the message Keep it up!" width="420">
+</p>
+<p align="center"><img src="../assets/screenshots/featured.png" alt="A featured message: Sam Ortiz on YouTube asks, can you explain that last part again?" width="640"></p>
+
 The widgets are transparent, so whatever is behind them in your scene shows through. The hub must be running (it starts with OBS; with another app, open CrossChat first) for them to show anything. Add `?demo` to any address to see made-up chat without going live.
 
 ## Theme Studio
@@ -31,6 +37,8 @@ Other buttons:
 - **Import…** opens a theme file someone shared; **Export** saves the open theme as a `.json` file.
 - **Delete** removes one of your themes. Sources that named it with `?theme=` go back to CrossChat's built-in look. Sources without `?theme=` follow the default theme.
 - The ◐ button switches the Studio between light, dark and following Windows. (It does not change your theme.)
+
+  <img src="../assets/screenshots/studio-light.png" alt="The Theme Studio in its light look" width="560">
 
 Leaving the page with unsaved changes asks first.
 
