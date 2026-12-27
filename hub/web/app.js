@@ -808,6 +808,8 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     } catch (e) { /* no sound on this device */ }
   }
 
+  // The bars above and below grow after the chat is there (platforms, quick replies), and so does a phone's keyboard.
+  new ResizeObserver(() => { if (pinned) list.scrollTop = list.scrollHeight; }).observe(list);
   list.addEventListener('scroll', () => { pinned = list.scrollHeight - list.scrollTop - list.clientHeight < 60; if (pinned) jump.style.display = 'none'; });
   jump.onclick = () => { list.scrollTop = list.scrollHeight; };
 

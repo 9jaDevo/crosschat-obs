@@ -214,6 +214,13 @@ fi
 
 # ---- OBS ----------------------------------------------------------------------------------------------------
 step 'OBS Studio'
+has_browser_source() {     # has_browser_source ROOT: that the OBS under ROOT has one (obs-plugins until OBS 32, obs-modules since 33)
+    local file
+    for file in "$1"/usr/{lib,lib64,lib/*,local/lib,local/lib64,local/lib/*}/{obs-plugins,obs-modules/core}/obs-browser.so; do
+        if [ -e "$file" ]; then return 0; fi
+    done
+    return 1
+}
 websocket_step() {     # websocket_step CONFIG.JSON: that OBS's WebSocket server is on, or how to switch it on
     local ws="$1" ws_on=0
     if [ -f "$ws" ] && "$VENV_PY" -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1], encoding="utf-8-sig")).get("server_enabled") else 1)' \
@@ -238,8 +245,7 @@ if [ "$LINUX" = 1 ]; then
     if command -v obs >/dev/null 2>&1; then
         obs_found=1
         say "OBS Studio $(obs --version 2>/dev/null | sed -n 's/^OBS Studio - \([0-9][0-9.]*\).*/\1/p' | head -1) found ($(command -v obs))."
-        if ! ls /usr/lib/obs-plugins/obs-browser.so /usr/lib/*/obs-plugins/obs-browser.so /usr/lib64/obs-plugins/obs-browser.so \
-                /usr/local/lib/obs-plugins/obs-browser.so >/dev/null 2>&1; then
+        if ! has_browser_source ''; then
             note "This OBS has no Browser Source (Ubuntu's and Debian's own OBS package leaves it out), so the on-stream widgets"
             note "can't show in it. OBS from Flathub, or from the OBS Project's PPA on Ubuntu, has it."
         fi

@@ -32,9 +32,10 @@ def find_bash():
     if not WINDOWS:
         return shutil.which("bash")
     # bash on PATH may be WSL's, a different computer; Git's bin\bash.exe puts its own tools before the test's stand-ins
-    git = shutil.which("git")
-    bash = os.path.join(os.path.dirname(os.path.dirname(git)), "usr", "bin", "bash.exe") if git else ""
-    return bash if os.path.exists(bash) else None
+    # (git is in its cmd folder, or in mingw64\bin when the tests are started from Git's own bash).
+    parts = os.path.dirname(shutil.which("git") or "").split(os.sep)
+    places = [os.sep.join([*parts[:-up], "usr", "bin", "bash.exe"]) for up in (1, 2)]
+    return next((bash for bash in places if os.path.exists(bash)), None)
 
 
 BASH = find_bash()
@@ -312,6 +313,20 @@ def test_an_upgrade_replaces_a_changed_file_that_has_the_old_ones_time_and_size(
     # Unpacked right over the installed one, it must not remove what it would copy.
     done = subprocess.run([BASH, str(run), app.as_posix(), app.as_posix()], capture_output=True, timeout=60)
     assert done.returncode == 0 and (app / "hub" / "file").read_text("utf-8") == "1.9.3", done.stdout + done.stderr
+
+
+@needs_bash
+@pytest.mark.parametrize("folder, has", [
+    ("usr/lib/x86_64-linux-gnu/obs-plugins", True), ("usr/lib/x86_64-linux-gnu/obs-modules/core", True),     # the PPA's OBS 32 and 33
+    ("usr/lib/obs-plugins", True), ("usr/lib64/obs-modules/core", True), ("usr/local/lib/obs-plugins", True), ("usr/lib/other", False)])
+def test_the_linux_installer_knows_whether_obs_has_its_browser_source(tmp_path, folder, has):
+    (tmp_path / "root" / folder).mkdir(parents=True)
+    (tmp_path / "root" / folder / "obs-browser.so").write_text("", encoding="utf-8")
+    run = tmp_path / "browser.sh"
+    run.write_text('set -eo pipefail\nhas_browser_source() {' + section(read("scripts/install.sh"), "\nhas_browser_source() {", "\nwebsocket_step() {")
+                   + '\nif has_browser_source "$1"; then echo yes; else echo no; fi\n', encoding="utf-8", newline="\n")
+    done = subprocess.run([BASH, str(run), (tmp_path / "root").as_posix()], capture_output=True, text=True, timeout=60)
+    assert done.stdout.strip() == ("yes" if has else "no"), done.stderr
 
 
 @needs_bash

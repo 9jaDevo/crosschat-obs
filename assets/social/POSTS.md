@@ -2,20 +2,20 @@
 
 Ready-to-post copy and the file to attach for each platform. All chat in the media is made up (the built-in demo).
 
-Link: https://github.com/RandyNorthrup/crosschat-obs
+Link: https://github.com/RandyNorthrup/crosschat
 
 ## X (Twitter)
 
-**Attach:** `assets/video/overview.mp4` (1920×1080, 48 s).
+**Attach:** `assets/video/overview.mp4` (1920×1080, 43 s).
 
 > Streaming to Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram or Rumble at once? CrossChat puts every chat in one window, and one reply goes to all of them.
 >
 > Feature questions on stream, alerts, moderation, a phone companion, and X Live that starts when your stream does.
 >
 > Free and open source 👇
-> github.com/RandyNorthrup/crosschat-obs
+> github.com/RandyNorthrup/crosschat
 
-**Alt text:** CrossChat demo: on the left a stream with chat, alerts and a featured question; on the right the CrossChat window where one reply goes to Twitch, YouTube and X at once.
+**Alt text:** CrossChat demo: on the left a stream with chat, alerts and a featured question; on the right the CrossChat window where one reply goes to every platform at once.
 
 **Reply under it:** attach `assets/social/x-post-1200x675.png`.
 
@@ -23,7 +23,7 @@ Link: https://github.com/RandyNorthrup/crosschat-obs
 
 ## Instagram Reels / TikTok / YouTube Shorts
 
-**Attach:** `assets/video/companion-vertical.mp4` (1080×1920, 29 s).
+**Attach:** `assets/video/companion-vertical.mp4` (1080×1920, 30 s).
 
 > Moderate and answer your whole stream from your phone 📱
 >
@@ -41,7 +41,7 @@ Link: https://github.com/RandyNorthrup/crosschat-obs
 
 > I built CrossChat: one chat window for every platform you stream to, plus on-stream widgets you can theme and a phone companion.
 >
-> 🔁 One reply → Twitch, YouTube and X
+> 🔁 One reply → every platform you're live on
 > ⭐ Feature a viewer's question on stream
 > 🛡️ Delete, timeout, ban without switching tabs
 > 🎨 Theme Studio with live preview
@@ -49,14 +49,14 @@ Link: https://github.com/RandyNorthrup/crosschat-obs
 > 🔴 Goes live on X when your stream starts
 >
 > Free, open source, runs on your own PC.
-> github.com/RandyNorthrup/crosschat-obs
+> github.com/RandyNorthrup/crosschat
 
 ## Bluesky / Mastodon
 
 **Attach:** `assets/video/overview.mp4`.
 
 > CrossChat: every stream chat (Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram, Rumble) in one window, for OBS and Streamlabs. Reply to all at once, put questions on stream, moderate from your phone. Free and open source.
-> github.com/RandyNorthrup/crosschat-obs
+> github.com/RandyNorthrup/crosschat
 
 ## Reddit (r/obs, r/Twitch, r/streaming)
 
@@ -73,6 +73,6 @@ Link: https://github.com/RandyNorthrup/crosschat-obs
 > - It starts and ends your X livestream with your stream (X has no stream key that does that by itself).
 > - It serves your own overlays too, since OBS 33 blocks local-file overlays from reaching localhost.
 >
-> Windows, Mac and Linux, OBS 28+ (tested on 33.0.1), and Streamlabs Desktop on Windows. MIT. There's a demo mode if you want to try it without going live.
+> Windows, Mac and Linux, OBS 28 or newer, and Streamlabs Desktop on Windows. MIT. There's a demo mode if you want to try it without going live.
 >
-> github.com/RandyNorthrup/crosschat-obs
+> github.com/RandyNorthrup/crosschat

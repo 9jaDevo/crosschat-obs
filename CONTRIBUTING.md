@@ -65,7 +65,7 @@ Every change is reviewed before it is merged, the maintainer's own included, wit
 2. Is there a test, and does it fail without the change?
 3. What can a hostile viewer, website, theme or device on the network do with it? See [docs/ASSURANCE.md](docs/ASSURANCE.md).
 4. Does it ask for a new permission, open a new connection or keep new data? Then SECURITY.md and PRIVACY.md say so in the same change.
-5. Are the README, the docs, the wiki and `CHANGELOG.md` still true?
+5. Are the README, the docs, the wiki and `CHANGELOG.md` still true? When a page looks different, `node scripts/pictures.cjs` takes its pictures again, and `node scripts/videos.cjs` the videos.
 
 The maintainer works alone, so independent review tools stand in for a second person, and the pull request says what they found.
 

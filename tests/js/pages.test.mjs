@@ -176,6 +176,19 @@ test('a bug while drawing a message is not swallowed; only a line that is not JS
   assert.throws(() => page.said({ type: 'viewers', counts: {}, total: 3 }), (e) => e.name === 'TypeError');
 });
 
+test('the newest message stays in view when the bars around the chat grow, unless you scrolled up', async () => {
+  const page = await chatWindow(), list = page.$('list');
+  list.scrollHeight = 900; list.clientHeight = 500; list.scrollTop = 400;
+  list.dispatch('scroll');
+  list.clientHeight = 350;                                     // eight platforms and the quick replies came after the chat
+  page.resized.forEach((fn) => fn());
+  assert.equal(list.scrollTop, 900);                           // (a browser stops at the end)
+  list.scrollTop = 100;
+  list.dispatch('scroll');
+  page.resized.forEach((fn) => fn());
+  assert.equal(list.scrollTop, 100);
+});
+
 test('Settings on a Mac has no Tailscale switch (the hub has no Tailscale there)', async () => {
   const mac = await chatWindow({ platform: 'MacIntel' });
   mac.$('gear').click();

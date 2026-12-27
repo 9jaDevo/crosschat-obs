@@ -12,7 +12,7 @@ The CrossChat window on your streaming PC can also be opened on a **phone, table
 Nothing is installed on the other device: it's a web page, and you can add it to the home screen like an app.
 
 <p align="center">
-  <img src="../assets/screenshots/companion-phone.png" alt="CrossChat on a phone: live chat from Twitch, YouTube, Kick and X with quick replies" width="300">
+  <img src="../assets/screenshots/companion-phone.png" alt="CrossChat on a phone: live chat from every platform, with quick replies" width="300">
   <img src="../assets/screenshots/companion-phone-mod.png" alt="The actions for one message on a phone: moderation and quick replies" width="300">
 </p>
 
@@ -23,7 +23,10 @@ Nothing is installed on the other device: it's a web page, and you can add it to
 3. On the phone, scan the QR code with the camera and open the link. On another PC, type the address into its browser. The code is already filled in: press **Pair this device**, and the chat opens.
 4. The first time, Windows asks whether **Python**, the program CrossChat runs on, may use the network. Choose **Allow** for **private networks**. On a Mac or Linux, pairing on the home network stays off until you set `"remote": {"bind": "<your computer's address>"}` in `config.json`.
 
-<p align="center"><img src="../assets/screenshots/companion-pair.png" alt="Settings on the streaming PC: paired devices and the pairing QR code" width="360"></p>
+<p align="center">
+  <img src="../assets/screenshots/companion-pair.png" alt="Settings on the streaming PC: paired devices and the pairing QR code" width="360">
+  <img src="../assets/screenshots/companion-pairing-page.png" alt="On the phone: the code filled in, and the button Pair this device" width="300">
+</p>
 
 **Add it to the home screen**, so it opens like an app:
 - iPhone and iPad: Safari → **Share** → **Add to Home Screen**.
@@ -92,9 +95,13 @@ When something isn't available, the companion says why: in the bar under the hea
 
 The card shows the newest 200 lines of each; search to find older ones.
 
+<p align="center"><img src="../assets/screenshots/viewer-card.png" alt="A viewer's card: their messages this stream and in earlier streams, and what you can do" width="360"></p>
+
 ### Alerts
 
 Subs, resubs, gifts, raids, cheers, Super Chats, Super Stickers, memberships and Rumble Rants look the same in the chat list whichever platform they come from: a tag with the kind (**GIFT**, **RANT**…), one sentence with the name and the amount, then what the viewer wrote. The on-stream widgets use the same sentences, which you can change in the Theme Studio.
+
+<p align="center"><img src="../assets/screenshots/chat-alerts.png" alt="A resub, a Super Chat, a raid, a gift, a Rant and a cheer in the chat list" width="360"></p>
 
 ### Quick replies
 
@@ -172,6 +179,8 @@ These are set up on the streaming PC, in Settings there.
   2. On the streaming PC: Settings → Paired devices → switch on **Away from home too, with Tailscale**. It shows the PC's Tailscale address, or says what's missing.
   3. Press **Pair a device**, scan the QR code and press **Pair this device** on the phone. With Tailscale on, the code uses the PC's Tailscale address, so it works at home and away while Tailscale runs on the phone. A phone paired before needs pairing once more.
   - Pairing is still required. The companion listens only on the address Windows has on Tailscale's own adapter (on Linux, `tailscale0`), and stops listening there when Tailscale stops. This works with a Windows or Linux streaming PC, not with a Mac. On Linux it needs no `bind` setting.
+
+  <img src="../assets/screenshots/companion-tailscale.png" alt="Settings, Paired devices, with Tailscale switched on" width="360">
 - Removing a device in Settings takes effect immediately. The device then says it is no longer paired.
 
 ## Troubleshooting

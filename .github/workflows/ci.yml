@@ -49,7 +49,7 @@ jobs:
         run: node --test "tests/js/*.test.mjs"
       - name: JavaScript syntax
         shell: bash
-        run: for f in extension/*.js hub/web/*.js; do node --check "$f"; done
+        run: for f in extension/*.js hub/web/*.js scripts/*.cjs tests/browser/*.cjs; do node --check "$f"; done
       - name: JSON files parse
         shell: bash
         run: for f in extension/manifest.json config.example.json hub/presets/*.json; do python -m json.tool "$f" > /dev/null; done

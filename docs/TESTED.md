@@ -20,7 +20,10 @@ GitHub's machines run these for every pull request and every change to `main`, a
 | **OBS itself, end to end** (`scripts/obs_e2e.py`) | ✅ OBS 33.0.3, 27 checks | ✅ OBS 33.0.3, 28 checks | ✅ OBS 33.0.3 from Flathub, 28 checks |
 | **CrossChat's windows in Chrome, by the extension** (`scripts/window_e2e.py`) | not run there | ✅ Chrome 159 | ✅ Chrome 159, on an X11 display |
 
-Ubuntu's own OBS 32.1.0 passed the 23 checks that don't need a Browser Source: that build of OBS has none.
+Other builds of OBS on Ubuntu:
+
+- **Ubuntu's own OBS 32.1.0** passed the 23 checks that don't need a Browser Source: that build of OBS has none.
+- **The OBS Project's own package (its PPA)**, with CrossChat 1.9.2: OBS 32.2.0 on Ubuntu 24.04 passed all 27 checks. OBS 33.0.2 on Ubuntu 26.04 passed 23; the ones with the Browser Source weren't run there.
 
 **What the OBS check does.** It sets up a throwaway OBS profile with the CrossChat script, the four widgets and the chat docked in OBS, and streams to a receiver on the same machine. Then it checks that:
 

@@ -419,8 +419,9 @@ def linux_obs(program):
 
 def linux_has_browser(flatpak):
     """Whether this OBS has its Browser Source (Ubuntu's and Debian's own obs-studio package leaves it out)."""
-    return flatpak or bool(glob.glob("/usr/lib*/obs-plugins/obs-browser.so") + glob.glob("/usr/lib/*/obs-plugins/obs-browser.so")
-                           + glob.glob("/usr/local/lib*/obs-plugins/obs-browser.so"))
+    folders = [lib + plugins for lib in ("/usr/lib*/", "/usr/lib/*/", "/usr/local/lib*/", "/usr/local/lib/*/")
+               for plugins in ("obs-plugins", "obs-modules/core")]               # (the second since OBS 33)
+    return flatpak or any(glob.glob(folder + "/obs-browser.so") for folder in folders)
 
 
 def linux_settings(home, flatpak, crosschat):

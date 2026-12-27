@@ -19,13 +19,15 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 - **Twitch chat comes back at once after a connection that broke in the middle of a line.** It could stay silent for up to 400 seconds before CrossChat connected again.
 - **One chat line CrossChat can't read no longer costs the others.** On YouTube and Rumble, a line in a new form stopped that platform's whole chat for up to a minute, again and again while it was there; Rumble's then showed its last messages twice. The odd line is now left out and noted in the log.
 - **Saving a setting no longer holds up the chat** when the disk is busy, and CrossChat says so when a setting could not be saved.
+- **The Linux installer no longer says that OBS has no Browser Source when it has one.** It said so whichever OBS was installed, and didn't know where OBS 33 keeps it.
+- **The chat window on a phone** opens at the newest message, keeps it in view when a bar above or below appears, and shows a viewer's card in full width. The update notice is no longer cut off.
 - The chat window says so when the browser extension is older than 1.9.2, the first that reads X chat as X builds it now. Before, X chat stayed empty without a word.
 - The Theme Studio and the documents use US spelling throughout ("color").
 
 ### Changed
 
 - **The project is called `crosschat` on GitHub** instead of `crosschat-obs`. Old links still lead there.
-- **A new README, and two new documents:** [every setting](docs/SETTINGS.md), and [what is tested, on which versions](docs/TESTED.md). The other documents were checked line by line against the program, and the comparison with other tools against their own pages.
+- **A new README, and two new documents:** [every setting](docs/SETTINGS.md), and [what is tested, on which versions](docs/TESTED.md). The other documents and the wiki were checked line by line against the program, and the comparison with other tools against their own pages. Every picture and video of CrossChat's own pages is new.
 - **You can check that a download is what the sources make.** The same sources make the same zip, archive and setup program (before it is signed), byte for byte, and GitHub checks that for every change.
 - Every release comes with a list of the packages in it (an SBOM, in CycloneDX form).
 - The downloads carry the security and privacy documents too, and their links work without the repository.
@@ -56,7 +58,7 @@ A security release: please update. It fixes what a review of the whole hub found
 
 ### Fixed
 
-- **X chat shows up again.** X changed how its Live Studio page builds a chat line, and the extension read none of them: X said "connected" in **Settings → Connections** and stayed at "no messages yet" ([#4](https://github.com/RandyNorthrup/crosschat/issues/4)). The extension now finds a line by where the name and the words sit, not by what X builds them from, so a change like this one no longer stops it. An emoji that X draws as a picture is kept too. Checked on X's own page of a running livestream, as it was on 18 December 2026: its chat lines, viewer count, message box and End button (`tests/browser/x_page.cjs` runs the extension on that page in a real browser). The fix is in the extension: the Chrome Web Store updates it by itself, and with **Load unpacked**, reload it in `chrome://extensions`.
+- **X chat shows up again.** X changed how its Live Studio page builds a chat line, and the extension read none of them: X said "connected" in **Settings → Connections** and stayed at "no messages yet" ([#4](https://github.com/RandyNorthrup/crosschat/issues/4)). The extension now finds a line by where the name and the words sit, not by what X builds them from, so a change like this one no longer stops it. An emoji that X draws as a picture is kept too. Checked on X's own page of a running livestream, as it was on December 18, 2026: its chat lines, viewer count, message box and End button (`tests/browser/x_page.cjs` runs the extension on that page in a real browser). The fix is in the extension: the Chrome Web Store updates it by itself, and with **Load unpacked**, reload it in `chrome://extensions`.
 - **Settings → Connections** no longer says "connected 23 m" beside a chat that has gone off or is waiting for the stream (a TikTok page that was closed, say): only a chat that is on is connected.
 
 ## [1.9.1] - 2026-11-11

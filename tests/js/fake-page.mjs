@@ -196,7 +196,7 @@ export async function openPage(html, scripts, { url, routes = {}, platform = 'Wi
   Object.assign(doc.documentElement.dataset, dataset);
   const address = new URL(url);
   doc.address = address.href;
-  const page = { document: doc, clock, feeds: [], fetched: [], posted: [], routes, listeners: new Map(), animation: { animationName: 'none', animationDuration: '0s', animationDelay: '0s' } };
+  const page = { document: doc, clock, feeds: [], fetched: [], posted: [], resized: [], routes, listeners: new Map(), animation: { animationName: 'none', animationDuration: '0s', animationDelay: '0s' } };
   class EventSource { constructor(where) { this.url = where; this.closed = false; page.feeds.push(this); } close() { this.closed = true; } }
   async function fetchFake(path, init = {}) {
     page.fetched.push({ path, init });
@@ -218,6 +218,7 @@ export async function openPage(html, scripts, { url, routes = {}, platform = 'Wi
     localStorage: (() => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; })(),
     sessionStorage: (() => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; })(),
     history: { replaceState() {} },
+    ResizeObserver: class { constructor(fn) { page.resized.push(fn); } observe() {} },
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     getComputedStyle: () => ({ getPropertyValue: () => '', ...page.animation }),
     CSS: { escape: (s) => String(s) },
