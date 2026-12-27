@@ -14,8 +14,11 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 - **Updating on a Mac or on Linux replaces every file.** Until now the installer passed over a changed file as long as the old one, so the OBS script and the extension's folder could go on saying the old version number.
 - **Only CrossChat's own windows are moved or closed.** An ordinary browser window with the chat in a tab, or another program built on Chrome's code with the same title, could be taken for the chat window on Windows without the extension.
+- **A device you remove stays removed.** On a slow disk, a save that was already under way could bring it back at the next start of CrossChat.
+- **Setup never calls a half-replaced CrossChat installed.** When another program holds one of its files open, setup now offers **Retry** or **Cancel** instead of going on without that file.
+- The Mac, Linux and zip installers also work when they are started from the folder CrossChat is installed in.
 - **A short outage at Twitch or Kick no longer signs you out.** Only a real refusal does. Two replies sent at the moment a sign-in runs out no longer sign you out either.
-- **Connecting Twitch survives a dropped connection.** Before, a short outage while you typed the code left the code on screen for good and CrossChat never connected. A sign-in at Twitch or Kick that fails halfway now says so and can be started again.
+- **Connecting Twitch survives a dropped connection.** Before, a short outage while you typed the code left the code on screen for good and CrossChat never connected. One right after the code was entered no longer costs the sign-in either. A sign-in at Twitch or Kick that fails halfway now says so and can be started again.
 - **Twitch chat comes back at once after a connection that broke in the middle of a line.** It could stay silent for up to 400 seconds before CrossChat connected again.
 - **One chat line CrossChat can't read no longer costs the others.** On YouTube and Rumble, a line in a new form stopped that platform's whole chat for up to a minute, again and again while it was there; Rumble's then showed its last messages twice. The odd line is now left out and noted in the log.
 - **Saving a setting no longer holds up the chat** when the disk is busy, and CrossChat says so when a setting could not be saved.
@@ -27,8 +30,11 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 ### Changed
 
 - **The project is called `crosschat` on GitHub** instead of `crosschat-obs`. Old links still lead there.
+- **Text is easier to read, in dark and in light.** All text, names in the colors viewers picked included, now has a contrast of at least 4.5:1 (WCAG 2.2, level AA). On a phone, the keyboard also reaches the row of platforms.
+- The setup program's welcome page shows CrossChat instead of a stock picture.
 - **A new README, and two new documents:** [every setting](docs/SETTINGS.md), and [what is tested, on which versions](docs/TESTED.md). The other documents and the wiki were checked line by line against the program, and the comparison with other tools against their own pages. Every picture and video of CrossChat's own pages is new.
-- **You can check that a download is what the sources make.** The same sources make the same zip, archive and setup program (before it is signed), byte for byte, and GitHub checks that for every change.
+- **You can check that a download is what the sources make.** The same sources make the same zip, archive and setup program (before it is signed), byte for byte, in whatever folder and at whatever time, and GitHub checks that for every change. Only files that belong to the sources go in.
+- A release needs every check to have passed for that very commit, the coverage gate and a real OBS on Windows, macOS and Linux included.
 - Every release comes with a list of the packages in it (an SBOM, in CycloneDX form).
 - The downloads carry the security and privacy documents too, and their links work without the repository.
 

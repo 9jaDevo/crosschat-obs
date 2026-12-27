@@ -2826,7 +2826,7 @@ PAIR_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta 
 background:#0d141c;color:#f0e8dc}@media(prefers-color-scheme:light){body{background:#f6f1e9;color:#1d2733}}main{width:min(360px,90vw);text-align:center}
 h1{font-size:24px;margin:0 0 8px}p{opacity:.8;line-height:1.5}input{width:100%;box-sizing:border-box;font:600 28px "Cascadia Mono",Consolas,monospace;
 letter-spacing:.3em;text-align:center;padding:12px;border-radius:12px;border:1px solid #b87045;background:transparent;color:inherit;margin:12px 0}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#b87045;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}#why{color:#e8a34a;min-height:1.5em}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#a65f36;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}#why{color:#e8a34a;min-height:1.5em}
 </style></head><body><main><h1>Pair with CrossChat</h1><p id="how">On the streaming PC, open the CrossChat window, Settings, <b>Pair a device</b>,
 and type the 6-digit code here.</p><form id="f"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Pairing code"
 required pattern="[0-9]{6}"><button>Pair this device</button></form><p id="why" role="alert"></p></main><script>
@@ -2853,12 +2853,30 @@ def cookie_token(headers):
     return ""
 
 
-def pair_device(code, headers):
+async def pair_device(code, headers):
     token = DEV.pair(code, device_name(headers.get("user-agent", "")))
     if token:
         log.info("paired a device")
         send(devices_event(), only=local_clients)
+        try:
+            await away_from_chat(DEV.save)
+        except OSError as error:                       # (it works until CrossChat closes)
+            log.warning("the paired device could not be saved: %s", error)
     return token
+
+
+async def remove_device(device_id):
+    """A paired device goes: at once, whatever the disk does."""
+    if not DEV.revoke(device_id):
+        return {"ok": False, "why": "That device is gone already."}
+    hang_up(device=device_id)
+    send(devices_event(), only=local_clients)
+    try:
+        await away_from_chat(DEV.save)
+    except OSError as error:
+        return {"ok": False, "why": "It is removed, but that could not be saved (%s), so it is back when CrossChat starts again"
+                                    % (error.strerror or error)}
+    return {"ok": True}
 
 
 REMOTE_GET = ("/", "/events", "/whoami", "/version", "/viewer")
@@ -3383,7 +3401,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
         return
     extra = ""
     if path == "/pair" and remote:
-        token = pair_device(str(body.get("code") or ""), headers)
+        token = await pair_device(str(body.get("code") or ""), headers)
         result = {"ok": bool(token)} if token else {"ok": False, "why": "That code did not work. Check it, or start pairing again on the streaming PC."}
         extra = device_cookie(token) if token else ""
     elif path == "/send":
@@ -3435,10 +3453,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
                              or "The companion is switched off in config.json (\"remote\": {\"enabled\"}).")
         send({"type": "pair", **result}, only=local_clients)
     elif path == "/devices/revoke" and not remote:
-        result = {"ok": DEV.revoke(str(body.get("id") or ""))}
-        if result["ok"]:
-            hang_up(device=str(body["id"]))
-        send(devices_event(), only=local_clients)
+        result = await remove_device(str(body.get("id") or ""))
         if not DEV.devices and not DEV.pairing_open():
             await remote_off()                     # nothing left to answer
     elif path == "/twitch/connect" and not remote:

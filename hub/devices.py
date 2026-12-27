@@ -44,6 +44,8 @@ class Devices:
                     error, " The damaged file is kept as %s.bad." % os.path.basename(path) if kept else ""))
 
     def save(self):
+        """Write the list, when something in it has changed. The hub does it away from the chat, one save at a time: a save
+        begun before a device was removed must not end after the removal's own, or the device would be back at the next start."""
         self.unsaved = False
         config_file.replace_file(self.path, json.dumps({"devices": self.devices}, indent=1))
 
@@ -73,7 +75,7 @@ class Devices:
         now = int(time.time())
         name = " ".join(str(name or "").split())[:40] or "Device"
         self.devices.append({"id": secrets.token_hex(6), "name": name, "hash": digest(token), "created": now, "last_seen": now})
-        self.save()
+        self.unsaved = True
         return token
 
     def check(self, token):
@@ -86,17 +88,17 @@ class Devices:
                 now = int(time.time())
                 if now - d.get("last_seen", 0) > SEEN_EVERY:
                     d["last_seen"] = now
-                    self.unsaved = True          # (the hub saves it, away from the chat)
+                    self.unsaved = True
                 return d
         return None
 
     def revoke(self, device_id):
         before = len(self.devices)
         self.devices = [d for d in self.devices if d.get("id") != device_id]
-        if len(self.devices) != before:
-            self.save()
-            return True
-        return False
+        if len(self.devices) == before:
+            return False
+        self.unsaved = True
+        return True
 
 
 def device_name(user_agent):

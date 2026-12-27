@@ -3,7 +3,8 @@
 """What the package scripts share: the version, the files that go in a download, and writing them so that the same
 sources make the same download, byte for byte.
 
-  python scripts/package_common.py <folder>     makes the links in that folder's documents work without the repository
+  python scripts/package_common.py <folder>     puts the program's folders there, and makes the links in that folder's
+                                                documents work without the repository
   python scripts/package_common.py              says the time every file in a download gets, in seconds since 1970
                                                 (installer/build.ps1 runs both for the setup program)
 
@@ -14,6 +15,7 @@ import json
 import os
 import posixpath
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -21,6 +23,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDERS = ("extension", "hub", "obs")
+LEFT_BEHIND = {"__pycache__", ".DS_Store", "Thumbs.db", "desktop.ini"}      # by Python and by file managers
 DOCUMENTS = ("README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "SECURITY.md", "PRIVACY.md",
              "docs/THEMES.md", "docs/COMPANION.md", "docs/SETTINGS.md", "docs/API.md")
 REPOSITORY = "https://github.com/RandyNorthrup/crosschat"
@@ -51,15 +54,23 @@ def stamp():
         sys.exit("Run this in a clone of the repository, or set SOURCE_DATE_EPOCH to the release's time")
 
 
+def sources(folder):
+    """(path inside `folder`, file on disk) for every source file in it, sorted. Git says which those are, so nothing that
+    happens to lie there gets in a download; without git, everything but what is known to be left behind."""
+    try:
+        listed = subprocess.run(["git", "-C", folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                                capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+    except (OSError, subprocess.CalledProcessError):
+        listed = [os.path.relpath(os.path.join(here, name), folder).replace(os.sep, "/") for here, _, names in os.walk(folder) for name in names]
+    found = {inside: os.path.join(folder, *inside.split("/")) for inside in listed if inside and not LEFT_BEHIND & set(inside.split("/"))}
+    return sorted((inside, path) for inside, path in found.items() if os.path.isfile(path))
+
+
 def contents(files):
     """(path in the download, file on disk) for `files` and everything in the program folders, sorted."""
     found = [(name, os.path.join(ROOT, *name.split("/"))) for name in files]
     for folder in FOLDERS:
-        for here, dirs, names in os.walk(os.path.join(ROOT, folder)):
-            dirs[:] = [d for d in dirs if d != "__pycache__"]
-            for file in names:
-                path = os.path.join(here, file)
-                found.append((os.path.relpath(path, ROOT).replace(os.sep, "/"), path))
+        found += [(folder + "/" + inside, path) for inside, path in sources(os.path.join(ROOT, folder))]
     return sorted(found)
 
 
@@ -124,6 +135,10 @@ def finish(target):
 
 
 def main(folder):
+    for inside, path in contents(()):
+        target = os.path.join(folder, *inside.split("/"))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(path, target)
     shipped = {os.path.relpath(os.path.join(here, name), folder).replace(os.sep, "/") for here, _, names in os.walk(folder) for name in names}
     for inside in sorted(shipped):
         if inside.endswith(".md") and inside.count("/") < 2:       # CrossChat's own, not a package's

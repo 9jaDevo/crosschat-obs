@@ -302,14 +302,18 @@ def test_an_upgrade_replaces_a_changed_file_that_has_the_old_ones_time_and_size(
             (top / folder).mkdir(parents=True)
             (top / folder / "file").write_text(version, encoding="utf-8")
             os.utime(top / folder / "file", (1767225600, 1767225600))
+        for name in ("README.md", "docs/API.md", "scripts/uninstall.sh"):
+            (top / name).parent.mkdir(exist_ok=True)
+            (top / name).write_text(version, encoding="utf-8")
     (app / "hub" / "gone.py").write_text("", encoding="utf-8")
     run = tmp_path / "copy.sh"
-    run.write_text('set -eo pipefail\nfail() { echo "$1"; exit 1; }\nSOURCE="$1"; APP="$2"\n#'
-                   + section(read("scripts/install.sh"), "# Every file, ", "# ---- the other files"), encoding="utf-8", newline="\n")
+    run.write_text('set -eo pipefail\nfail() { echo "$1"; exit 1; }\nSOURCE="$1"; APP="$2"; LINUX=1\n#'
+                   + section(read("scripts/install.sh"), "# Every file, ", "# ---- all there"), encoding="utf-8", newline="\n")
     done = subprocess.run([BASH, str(run), source.as_posix(), app.as_posix()], capture_output=True, timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr
     assert [(app / folder / "file").read_text("utf-8") for folder in ("extension", "hub", "obs")] == ["1.9.3"] * 3
     assert not (app / "hub" / "gone.py").exists()
+    assert [(app / name).read_text("utf-8") for name in ("README.md", "docs/API.md", "scripts/uninstall.sh")] == ["1.9.3"] * 3
     # Unpacked right over the installed one, it must not remove what it would copy.
     done = subprocess.run([BASH, str(run), app.as_posix(), app.as_posix()], capture_output=True, timeout=60)
     assert done.returncode == 0 and (app / "hub" / "file").read_text("utf-8") == "1.9.3", done.stdout + done.stderr

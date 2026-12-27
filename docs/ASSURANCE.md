@@ -71,7 +71,7 @@ These follow the principles of Saltzer and Schroeder.
 ## What remains
 
 - A program you run yourself can use the hub, as it could read your files.
-- On a Mac, another account signed in to the same computer can reach the hub.
+- On a Mac, another account signed in to the same computer can reach the hub. On Windows, one signed in over SSH can: Windows runs it among the services, which are let in because an antivirus program may pass the browser's requests on.
 - The companion uses plain `http` on your home network, so someone who can read that network's traffic can read the chat. With Tailscale, that traffic is encrypted.
 - TikTok, Facebook, Instagram, X and parts of YouTube and Rumble work through their pages. When a page changes, that part can stop working until CrossChat is updated.
 - One person maintains CrossChat. Independent review tools check each release, but no second person does.

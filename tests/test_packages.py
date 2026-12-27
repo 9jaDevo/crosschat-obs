@@ -6,6 +6,7 @@ import importlib
 import json
 import os
 import re
+import subprocess
 import sys
 import tarfile
 import time
@@ -72,6 +73,18 @@ def test_the_zips_are_the_same_each_time_and_scripts_stay_runnable(dist):
     assert "CrossChat/hub/hub.py" in names and not [n for n in names if "__pycache__" in n]
     digest = (dist / "a.zip.sha256").read_text("ascii").split()
     assert digest[1] == "a.zip" and len(digest[0]) == 64
+
+
+def test_what_a_system_or_an_editor_leaves_behind_stays_out(tmp_path):
+    for name in ("hub/hub.py", "hub/__pycache__/hub.pyc", "hub/.DS_Store", "hub/web/Thumbs.db", "hub/web/app.js"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("", encoding="utf-8")
+    assert [inside for inside, _ in common.sources(str(tmp_path / "hub"))] == ["hub.py", "web/app.js"]        # without git
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / ".gitignore").write_text("*.log\n", encoding="utf-8")
+    (tmp_path / "hub" / "crosschat.log").write_text("", encoding="utf-8")
+    assert [inside for inside, _ in common.sources(str(tmp_path / "hub"))] == ["hub.py", "web/app.js"]
+    assert [inside for inside, _ in common.sources(os.path.join(ROOT, "obs"))] == ["crosschat.lua"]
 
 
 def test_every_release_has_a_time_of_its_own(dist, monkeypatch):

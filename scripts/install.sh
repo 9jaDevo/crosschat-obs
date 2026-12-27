@@ -113,18 +113,22 @@ if [ "$LINUX" = 1 ]; then
     chmod 700 "$APP"            # your settings, chat history and encrypted sign-ins: for your account only
 fi
 # Every file, whatever its time and size: rsync leaves a changed file alone when both are what they were.
-for folder in extension hub obs; do
-    if [ "$SOURCE" -ef "$APP" ]; then break; fi         # unpacked right over the installed one: it is all there
+folders='extension hub obs'
+files='config.example.json README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md SECURITY.md PRIVACY.md'
+if [ "$LINUX" != 1 ]; then files="$files Uninstall.command"; fi
+if [ "$SOURCE" -ef "$APP" ]; then folders='' files=''; fi         # unpacked right over the installed one: it is all there
+for folder in $folders; do
     { rm -rf "${APP:?}/$folder" && cp -R "$SOURCE/$folder" "$APP/$folder" && rm -rf "$APP/$folder/__pycache__"; } || fail "Copying $folder failed."
 done
-# ---- the other files
-for file in config.example.json README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md SECURITY.md PRIVACY.md Uninstall.command; do
-    if [ "$LINUX" = 1 ] && [ "$file" = Uninstall.command ]; then continue; fi
+for file in $files; do
     if [ -f "$SOURCE/$file" ]; then cp -f "$SOURCE/$file" "$APP/"; fi
 done
 mkdir -p "$APP/scripts" "$APP/docs"
-cp -f "$SOURCE/docs/"*.md "$APP/docs/"
-cp -f "$SOURCE/scripts/uninstall.sh" "$APP/scripts/"
+if [ -n "$folders" ]; then
+    cp -f "$SOURCE/docs/"*.md "$APP/docs/"
+    cp -f "$SOURCE/scripts/uninstall.sh" "$APP/scripts/"
+fi
+# ---- all there
 chmod +x "$APP/Uninstall.command" "$APP/scripts/uninstall.sh" 2>/dev/null || true
 if [ "$LINUX" != 1 ]; then
     xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true      # the download's "from the internet" mark

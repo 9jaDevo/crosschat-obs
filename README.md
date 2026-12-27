@@ -53,6 +53,7 @@ It runs on your own computer: no account, no CrossChat server, no telemetry.
 | **Read aloud** | **On a phone** | **Settings** |
 | <img src="assets/screenshots/chat-tts.png" alt="Text-to-speech settings: what to read, from which platforms, voice, speed and volume" width="260"> | <img src="assets/screenshots/companion-phone.png" alt="CrossChat on a phone, with quick replies" width="260"> | <img src="assets/screenshots/settings-channels.png" alt="Settings: your channels and the streaming app" width="260"> |
 
+<p align="center"><img src="assets/screenshots/obs-window.png" alt="OBS while it streams: CrossChat's widgets in the scene, and its chat docked on the right" width="100%"></p>
 <p align="center"><img src="assets/screenshots/studio.png" alt="The Theme Studio: a list of themes, every setting, and a live preview of all four widgets" width="100%"></p>
 
 More pictures are in the [wiki](https://github.com/RandyNorthrup/crosschat/wiki) and the [theme guide](docs/THEMES.md). How it stands next to Restream, Streamlabs, Social Stream Ninja and others, with a source for every claim: [docs/COMPARISON.md](docs/COMPARISON.md).

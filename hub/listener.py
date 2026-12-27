@@ -41,12 +41,17 @@ class Server:
 
 async def let_in(sock, visitor):
     loop = asyncio.get_running_loop()
+    told = False
     while True:
         try:
             connection, _ = await loop.sock_accept(sock)
         except OSError as error:
+            if not left(error) and not told:     # (once, not twice a second for as long as it lasts)
+                told = True
+                loop.call_exception_handler({"message": "nobody can connect to CrossChat right now; it keeps trying", "exception": error})
             await asyncio.sleep(0 if left(error) else PAUSE)
             continue
+        told = False
         try:
             await loop.connect_accepted_socket(lambda: asyncio.StreamReaderProtocol(asyncio.StreamReader(), visitor), connection)
         except OSError:                      # gone again already

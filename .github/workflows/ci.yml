@@ -70,12 +70,18 @@ jobs:
       - name: The same sources make the same downloads, byte for byte
         shell: bash
         run: |
-          cp dist/*.sha256 "$RUNNER_TEMP"
-          sleep 2                                    # another time of day, which must not show
-          for kind in windows mac linux; do python "scripts/package_$kind.py" > /dev/null; done
+          # Another folder and another time of day, neither of which may show.
+          first="$PWD" temp="$(cygpath -u "$RUNNER_TEMP")"
+          git worktree add -q --detach "$temp/another folder" HEAD
+          cd "$temp/another folder"
+          for kind in windows mac linux extension; do python "scripts/package_$kind.py" > /dev/null; done
           python scripts/sbom.py > /dev/null
-          if [ "${{ matrix.python }}" = 3.14 ]; then pwsh installer/build.ps1 > /dev/null; fi
-          for sum in dist/*.sha256; do cmp "$sum" "$RUNNER_TEMP/$(basename "$sum")"; done
+          if [ "${{ matrix.python }}" = 3.14 ]; then
+            mkdir "$temp/work" && cp -r "$(cygpath -u "$TEMP")/crosschat-installer/downloads" "$temp/work/"
+            pwsh installer/build.ps1 -Work "$(cygpath -w "$temp/work")" > /dev/null
+          fi
+          test "$(ls dist/*.sha256 | wc -l)" = "$(ls "$first"/dist/*.sha256 | wc -l)"
+          for sum in dist/*.sha256; do cmp "$sum" "$first/$sum"; done
 
   # macOS: the same tests on a Mac, the OBS script in LuaJIT, then a real install and uninstall from the download.
   test-mac:

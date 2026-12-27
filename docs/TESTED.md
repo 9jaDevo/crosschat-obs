@@ -72,6 +72,8 @@ With vMix, XSplit and Meld Studio, **Start stream** and **End stream** were pres
 
 **Windows 11** (December 27, 2026): the published 1.9.2 setup program installed, updated to 1.9.3 and uninstalled. Settings and quick replies were kept, the update check answered, and the backup was in `Documents\CrossChat backup`.
 
+The same day, with the version after 1.9.3: a program in another Windows sign-in session asked the hub for a page. It got "not from another account on this computer" (403), and a program in the hub's own session got its answer. On Linux, a test with a second real account does the same on every change.
+
 **Mac** (October 2026, OBS 33.0.1 from Homebrew):
 
 | Checked | macOS 15.7.4, Mac mini (2018) | macOS 15.7.9, MacBook Pro (2018) |

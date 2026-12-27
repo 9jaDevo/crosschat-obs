@@ -77,18 +77,21 @@ Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Where-Object { $_.
     Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue      # the venv launcher and its child: one may be gone already
 }
 New-Item -ItemType Directory -Force $App | Out-Null
-# robocopy leaves a file alone when its time and size are what they were: each release's files have a time of their own.
-foreach ($folder in 'extension', 'hub', 'obs') {
-    & robocopy (Join-Path $Source $folder) (Join-Path $App $folder) /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -ge 8) { Say "Copying $folder failed (robocopy $LASTEXITCODE)." Red; exit 1 }
+# (/IS: a file whose time and size are what they were is copied too, it may still have changed)
+$same = (Get-Item -LiteralPath $Source).FullName.TrimEnd('\') -eq (Get-Item -LiteralPath $App).FullName.TrimEnd('\')      # unpacked right over the installed one: it is all there
+if (-not $same) {
+    foreach ($folder in 'extension', 'hub', 'obs') {
+        & robocopy (Join-Path $Source $folder) (Join-Path $App $folder) /MIR /IS /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) { Say "Copying $folder failed (robocopy $LASTEXITCODE)." Red; exit 1 }
+    }
+    foreach ($file in 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md', 'PRIVACY.md', 'Uninstall.cmd') {
+        $from = Join-Path $Source $file
+        if (Test-Path $from) { Copy-Item $from $App -Force }
+    }
+    New-Item -ItemType Directory -Force (Join-Path $App 'scripts'), (Join-Path $App 'docs') | Out-Null
+    Copy-Item (Join-Path $Source 'docs\*.md') (Join-Path $App 'docs') -Force
+    Copy-Item (Join-Path $Source 'scripts\uninstall.ps1') (Join-Path $App 'scripts') -Force
 }
-foreach ($file in 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md', 'PRIVACY.md', 'Uninstall.cmd') {
-    $from = Join-Path $Source $file
-    if (Test-Path $from) { Copy-Item $from $App -Force }
-}
-New-Item -ItemType Directory -Force (Join-Path $App 'scripts'), (Join-Path $App 'docs') | Out-Null
-Copy-Item (Join-Path $Source 'docs\*.md') (Join-Path $App 'docs') -Force
-Copy-Item (Join-Path $Source 'scripts\uninstall.ps1') (Join-Path $App 'scripts') -Force
 Get-ChildItem $App -Recurse -File | Unblock-File
 Say 'Done.'
 

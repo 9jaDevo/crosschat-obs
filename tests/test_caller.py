@@ -26,29 +26,53 @@ def test_windows_table_the_right_end_of_the_connection_is_found():
     assert caller.windows_process(HERE, ("127.0.0.1", 51235), table) == 0
 
 
-@pytest.mark.parametrize("theirs, else_", [(1, False), (2, True), (caller.SERVICES, False), (None, False)])
-def test_windows_only_another_sign_in_session_is_someone_else(monkeypatch, theirs, else_):
+@pytest.mark.parametrize("theirs, else_", [(1, False), (2, True), (caller.SERVICES, False), (None, True)])
+def test_windows_another_sign_in_session_or_a_program_already_gone_is_someone_else(monkeypatch, theirs, else_):
     monkeypatch.setattr(caller, "WINDOWS", True)
     monkeypatch.setattr(caller, "windows_process", lambda here, there: 200)
     monkeypatch.setattr(caller, "session_of", lambda pid: 1 if pid == os.getpid() else theirs)
     assert caller.someone_else(HERE, THERE) is else_
 
 
+def test_windows_a_connection_nobody_holds_is_turned_away_and_no_table_at_all_is_not(monkeypatch):
+    monkeypatch.setattr(caller, "WINDOWS", True)
+    monkeypatch.setattr(caller, "session_of", lambda pid: 1)
+    for pid, else_ in ((200, False), (0, True)):
+        monkeypatch.setattr(caller, "_windows_table", lambda pid=pid: row(THERE, HERE, pid))
+        assert caller.someone_else(HERE, THERE) is else_
+    monkeypatch.setattr(caller, "_windows_table", lambda: row(HERE, ("127.0.0.1", 9), 100))
+    assert caller.someone_else(HERE, THERE) is True
+
+    def nothing():
+        raise OSError("no table")
+    monkeypatch.setattr(caller, "_windows_table", nothing)
+    assert caller.someone_else(HERE, THERE) is False                 # can't tell: as before
+
+
 def test_linux_only_another_account_is_someone_else(monkeypatch, tmp_path):
-    table = tmp_path / "tcp"
-    line = "   %d: %s %s 01 00000000:00000000 00:00000000 00000000 %5d        0 12345 1 0000000000000000 20 4 30 10 -1\n"
+    four, six = tmp_path / "tcp", tmp_path / "tcp6"
+    head = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n"
+    line = "   %d: %s %s 01 00000000:00000000 00:00000000 00000000 %5d        0 %d 1 0000000000000000 20 4 30 10 -1\n"
     monkeypatch.setattr(caller, "WINDOWS", False)
     monkeypatch.setattr(caller, "LINUX", True)
     monkeypatch.setattr(os, "getuid", lambda: 1000, raising=False)
     real = caller.linux_account
-    monkeypatch.setattr(caller, "linux_account", lambda here, there: real(here, there, str(table)))
-    for uid, else_ in ((1000, False), (0, False), (1001, True)):
-        table.write_text("  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n"
-                         + line % (0, "0100007F:1172", "0100007F:C822", 1000) + line % (1, "0100007F:C822", "0100007F:1172", uid))
+    tables = [(str(four), caller.LINUX_TABLES[0][1]), (str(six), caller.LINUX_TABLES[1][1])]
+    monkeypatch.setattr(caller, "linux_account", lambda here, there: real(here, there, tables))
+    ours = line % (0, "0100007F:1172", "0100007F:C822", 1000, 11)
+    for uid, inode, else_ in ((1000, 12345, False), (0, 12345, False), (1001, 12345, True), (0, 0, True)):     # (0, 0: closed already)
+        four.write_text(head + ours + line % (1, "0100007F:C822", "0100007F:1172", uid, inode))
+        assert caller.someone_else(HERE, THERE) is else_             # (and no tcp6: IPv6 switched off)
+    four.write_text(head + ours)
+    mapped = "0000000000000000FFFF00000100007F:"                     # as a program that connects to ::ffff:127.0.0.1 is listed
+    for uid, inode, else_ in ((1000, 12345, False), (1001, 12345, True), (0, 0, True)):
+        six.write_text(head + line % (0, mapped + "C822", mapped + "1172", uid, inode))
         assert caller.someone_else(HERE, THERE) is else_
-    table.write_text("nothing here\n")
-    assert caller.someone_else(HERE, THERE) is False                 # can't tell: as before
-    monkeypatch.setattr(caller, "linux_account", lambda here, there: open(tmp_path / "missing"))
+    six.write_text(head)
+    assert caller.someone_else(HERE, THERE) is True                  # in no table: gone
+    four.write_text(head)
+    assert caller.someone_else(HERE, THERE) is False                 # tables that show nothing: can't tell, as before
+    four.unlink()
     assert caller.someone_else(HERE, THERE) is False
 
 
@@ -65,6 +89,27 @@ def test_a_real_connection_of_this_program_is_recognized():
             else:
                 assert caller.linux_account(here, there) == os.getuid()
             assert caller.someone_else(here, there) is False
+
+
+@pytest.mark.skipif(sys.platform == "darwin", reason="nothing to ask on a Mac")
+@pytest.mark.parametrize("family, address", [(socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::ffff:127.0.0.1")])
+def test_a_real_program_that_sends_and_goes(family, address):
+    """One that waits for its answer is known, whichever way it reaches 127.0.0.1. Linux no longer says whose it was once
+    it has gone, so it could be anyone's; Windows still does for the hub's own session, and for no other."""
+    program = ("import socket, sys; s = socket.socket(%d, socket.SOCK_STREAM)\n"
+               "if %d: s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)\n"
+               "s.connect((sys.argv[1], int(sys.argv[2]))); s.sendall(b'POST /send HTTP/1.1\\r\\n\\r\\n')\n"
+               "sys.argv[3] == 'waits' and s.recv(1)") % (family, family == socket.AF_INET6)
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        for how, else_ in (("waits", False), ("goes", sys.platform != "win32")):
+            sender = subprocess.Popen([sys.executable, "-c", program, address, str(server.getsockname()[1]), how])
+            end, there = server.accept()
+            with end:
+                assert end.recv(4) == b"POST"
+                if how == "goes":
+                    sender.wait(30)
+                assert caller.someone_else(end.getsockname(), there) is else_
+            sender.wait(30)
 
 
 def processes(name):

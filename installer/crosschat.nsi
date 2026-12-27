@@ -51,6 +51,7 @@ VIAddVersionKey "LegalCopyright" "MIT License, ${PUBLISHER}"
 !define MUI_ICON "${STAGE}\hub\web\crosschat.ico"
 !define MUI_UNICON "${STAGE}\hub\web\crosschat.ico"
 !define MUI_ABORTWARNING
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}\side.bmp"
 
 !define MUI_WELCOMEPAGE_TITLE "CrossChat ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "Every stream chat in one window for OBS Studio: read and reply to Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram and Rumble, moderate Twitch, YouTube, Kick and Rumble, delete Facebook comments, and put chat, featured messages, viewer counts and alerts on your stream.$\r$\n$\r$\nCrossChat installs for your Windows account only, brings its own Python, and needs no administrator rights.$\r$\n$\r$\nUpdating? Your settings, themes, sign-ins and chat history are kept. Close nothing: setup restarts CrossChat for an open OBS."
@@ -66,7 +67,7 @@ VIAddVersionKey "LegalCopyright" "MIT License, ${PUBLISHER}"
 !insertmacro MUI_PAGE_INSTFILES
 
 !define MUI_FINISHPAGE_TITLE "CrossChat is installed"
-!define MUI_FINISHPAGE_TEXT "Set your channels in CrossChat's Settings.$\r$\n$\r$\nThen add the script to OBS: Tools > Scripts > +, and pick $INSTDIR\obs\crosschat.lua (its path is on your clipboard)."
+!define MUI_FINISHPAGE_TEXT "Set your channels in CrossChat's Settings.$\r$\n$\r$\nThen add the script to OBS: Tools > Scripts > +, press Ctrl+V and Open. Setup has put the script's path on your clipboard."
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION OpenCrossChat
 !define MUI_FINISHPAGE_RUN_TEXT "Open CrossChat"
@@ -106,8 +107,16 @@ Section "CrossChat" SecMain
   Delete "$INSTDIR\Uninstall.cmd"
   Delete "$INSTDIR\Install.cmd"
 
+  ; A file that can't be replaced (another program has it open) stops setup: "Retry" or "Cancel", and Cancel when silent.
+  ; Half of a new version beside half of an old one must never be called installed.
+  AllowSkipFiles off
   SetOutPath "$INSTDIR"
+  ClearErrors
   File /r "${STAGE}\*.*"
+  ${If} ${Errors}
+    SetErrorLevel 2
+    Abort "CrossChat's files could not all be written. Close OBS and CrossChat, then run setup again."
+  ${EndIf}
 
   ; Start menu
   Delete "$SMPROGRAMS\CrossChat\*.lnk"

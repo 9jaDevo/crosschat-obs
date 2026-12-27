@@ -85,7 +85,7 @@ Versions follow [Semantic Versioning](https://semver.org/). To release one:
 3. Merge to `main` through a pull request, and wait for every check.
 4. Push the tag: `git tag -a vX.Y.Z -m "CrossChat X.Y.Z"` and `git push origin vX.Y.Z`.
 
-`.github/workflows/release.yml` then builds the downloads, signs the Windows setup program, records where they were built and publishes them. The extension goes to the Chrome Web Store by hand ([docs/CHROME_WEB_STORE.md](docs/CHROME_WEB_STORE.md)).
+`.github/workflows/release.yml` then waits for every check of that commit on `main` to pass, builds the downloads, signs the Windows setup program, records where they were built and publishes them. The extension goes to the Chrome Web Store by hand ([docs/CHROME_WEB_STORE.md](docs/CHROME_WEB_STORE.md)).
 
 ## License
 

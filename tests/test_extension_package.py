@@ -5,12 +5,14 @@ import importlib.util
 import json
 import os
 import shutil
+import sys
 import zipfile
 
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXTENSION = os.path.join(ROOT, "extension")
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 spec = importlib.util.spec_from_file_location("package_extension", os.path.join(ROOT, "scripts", "package_extension.py"))
 package = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(package)

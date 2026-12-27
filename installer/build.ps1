@@ -52,16 +52,14 @@ if ($Manifest -ne $Version -or $Lua -ne $Version) { throw "Versions differ: hub 
 $Stage = Join-Path $Work 'stage'
 if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 New-Item -ItemType Directory -Force $Stage, (Join-Path $Stage 'docs'), (Join-Path $Stage 'installer') | Out-Null
-foreach ($folder in 'extension', 'hub', 'obs') { Copy-Item (Join-Path $Root $folder) $Stage -Recurse }
-Get-ChildItem $Stage -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
 foreach ($doc in 'THEMES.md', 'COMPANION.md', 'SETTINGS.md', 'API.md', 'INSTALLER.md') { Copy-Item (Join-Path $Root "docs\$doc") (Join-Path $Stage 'docs') }
 Copy-Item (Join-Path $PSScriptRoot 'first-steps.html') (Join-Path $Stage 'docs')
 Copy-Item (Join-Path $PSScriptRoot 'steps.ps1'), (Join-Path $PSScriptRoot 'privacy.txt') (Join-Path $Stage 'installer')
 foreach ($file in 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md', 'PRIVACY.md') {
     Copy-Item (Join-Path $Root $file) $Stage
 }
-& python (Join-Path $Root 'scripts\package_common.py') $Stage       # links to what isn't installed go to GitHub
-if ($LASTEXITCODE) { throw 'The documents could not be prepared' }
+& python (Join-Path $Root 'scripts\package_common.py') $Stage       # adds extension, hub and obs; links to what isn't installed go to GitHub
+if ($LASTEXITCODE) { throw 'The files could not be prepared' }
 
 # ---- CrossChat's own Python -----------------------------------------------------------------------------------
 $Py = Join-Path $Stage 'python'
@@ -88,7 +86,8 @@ if ($LASTEXITCODE -ne 0) { throw 'the time for the files is not known' }
 $Stamp = [DateTimeOffset]::FromUnixTimeSeconds([long]$Seconds).UtcDateTime
 function Set-Stamp { Get-ChildItem $Stage -Recurse -Force | ForEach-Object { $_.LastWriteTimeUtc = $Stamp } }
 Set-Stamp
-& (Join-Path $Py 'python.exe') -m compileall -q --invalidation-mode checked-hash $Packages (Join-Path $Stage 'hub') | Out-Null
+# (-s: nor the folder this was built in. Python puts in the place it finds a file at when it runs it.)
+& (Join-Path $Py 'python.exe') -m compileall -q -s $Stage --invalidation-mode checked-hash $Packages (Join-Path $Stage 'hub') | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'compiling the Python files failed' }
 Set-Stamp
 

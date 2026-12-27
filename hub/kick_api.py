@@ -25,6 +25,7 @@ ID = "https://id.kick.com/oauth"
 API = "https://api.kick.com/public/v1"
 SCOPES = "user:read channel:read chat:write moderation:ban moderation:chat_message:manage"
 PENDING_SECONDS = 600
+WHO_PAUSES = (1, 3)                          # seconds before asking again whose a new sign-in is
 
 
 class KickError(Exception):
@@ -105,13 +106,23 @@ class Kick:
             raise KickError(self.why)
         d = r.json()
         self.tokens = {"access_token": d["access_token"], "refresh_token": d.get("refresh_token", "")}
-        try:
-            me = self.call("GET", "/users")["data"][0]
-            self.user = {"id": me["user_id"], "login": me["name"]}
-        except (KickError, requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+        user = self._who()
+        if not user:
             self.tokens = {}                     # nothing works without knowing who it is: not half signed in
-            raise KickError("Kick didn't say which account this is. Press Connect Kick again.") from None
+            raise KickError("Kick didn't say which account this is. Press Connect Kick again.")
+        self.user = user
         self.save()
+
+    def _who(self):
+        """The account the new tokens are for, or None. Asked a few times: a short outage mustn't cost a sign-in just made."""
+        for pause in (*WHO_PAUSES, None):
+            try:
+                me = self.call("GET", "/users")["data"][0]
+                return {"id": me["user_id"], "login": me["name"]}
+            except (KickError, requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+                if pause:
+                    time.sleep(pause)
+        return None
 
     def refresh(self, used):
         """New tokens in place of `used`, the access token Kick no longer takes. A refresh token may work only once, so when

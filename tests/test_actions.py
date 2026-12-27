@@ -28,6 +28,8 @@ def quick(monkeypatch):
     async def sleep(seconds):
         await real_sleep(0.001)
     monkeypatch.setattr(hub.asyncio, "sleep", sleep)
+    monkeypatch.setattr(twitch_api, "WHO_PAUSES", (0.001, 0.001))
+    monkeypatch.setattr(kick_api, "WHO_PAUSES", (0.001, 0.001))
 
 
 async def press(port, path, body=None):
@@ -83,6 +85,12 @@ def test_connecting_twitch(home, monkeypatch, quick):
 def test_a_short_outage_while_you_type_the_code_does_not_end_the_sign_in(home, monkeypatch, quick, trouble):
     states = twitch_sign_in(home, monkeypatch, {"POST /device": CODE, "POST /token": [trouble, trouble, TOKENS], "GET /users": ME})
     assert states[-1]["state"] == "on"
+
+
+@pytest.mark.parametrize("trouble", [requests.ConnectionError("no network"), Answer(503, text="busy")])
+def test_a_short_outage_right_after_the_code_does_not_cost_the_sign_in(home, monkeypatch, quick, trouble):
+    states = twitch_sign_in(home, monkeypatch, {"POST /device": CODE, "POST /token": TOKENS, "GET /users": [trouble, trouble, ME]})
+    assert states[-1] == {"type": "twitch_auth", "state": "on", "login": "me"}
 
 
 @pytest.mark.parametrize("script, why", [

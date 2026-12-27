@@ -135,15 +135,24 @@
     return Math.max(0, Math.round(((at < 1e12 ? at * 1000 : at) - (now || Date.now())) / 1000));
   }
 
-  // A viewer's own name color, kept legible on this theme.
+  // How strongly two colors ([r, g, b]) stand out from each other, 1 to 21, as WCAG 2 measures it.
+  function contrast(a, b) {
+    const [x, y] = [a, b].map((c) => {
+      const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }).sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  }
+
+  // A viewer's own name color, moved toward white or black until it reads well on this theme (4.5:1).
+  const GROUND = { dark: [24, 37, 51], light: [246, 241, 233] };             // app.css: the background hardest to read on
   function readable(color, light) {
     const m = /^#([0-9a-f]{6})$/i.exec(color || '');
     if (!m) return '';
-    let [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
-    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-    if (!light && lum < 110) { const k = (110 - lum) / 255; [r, g, b] = [r, g, b].map((v) => Math.round(v + (255 - v) * (k + 0.25))); }
-    if (light && lum > 140) { const k = (lum - 140) / 255 + 0.25; [r, g, b] = [r, g, b].map((v) => Math.round(v * (1 - k))); }
-    return 'rgb(' + r + ',' + g + ',' + b + ')';
+    const own = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)), end = light ? 0 : 255;
+    let shown = own;
+    for (let k = 0.05; k <= 1 && contrast(shown, light ? GROUND.light : GROUND.dark) < 4.5; k += 0.05) shown = own.map((v) => Math.round(v + (end - v) * k));
+    return 'rgb(' + shown.join(',') + ')';
   }
 
   // A custom timeout typed in minutes, as the seconds platform p takes: Twitch 1 minute to 14 days, Kick whole minutes
@@ -387,7 +396,7 @@
     : JOB_MS + (job && job.kind === 'window' ? Math.min(Math.max(Number(job.wait) || 0, 0), 60) * 1000 : 0));
 
   return { NAMES, LIMIT, PAGE_PLATFORMS, QUICK_MAX, QUICK_LENGTH, LIST_MAX, LIST_LENGTH, TTS_READ, TTS_PLATFORMS, name, takesReplies, openPlatforms, targetsFor,
-           tooLong, clean, route, canReply, modMenu, duration, describe, cleanQuick, inView, mention, secondsLeft, readable, timeoutSeconds,
+           tooLong, clean, route, canReply, modMenu, duration, describe, cleanQuick, inView, mention, secondsLeft, contrast, readable, timeoutSeconds,
            ttsSettings, onlineVoice, voiceMaker, voiceGroups, pickVoice, speech, cleanList, filterSettings, span, health, validLog, bytes, logFilter,
            CONFIG_FIELDS, CONFIG_KEYS, configValue, configChanges, viewerPath, viewerFacts, viewerLatest, alertWord, releaseLink, extensionBehind, EXTENSION_NEEDED,
            discordWebhook, onMac, openChatHow, patience, THROUGH_EXTENSION };
@@ -571,6 +580,12 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
       only.append(b, ' ');
     });
     drawEntry();
+    scrollable();
+  }
+  // On a phone the platforms are one row to swipe through: then the keyboard reaches it too.
+  function scrollable() {
+    const bar = $('platforms');
+    if (bar.scrollWidth > bar.clientWidth + 1) bar.tabIndex = 0; else bar.removeAttribute('tabindex');
   }
   // "last message 8 s ago" goes stale: keep the tooltips and Settings → Connections current.
   setInterval(() => {
@@ -810,6 +825,7 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
 
   // The bars above and below grow after the chat is there (platforms, quick replies), and so does a phone's keyboard.
   new ResizeObserver(() => { if (pinned) list.scrollTop = list.scrollHeight; }).observe(list);
+  new ResizeObserver(scrollable).observe($('platforms'));
   list.addEventListener('scroll', () => { pinned = list.scrollHeight - list.scrollTop - list.clientHeight < 60; if (pinned) jump.style.display = 'none'; });
   jump.onclick = () => { list.scrollTop = list.scrollHeight; };
 
@@ -1207,7 +1223,11 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
       const li = el('li'), info = el('div');
       info.append(d.name || 'Device', el('small', '', 'paired ' + day(d.created) + ' · last seen ' + day(d.last_seen)));
       const b = el('button', 'btn', 'Remove'); b.type = 'button'; b.setAttribute('aria-label', 'Remove ' + (d.name || 'device'));
-      b.onclick = async () => { if (await ask({ title: 'Remove ' + (d.name || 'this device') + '?', text: 'It stops reading and answering chat until it is paired again.', ok: 'Remove' })) api('/devices/revoke', { id: d.id }); };
+      b.onclick = async () => {
+        if (!await ask({ title: 'Remove ' + (d.name || 'this device') + '?', text: 'It stops reading and answering chat until it is paired again.', ok: 'Remove' })) return;
+        const a = await api('/devices/revoke', { id: d.id });
+        if (!a.ok) note((d.name || 'Device') + ': ' + (a.why || 'could not be removed') + '.', 'bad');
+      };
       li.append(info, b); ul.append(li);
     });
   }

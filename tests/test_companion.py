@@ -3,6 +3,7 @@
 """The companion: paired devices, who may do what on the home-network port, and replies and moderation as jobs."""
 import asyncio
 import json
+import threading
 import time
 
 import devices
@@ -76,11 +77,14 @@ def test_pairing_codes(tmp_path):
         assert d.pair(wrong, "x") is None
     token = d.pair(code, "Phone")
     assert token and d.pair(code, "again") is None              # a code works once
+    assert d.unsaved
+    d.save()
     stored = (tmp_path / "devices.json").read_text()
     assert token not in stored and devices.digest(token) in stored  # only the hash is kept
     found = d.check(token)
     assert found["name"] == "Phone" and devices.Devices(str(tmp_path / "devices.json")).check(token)
-    assert d.revoke(found["id"]) and d.check(token) is None
+    assert not d.unsaved and d.revoke(found["id"]) and d.unsaved and d.check(token) is None
+    assert not d.revoke(found["id"])
 
 
 def test_too_many_wrong_codes_close_pairing(tmp_path):
@@ -153,6 +157,52 @@ def test_pairing_then_using_the_companion(home):
         hub.DEV.revoke(hub.DEV.devices[0]["id"])
         assert (await http(port, "GET", "/whoami", cookie))[0] == 401
     run(serving(test, remote=True))
+
+
+def test_a_removed_device_stays_removed_whatever_the_disk_does(home, monkeypatch):
+    """A save under way when a device is removed ends before the removal's own begins, and chat goes on meanwhile."""
+    home()
+    real, slow, order = hub.config_file.replace_file, threading.Event(), []
+
+    def replace_file(path, data):
+        order.append(len(json.loads(data)["devices"]))
+        if len(order) == 1:
+            assert slow.wait(10)
+        real(path, data)
+
+    async def test(port):
+        code, _ = hub.DEV.start_pairing()
+        assert hub.DEV.pair(code, "Phone")
+        monkeypatch.setattr(hub.config_file, "replace_file", replace_file)
+        first = hub.spawn(hub.away_from_chat(hub.DEV.save))                      # (when it was last seen)
+        while not order:
+            await asyncio.sleep(0.01)
+        removing = asyncio.create_task(post(port, "/devices/revoke", {"id": hub.DEV.listing()[0]["id"]}))
+        while hub.DEV.devices:                                                   # gone at once, with the disk still busy
+            await asyncio.sleep(0.01)
+        assert (await http(port, "GET", "/version"))[0] == 200 and not removing.done()
+        slow.set()
+        await first
+        assert json.loads((await removing)[2]) == {"ok": True}
+        assert order == [1, 0] and hub.Devices(hub.DEV.path).devices == []
+    run(serving(test))
+
+
+def test_a_removal_that_cannot_be_saved_says_so(home, monkeypatch):
+    home()
+
+    def full(path, data):
+        raise OSError(28, "No space left on device")
+
+    async def test(port):
+        code, _ = hub.DEV.start_pairing()
+        token = hub.DEV.pair(code, "Phone")
+        gone = hub.DEV.listing()[0]["id"]
+        monkeypatch.setattr(hub.config_file, "replace_file", full)
+        answer = json.loads((await post(port, "/devices/revoke", {"id": gone}))[2])
+        assert answer["ok"] is False and "No space left on device" in answer["why"] and hub.DEV.check(token) is None
+        assert json.loads((await post(port, "/devices/revoke", {"id": gone}))[2])["why"] == "That device is gone already."
+    run(serving(test))
 
 
 # ---- replies and moderation as jobs -------------------------------------------------------------------------

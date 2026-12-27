@@ -59,4 +59,4 @@ The setup program is code-signed by Randy Northrup through Azure Artifact Signin
 
 Nothing is installed on the build machine. To build it yourself on Windows: `pwsh installer/build.ps1`. The result is `dist\CrossChat-Setup-<version>.exe`.
 
-The same commit makes the same setup program, byte for byte: every file in it gets the commit's time, and Python's compiled files go by content and not by time. The published one differs from yours in its signature only. The packages in it are listed in `CrossChat-<version>.cdx.json`, next to it on the release page.
+The same commit makes the same setup program, byte for byte: every file in it gets the commit's time, Python's compiled files go by content and not by time, and the folder it was built in leaves no trace. The published one differs from yours in its signature only. The packages in it are listed in `CrossChat-<version>.cdx.json`, next to it on the release page.

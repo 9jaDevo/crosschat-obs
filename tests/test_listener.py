@@ -48,6 +48,32 @@ def test_the_hub_goes_on_answering_after_connections_reset_at_the_door(home, rem
     assert status == 200 and not problems
 
 
+def test_a_door_that_stays_shut_is_reported_once_and_tried_again(monkeypatch):
+    monkeypatch.setattr(listener, "PAUSE", 0.001)
+
+    async def go():
+        loop, told, tries, inside = asyncio.get_running_loop(), [], [], asyncio.Event()
+        loop.set_exception_handler(lambda loop, context: told.append(context["message"]))
+
+        async def sock_accept(sock):
+            tries.append(sock)
+            if len(tries) in (1, 2, 3, 5):
+                raise OSError("not a socket")
+            if len(tries) > 5:
+                inside.set()
+                await asyncio.sleep(60)
+            ours, theirs = socket.socketpair()
+            ours.setblocking(False)
+            theirs.close()
+            return ours, None
+        monkeypatch.setattr(loop, "sock_accept", sock_accept)
+        door = asyncio.create_task(listener.let_in(None, lambda r, w: w.close()))
+        await asyncio.wait_for(inside.wait(), 5)
+        door.cancel()
+        return told
+    assert run(go()) == ["nobody can connect to CrossChat right now; it keeps trying"] * 2       # (once before a visitor got in, once after)
+
+
 def test_closing_stops_listening_and_leaves_open_connections_alone():
     async def go():
         async def visitor(reader, writer):

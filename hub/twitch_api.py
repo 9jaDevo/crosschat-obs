@@ -21,6 +21,7 @@ from vault import protect, refusal, unprotect, unreadable
 ID = "https://id.twitch.tv/oauth2"
 API = "https://api.twitch.tv/helix"
 SCOPES = "user:write:chat moderator:manage:banned_users moderator:manage:chat_messages"
+WHO_PAUSES = (1, 3)                          # seconds before asking again whose a new sign-in is
 
 
 class TwitchError(Exception):
@@ -116,14 +117,24 @@ class Twitch:
         d = r.json()
         self.pending = None
         self.tokens = {"access_token": d["access_token"], "refresh_token": d.get("refresh_token", "")}
-        try:
-            me = self.call("GET", "/users")["data"][0]
-            self.user = {"id": me["id"], "login": me["login"]}
-        except (TwitchError, requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+        user = self._who()
+        if not user:
             self.tokens = {}                     # nothing works without knowing who it is: not half signed in
-            raise TwitchError("Twitch didn't say which account this is. Press Connect again.") from None
+            raise TwitchError("Twitch didn't say which account this is. Press Connect again.")
+        self.user = user
         self.save()
         return True
+
+    def _who(self):
+        """The account the new tokens are for, or None. Asked a few times: a short outage mustn't cost a sign-in just made."""
+        for pause in (*WHO_PAUSES, None):
+            try:
+                me = self.call("GET", "/users")["data"][0]
+                return {"id": me["id"], "login": me["login"]}
+            except (TwitchError, requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+                if pause:
+                    time.sleep(pause)
+        return None
 
     def refresh(self, used):
         """New tokens in place of `used`, the access token Twitch no longer takes. A refresh token may work only once, so when

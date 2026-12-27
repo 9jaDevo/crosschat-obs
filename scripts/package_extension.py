@@ -8,17 +8,17 @@ Standard library only. It refuses what the Web Store would refuse at upload (a d
 "key" or "update_url", a missing file), so that shows up here rather than on the dashboard. Every entry has the same
 time, so the same sources make the same zip, byte for byte.
 """
-import hashlib
 import json
 import os
 import re
 import sys
 import zipfile
 
+import package_common as common
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAMP = (2026, 1, 1, 0, 0, 0)                # for every entry
 NAME_MOST, DESCRIPTION_MOST = 75, 132        # the Web Store's limits on these two manifest fields
-SKIP = {"__pycache__", ".DS_Store", "Thumbs.db"}
 
 
 def referenced(manifest):
@@ -56,18 +56,6 @@ def problems(manifest, folder):
     return out
 
 
-def contents(folder):
-    """(path in the zip, file on disk) for everything in the extension, sorted."""
-    found = []
-    for here, dirs, files in os.walk(folder):
-        dirs[:] = [d for d in dirs if d not in SKIP]
-        for file in files:
-            if file not in SKIP:
-                path = os.path.join(here, file)
-                found.append((os.path.relpath(path, folder).replace(os.sep, "/"), path))
-    return sorted(found)
-
-
 def build(folder, dist):
     """Check the extension in `folder` and zip it into `dist`. Returns the zip's path."""
     with open(os.path.join(folder, "manifest.json"), encoding="utf-8") as f:
@@ -78,7 +66,7 @@ def build(folder, dist):
     os.makedirs(dist, exist_ok=True)
     target = os.path.join(dist, "CrossChat-extension-%s.zip" % manifest["version"])
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for inside, path in contents(folder):
+        for inside, path in common.sources(folder):
             info = zipfile.ZipInfo(inside, STAMP)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
@@ -92,10 +80,7 @@ def main():
         target = build(os.path.join(ROOT, "extension"), os.path.join(ROOT, "dist"))
     except ValueError as error:
         sys.exit("Not ready for the Chrome Web Store: %s" % error)
-    with open(target, "rb") as f:
-        digest = hashlib.sha256(f.read()).hexdigest()
-    print(target)
-    print("sha256", digest)
+    common.finish(target)
 
 
 if __name__ == "__main__":
