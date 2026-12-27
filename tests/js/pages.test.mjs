@@ -198,6 +198,17 @@ test('f shows and hides the focused message using the show button, when availabl
   assert.deepEqual(calls(), [{ id: 'feat' }, { id: null }]);
 });
 
+test('r and s leave the browser its own keys: Ctrl+R reloads, Ctrl+S saves', async () => {
+  const page = await chatWindow();
+  const list = page.$('list');
+  page.said(message(page, 'one', 'twitch'));
+  const row = list.querySelector('.m[data-id="one"]');
+  row.offsetParent = list; row.setAttribute('tabindex', '-1'); row.focus();
+  const press = async (init) => { let kept = true; list.dispatch('keydown', { ...init, preventDefault: () => { kept = false; } }); await page.settle(); return kept; };
+  for (const key of ['r', 's']) for (const held of ['ctrlKey', 'metaKey', 'altKey']) assert.equal(await press({ key, [held]: true }), true, held + ' ' + key);
+  assert.equal(await press({ key: 's' }), false);
+});
+
 test('a bug while drawing a message is not swallowed; only a line that is not JSON is', async () => {
   const page = await chatWindow();
   assert.doesNotThrow(() => page.feed().onmessage({ data: 'not json' }));

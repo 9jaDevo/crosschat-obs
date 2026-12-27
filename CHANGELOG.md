@@ -15,6 +15,10 @@ A security release: please update. It closes what a second look found after 1.9.
 - **The browser runs nothing but CrossChat's own scripts** in the chat window, the Theme Studio and the pairing page, and lets them talk only to CrossChat. That is a second lock, behind the escaping that keeps chat from becoming part of the page.
 - File names that Windows keeps for devices are never opened.
 
+### Added
+
+- **A key for Show on stream:** with a message selected in the chat window, **f** puts it on stream, or takes it off again. Thanks to [@9jaDevo](https://github.com/9jaDevo) ([#11](https://github.com/RandyNorthrup/crosschat-obs/pull/11)).
+
 ### Fixed
 
 - **Updating on a Mac or on Linux replaces every file.** Until now the installer passed over a changed file as long as the old one, so the OBS script and the extension's folder could go on saying the old version number.
@@ -29,6 +33,7 @@ A security release: please update. It closes what a second look found after 1.9.
 - **Saving a setting no longer holds up the chat** when the disk is busy, and CrossChat says so when a setting could not be saved.
 - **The Linux installer no longer says that OBS has no Browser Source when it has one.** It said so whichever OBS was installed, and didn't know where OBS 33 keeps it.
 - **The chat window on a phone** opens at the newest message, keeps it in view when a bar above or below appears, and shows a viewer's card in full width. The update notice is no longer cut off.
+- **Ctrl+R** reloads the chat window also while a message is selected. It opened a reply instead, and **Ctrl+S** starred the message.
 - The chat window says so when the browser extension is older than 1.9.2, the first that reads X chat as X builds it now. Before, X chat stayed empty without a word.
 - The Theme Studio and the documents use US spelling throughout ("color").
 

@@ -840,13 +840,13 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     else if (e.key === 'ArrowUp') { e.preventDefault(); go(at < 0 ? rows.length - 1 : at - 1); }
     else if (e.key === 'Home') { e.preventDefault(); go(0); }
     else if (e.key === 'End') { e.preventDefault(); go(rows.length - 1); }
-    else if (at >= 0) {
+    else if (at >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {          // (Ctrl+R reloads the page, as anywhere)
       const m = msgs.get(rows[at].dataset.id);
       if (!m) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet(m); }
       else if (e.key === 'r' && A.canReply(m, ctxNow()).ok) { e.preventDefault(); setReply(m); }
       else if (e.key === 's') { e.preventDefault(); toggleStar(m.id); }
-      else if (e.key === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !e.isComposing) {
+      else if (e.key === 'f' && !e.repeat && !e.isComposing) {
         const show = rows[at].querySelector('.acts .show');
         if (show && !show.disabled) { e.preventDefault(); show.click(); }
       }
