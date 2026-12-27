@@ -69,6 +69,17 @@ def cut(text, most):
     return text if len(chars) <= most else "".join(chars[:most - 1]) + "…"
 
 
+def fitted(text, most):
+    """plain(text) in at most `most` characters. What was typed is shortened, never the finished line: cut there, a link
+    would lose its closing backtick and could be clicked."""
+    text = str(text or "")
+    out, size = plain(text), len(text)
+    while len(out) > most and size > 1:
+        size = max(1, size - max(1, (len(out) - most) // 2))
+        out = plain(cut(text, size))
+    return out
+
+
 def shown(m):
     """A chat message or event viewers see on stream (the ones Discord may get)."""
     return (isinstance(m, dict) and m.get("type", "msg") == "msg" and m.get("kind") in ("chat", "event") and m.get("p") != "system"
@@ -80,8 +91,8 @@ def line(m, names):
     who = "**%s** (%s)" % (plain(cut(str(m.get("name") or "someone"), 60)), names.get(m.get("p"), str(m.get("p"))))
     if m.get("kind") == "event":
         said = " ".join(t for t in (str(m.get("system") or ""), str(m.get("text") or "")) if t)
-        return cut("%s %s" % (who, plain(said)), LINE_MOST)
-    return cut("%s: %s" % (who, plain(m.get("text"))), LINE_MOST)
+        return "%s %s" % (who, fitted(said, LINE_MOST - len(who) - 1))
+    return "%s: %s" % (who, fitted(m.get("text"), LINE_MOST - len(who) - 2))
 
 
 class Discord:

@@ -11,7 +11,8 @@ import re
 import requests
 
 REPO = "RandyNorthrup/crosschat-obs"
-ADDRESS = "https://api.github.com/repos/%s/releases/latest" % REPO
+REPO_ID = 1441150407                         # the same repository by its number, which stays when its name changes
+ADDRESS = "https://api.github.com/repositories/%d/releases/latest" % REPO_ID
 PAGE = "https://github.com/%s/releases/tag/v%s"
 DAY = 24 * 3600                              # seconds between two questions, at most one a day
 MOST = 1024 * 1024                           # bytes of GitHub's answer read at most

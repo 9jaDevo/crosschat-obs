@@ -11,7 +11,7 @@ def run(job):
 
 
 async def serving(test):
-    server = await asyncio.start_server(hub.serve, "127.0.0.1", 0)
+    server = await hub.listener.start_server(hub.serve, "127.0.0.1", 0)
     hub.PORT = server.sockets[0].getsockname()[1]
     async with server:
         return await test()
@@ -33,7 +33,7 @@ async def http_head(method, path, headers=None, body=b"", read=65536):
     data = b""
     try:
         while len(data) < read:
-            chunk = await asyncio.wait_for(reader.read(read), 2)
+            chunk = await asyncio.wait_for(reader.read(read), 2 if data else 10)    # (a save waits for the disk, now and then for a second)
             if not chunk:
                 break
             data += chunk

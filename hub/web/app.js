@@ -715,6 +715,7 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
       + (m.kind === 'event' ? T.alertLine(m, null, A.name(m.p)) : m.text) + (m.hidden ? ' (hidden by your filters)' : ''));
     if (m.question) row.classList.add('q');
     if (m.first === 'ever') row.classList.add('first');
+    if (m.gone) row.classList.add('gone');        // deleted on its platform before this window opened
     const tag = el('div', 'tags'); tag.append(tagFor(m.p));
     const body = el('div', 'body');
     (m.badges || []).filter((b) => /^(broadcaster|owner|moderator|vip|verified|member|subscriber|founder)$/.test(b))

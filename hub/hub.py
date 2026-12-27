@@ -44,6 +44,7 @@ from websockets.exceptions import ConnectionClosed, InvalidHandshake
 
 import config_file
 import emotes as emote_sources
+import listener
 import settings_ui
 import tailscale
 import updates
@@ -65,7 +66,7 @@ elif LINUX:
 else:
     from ctypes import wintypes
 
-VERSION = "1.9.2"
+VERSION = "1.9.3"
 # CrossChat's public Twitch app (Client ID only: public apps have no secret). "twitch_client_id" in config.json overrides it.
 TWITCH_CLIENT_ID = "gg5cmjfvr1l09niyes19ccclashuth"  # gitleaks:allow (a public client ID, not a secret)
 # CrossChat's Kick app. Kick requires the app's secret even with PKCE, so it ships here and is not confidential: Kick
@@ -244,10 +245,27 @@ QUESTION = re.compile(r"\?\s*\W*$|^\s*(what|how|why|when|where|who|which|can|cou
 
 
 def send(event, only=None):
-    if event.get("type") in ("delete", "purge") and LOG:
-        LOG.write(event)
+    if event.get("type") in ("delete", "purge"):
+        if LOG:
+            LOG.write(event)
+        take_back(event)
     for q in list(only if only is not None else clients):
         q.put_nowait(event)
+
+
+def take_back(event):
+    """A message deleted on its platform (or everything of someone banned there) is marked, so a page that opens later
+    doesn't show it on stream again, and leaves the featured-message widget."""
+    if event["type"] == "delete":
+        taken = lambda m: m.get("id") == event.get("id")
+    else:
+        taken = lambda m: m.get("p") == event.get("p") and str(m.get("name", "")).lower() == str(event.get("name", "")).lower()
+    for m in messages:
+        if taken(m):
+            m["gone"] = True
+    if state.get("featured") and taken(state["featured"]):
+        state["featured"] = None
+        send({"type": "feature", "msg": None})
 
 
 PUBLIC_EVENTS = ("msg", "delete", "purge", "clear", "hide", "emotes", "feature", "status", "theme", "viewers")
@@ -260,7 +278,7 @@ class PublicFeed(asyncio.Queue):
         kind = event.get("type")
         if kind == "hide":                       # filtered after it showed: to these pages, it's simply gone
             event = {"type": "delete", "id": event.get("id", "")}
-        elif kind == "msg" and (event.get("hidden") or event.get("p") == "system" or event.get("kind") == "note"):
+        elif kind == "msg" and (event.get("hidden") or event.get("gone") or event.get("p") == "system" or event.get("kind") == "note"):
             return
         elif kind == "feature" and (event.get("msg") or {}).get("hidden"):
             return
@@ -269,24 +287,44 @@ class PublicFeed(asyncio.Queue):
         super().put_nowait(event)
 
 
+class CompanionFeed(asyncio.Queue):
+    """What a paired device gets from /events: everything but a sign-in that is under way on this PC. Its code or address
+    would let whoever holds the device finish it with an account of their own."""
+    def put_nowait(self, event):
+        if event.get("type") in ("twitch_auth", "kick_auth"):
+            event = {k: v for k, v in event.items() if k in ("type", "state", "login", "why")}
+        super().put_nowait(event)
+
+
 seen = set()                                 # (platform, viewer) that have chatted this stream
 health = {}                                  # platform -> {"since", "last", "reconnects"}
 
 
-def hidden_reason(name, text, handle=""):
-    """Which of the streamer's filters a message trips ("word", "user", "command", "bot"), or ''."""
+def hidden_reason(name, text, handle="", kind="chat"):
+    """Which of the streamer's filters a message trips ("word", "user", "command", "bot"), or ''. An event (a Super Chat,
+    a resub with a message) goes by the hidden viewers and words only, its viewer's name included: it's shown big."""
     f = FILTERS
     who = {str(name).lower(), str(handle).lower()} - {""}
-    if f.get("bots") and who & BOTS:
+    if kind == "chat" and f.get("bots") and who & BOTS:
         return "bot"
     if who & {u.lower().lstrip("@") for u in f.get("users", [])}:
         return "user"
-    if f.get("hide_commands") and text.lstrip().startswith("!"):
+    if kind == "chat" and f.get("hide_commands") and text.lstrip().startswith("!"):
         return "command"
+    if kind == "event":
+        text = "%s %s" % (name, text)
     lowered = " " + re.sub(r"[^\w']+", " ", text.lower()) + " "
     if any(" " + w.lower().strip() + " " in lowered for w in f.get("words", []) if w.strip()):
         return "word"
     return ""
+
+
+def filtered(m):
+    """hidden_reason() of a message or event as it is shown. A TikTok gift's name is shown big too, so it counts as said."""
+    said = m.get("text") or ""
+    if m.get("p") == "tiktok" and m.get("alert") == "gift":
+        said = "%s %s" % (said, m.get("amount") or "")
+    return hidden_reason(m["name"], said, m.get("handle", ""), m["kind"])
 
 
 def publish(platform, name, text, color="", badges=(), mid="", kind="chat", raw="", first="", **more):
@@ -306,7 +344,8 @@ def publish(platform, name, text, color="", badges=(), mid="", kind="chat", raw=
         if first or who not in seen:
             event["first"] = first or "stream"
         seen.add(who)
-        reason = hidden_reason(name, text, more.get("handle", ""))
+    if kind in ("chat", "event") and platform != "system" and name:
+        reason = filtered(event)
         if reason:
             event["hidden"] = reason
     if platform in health:
@@ -452,7 +491,8 @@ async def twitch(channel_name):
                         publish("twitch", tags.get("display-name", ""), said if alert != "other" else (system + "  " + said).strip(),
                                 kind="event", alert=alert, amount=amount, system=system, mid="tw-" + tags.get("id", ""))
                     elif command == "CLEARMSG":
-                        send({"type": "delete", "id": "tw-" + tags.get("target-msg-id", "")})
+                        for made in ("tw-", "tw-cheer-"):        # (a cheer is an alert too)
+                            send({"type": "delete", "id": made + tags.get("target-msg-id", "")})
                     elif command == "CLEARCHAT" and len(parts) == 4:
                         send({"type": "purge", "p": "twitch", "name": parts[3][1:].lower()})
                     elif command == "RECONNECT":
@@ -1936,8 +1976,8 @@ def theme_change(body, what):
 def feature(mid):
     """Show one message big on stream (the featured-message widget), or nothing when `mid` is ''."""
     found = next((m for m in reversed(messages) if m["id"] == mid and m["kind"] in ("chat", "event")), None) if mid else None
-    if mid and (not found or found.get("hidden")):
-        return False                             # too old to find, or filtered: whatever is featured stays
+    if mid and (not found or found.get("hidden") or found.get("gone")):
+        return False                             # too old to find, filtered or deleted: whatever is featured stays
     state["featured"] = found
     send({"type": "feature", "msg": found})
     if found and TTS["enabled"] and TTS["read"] == "featured":
@@ -2165,8 +2205,8 @@ def clean_filters(body):
 def hide_earlier():
     """New filters also hide what is already on screen: matching messages from earlier are marked and taken off."""
     for m in messages:
-        if m.get("type") == "msg" and m.get("kind") == "chat" and m.get("p") != "system" and not m.get("hidden"):
-            reason = hidden_reason(m.get("name", ""), m.get("text", ""), m.get("handle", ""))
+        if m.get("type") == "msg" and m.get("kind") in ("chat", "event") and m.get("p") != "system" and m.get("name") and not m.get("hidden"):
+            reason = filtered(m)
             if reason:
                 m["hidden"] = reason
                 send({"type": "hide", "id": m["id"], "why": reason})
@@ -2570,7 +2610,7 @@ async def lan_on():
             remote_why = why
             return
     try:
-        remote_server = await asyncio.start_server(lambda r, w: serve(r, w, remote=True), address, remote_port())
+        remote_server = await listener.start_server(lambda r, w: serve(r, w, remote=True), address, remote_port())
         remote_address, remote_why = address, ""
         log.info("companion on %s (listening on %s)", lan_url(), address)
     except OSError as error:
@@ -2582,11 +2622,22 @@ def remote_bind():
     return str((CFG.get("remote") or {}).get("bind") or "auto")
 
 
+companion_lines = {}    # an open connection of the companion (its writer) -> (the address it came in on, the paired device's id)
+
+
+def hang_up(address=None, device=None):
+    """End the companion's open connections: closing a server leaves the ones it has, and a chat feed never ends by itself."""
+    for writer, (where, who) in list(companion_lines.items()):
+        if (address and address in (where, "0.0.0.0")) or (device and device == who):
+            writer.close()
+
+
 def lan_off():
     global remote_server
     if remote_server:
         remote_server.close()
         remote_server = None
+        hang_up(address=remote_address)
 
 
 async def remote_off():
@@ -2629,7 +2680,7 @@ async def tailscale_on():
     tailscale_why = "" if tailscale_seen else TAILSCALE_MISSING
     if tailscale_seen and (DEV.devices or DEV.pairing_open()) and not (remote_server and remote_address == tailscale_seen):
         try:
-            tailscale_server = await asyncio.start_server(lambda r, w: serve(r, w, remote=True), tailscale_seen, remote_port())
+            tailscale_server = await listener.start_server(lambda r, w: serve(r, w, remote=True), tailscale_seen, remote_port())
             tailscale_address = tailscale_seen
             log.info("companion on Tailscale at %s", tailscale_url())
         except OSError as error:
@@ -2641,6 +2692,7 @@ async def tailscale_off():
     global tailscale_server, tailscale_address
     if tailscale_server:
         tailscale_server.close()
+        hang_up(address=tailscale_address)
         tailscale_server, tailscale_address = None, ""
         log.info("the companion stopped listening on Tailscale")
         send(companion_event(), only=local_clients)
@@ -2684,12 +2736,16 @@ background:#0d141c;color:#f0e8dc}@media(prefers-color-scheme:light){body{backgro
 h1{font-size:24px;margin:0 0 8px}p{opacity:.8;line-height:1.5}input{width:100%;box-sizing:border-box;font:600 28px "Cascadia Mono",Consolas,monospace;
 letter-spacing:.3em;text-align:center;padding:12px;border-radius:12px;border:1px solid #b87045;background:transparent;color:inherit;margin:12px 0}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:#b87045;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}#why{color:#e8a34a;min-height:1.5em}
-</style></head><body><main><h1>Pair with CrossChat</h1><p>On the streaming PC, open the CrossChat window, Settings, <b>Pair a device</b>,
+</style></head><body><main><h1>Pair with CrossChat</h1><p id="how">On the streaming PC, open the CrossChat window, Settings, <b>Pair a device</b>,
 and type the 6-digit code here.</p><form id="f"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Pairing code"
 required pattern="[0-9]{6}"><button>Pair this device</button></form><p id="why" role="alert"></p></main><script>
-document.getElementById('f').onsubmit=async(e)=>{e.preventDefault();const r=await fetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({code:document.getElementById('code').value})}).then(r=>r.json()).catch(()=>({ok:false,why:'CrossChat did not answer.'}));
-if(r.ok)location.replace('/');else document.getElementById('why').textContent=r.why||'That code did not work.';};</script></body></html>""".encode()
+const f=document.getElementById('f'),code=document.getElementById('code');
+f.onsubmit=async(e)=>{e.preventDefault();const r=await fetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({code:code.value})}).then(r=>r.json()).catch(()=>({ok:false,why:'CrossChat did not answer.'}));
+if(r.ok)location.replace('/');else document.getElementById('why').textContent=r.why||'That code did not work.';};
+const given=new URLSearchParams(location.search).get('code')||'';
+if(/^[0-9]{6}$/.test(given)){history.replaceState(null,'','/pair');code.value=given;document.getElementById('how').textContent=
+'The code is filled in. Press the button to pair this device.';f.querySelector('button').focus();}</script></body></html>""".encode()
 
 COOKIE = "cc_device"
 
@@ -2852,6 +2908,22 @@ def obs_retry(method, headers, path):
             and headers.get("sec-fetch-user") == "?1" and " OBS/" in headers.get("user-agent", ""))
 
 
+FILES = ("/web/", "/overlay/", "/custom/")      # what a page may load as a script, picture, style sheet or frame
+DOES = re.compile(r"/(feature|show|stream|leave|x/.*|[a-z]+/feed)")      # a GET that does something
+
+
+def by_markup(headers, path):
+    """A request that came from a page's markup or CSS, not from its code, for something markup has no business with. A
+    shared theme brings CSS of its own, and url(/x/go) in it is a request from the hub's own page like any other; but
+    the browser says what it is for (Sec-Fetch-Dest), which no page can change. A program says nothing."""
+    wanted = headers.get("sec-fetch-dest", "")
+    if wanted in ("", "empty") or path == "/favicon.ico" or path.startswith(FILES):
+        return False
+    if wanted == "document":                     # opened as a page: by hand (site "none"), anything; from a link, only what just shows
+        return bool(DOES.fullmatch(path)) and headers.get("sec-fetch-site") != "none"
+    return True
+
+
 def refused(method, headers, path):
     """Why a request is turned away, or '' when it is fine.
 
@@ -2863,9 +2935,12 @@ def refused(method, headers, path):
     if headers.get("host", "") not in ("127.0.0.1:%d" % PORT, "localhost:%d" % PORT):
         return "not this address"
     # /kick/callback is Kick's own redirect back to this PC: a top-level visit from id.kick.com. It is only acted on
-    # with the one-time state this hub made when the streamer pressed Connect Kick.
-    if path == "/kick/callback" and method == "GET":
+    # with the one-time state this hub made when the streamer pressed Connect Kick. /kick/done only says how it went.
+    # (It names your Kick account, so not at your overlay pages' own address: one of them could read it there.)
+    if method == "GET" and (path == "/kick/callback" or (path == "/kick/done" and not overlay_address(headers))):
         return ""
+    if by_markup(headers, path):
+        return "not from a page's markup"
     if overlay_address(headers):                 # your overlay pages' address: their files and the public chat, nothing more
         if method != "GET" or from_elsewhere(headers, "http://localhost:%d" % PORT):
             return "not from another website"
@@ -2878,7 +2953,10 @@ def refused(method, headers, path):
     # your overlay pages.
     readable = method == "GET" and (path.startswith(("/overlay/", "/web/", "/custom/")) or (
         from_overlay_page(headers) and (path in READ_ONLY or path.startswith("/themes/")))) or obs_retry(method, headers, path)
-    if outsider and not readable and not (method == "GET" and origin.startswith("chrome-extension://")):
+    # A browser extension that was given this PC's address (CrossChat's is) counts as nobody's page: the browser says
+    # "none". Any other extension is told apart like a website ("cross-site"; measured in Chrome 159).
+    extension = method == "GET" and origin.startswith("chrome-extension://") and headers.get("sec-fetch-site", "none") == "none"
+    if outsider and not readable and not extension:
         return "not from another website"
     if method == "POST" and (outsider or headers.get("content-type", "").split(";")[0].strip() != "application/json"):
         return "not from another website"
@@ -2904,8 +2982,10 @@ def remote_refused(method, headers, path, device):
 
 
 HEAD_LIMIT, HEAD_LINES, HEAD_SECONDS = 16 * 1024, 100, 10   # a request's first line and headers
+REMOTE_HEAD_SECONDS = 5                      # ... on the companion port
 REMOTE_CONNECTIONS = 64                      # at once on the companion port: more are turned away
-remote_open = 0
+REMOTE_EACH = 16                             # ... and from one address, so one device can't take every place
+remote_open = collections.Counter()          # address -> its open connections
 VIEWER_POOL = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="viewer")   # viewer cards and chat history, one at a time
 
 
@@ -2940,15 +3020,35 @@ async def read_head(reader):
     return lines[0].split(), headers
 
 
-async def serve(reader, writer, remote=False):
-    global remote_open
-    if remote:
-        remote_open += 1
+async def hung_up(reader):
+    """Ends once the other side has closed the connection. Anything it still sends is dropped."""
     try:
-        if remote and remote_open > REMOTE_CONNECTIONS:
+        while await reader.read(1024):
+            pass
+    except OSError:
+        pass
+
+
+async def next_event(queue, gone, seconds):
+    """The next event for a live feed; None when there was none for that long, or the page has gone."""
+    event = asyncio.ensure_future(queue.get())
+    try:
+        await asyncio.wait({event, gone}, timeout=seconds, return_when=asyncio.FIRST_COMPLETED)
+        return event.result() if event.done() else None
+    finally:
+        event.cancel()
+
+
+async def serve(reader, writer, remote=False):
+    caller = (writer.get_extra_info("peername") or ("",))[0] if remote else ""
+    if remote:
+        remote_open[caller] += 1
+        companion_lines[writer] = ((writer.get_extra_info("sockname") or ("",))[0], None)
+    try:
+        if remote and (remote_open[caller] > REMOTE_EACH or remote_open.total() > REMOTE_CONNECTIONS):
             return
         try:
-            head = await asyncio.wait_for(read_head(reader), HEAD_SECONDS)
+            head = await asyncio.wait_for(read_head(reader), REMOTE_HEAD_SECONDS if remote else HEAD_SECONDS)
         except ValueError:                         # one line longer than the reader takes
             head = None
         if not head:
@@ -2962,13 +3062,15 @@ async def serve(reader, writer, remote=False):
         if ready and url.path != "/version":       # (still reading the sign-ins: nothing but "who are you" works yet)
             await ready.wait()
         device = DEV.check(cookie_token(headers)) if remote and DEV else None
+        if device:
+            companion_lines[writer] = (companion_lines[writer][0], device.get("id"))
+            if sum(who == device.get("id") for _, who in companion_lines.values()) > REMOTE_EACH:     # (from several addresses)
+                return
         why = remote_refused(method, headers, url.path, device) if remote else refused(method, headers, url.path)
         if remote and method == "GET" and why != "not this address" and (url.path == "/pair" or (url.path == "/" and not device)):
-            token = pair_device((query.get("code") or [""])[0], headers) if query.get("code") else None
-            if token:                              # the link from the QR code: paired, on to the companion
-                await reply(writer, "303 See Other", "text/plain", b"", "Location: /\r\n" + device_cookie(token))
-            else:
-                await reply(writer, "200 OK", TYPES[".html"], PAIR_PAGE, NO_FRAMES)
+            # (the QR code's link has the code: the page fills it in and waits for the button. Visiting an address never
+            # pairs or uses up a try, so another website can't do either.)
+            await reply(writer, "200 OK", TYPES[".html"], PAIR_PAGE, NO_FRAMES)
         elif why:
             await reply(writer, "401 Unauthorized" if why.startswith("pair") else "403 Forbidden", "text/plain", why.encode())
         elif method == "POST":
@@ -2985,7 +3087,7 @@ async def serve(reader, writer, remote=False):
         elif url.path.startswith("/overlay/") and url.path[9:] in WIDGETS:     # what viewers see: OBS browser sources
             await reply(writer, "200 OK", TYPES[".html"], page(WEB, "overlay.html"), OVERLAY_CSP)
         elif re.fullmatch(r"/web/(vendor/)?[\w-]+\.(js|css|svg|ico|png|webmanifest)", url.path):
-            await reply(writer, "200 OK", TYPES[os.path.splitext(url.path)[1]], page(WEB, url.path[5:]), OPEN)
+            await reply(writer, "200 OK", TYPES[os.path.splitext(url.path)[1]], page(WEB, url.path[5:]))
         elif url.path == "/logs" and LOG:               # chat history (this PC only)
             listing = await asyncio.get_running_loop().run_in_executor(VIEWER_POOL, LOG.listing)     # (every line of every file: not on the loop)
             await reply(writer, "200 OK", TYPES[".json"], json.dumps({"logs": listing}).encode())
@@ -3012,17 +3114,25 @@ async def serve(reader, writer, remote=False):
                 await reply(writer, "400 Bad Request", TYPES[".json"], json.dumps({"ok": False, "why": str(error)}).encode())
         elif url.path == "/kick/callback":            # Kick sends the browser back here after the streamer signs in
             code, got_state = (query.get("code") or [""])[0], (query.get("state") or [""])[0]
-            try:
-                if not code:
-                    raise KickError((query.get("error_description") or query.get("error") or ["Kick did not sign in."])[0])
-                await asyncio.to_thread(KK.finish, code, got_state)
-                log.info("Kick connected as %s", KK.user.get("login"))
-                text = "Kick is connected to CrossChat as %s. You can close this tab." % KK.user.get("login", "")
-            except (KickError, requests.RequestException, KeyError, ValueError) as error:
-                KK.why = str(error)
-                text = "Kick was not connected: %s" % error
-            send(kick_event())
-            page_ = ("<!doctype html><meta charset=utf-8><title>CrossChat</title><body style=\"font:16px 'Segoe UI',sans-serif;"
+            if KK.expects(got_state):                 # (anything else changes nothing: any website can send a browser here)
+                try:
+                    if not code:
+                        KK.pending = None
+                        raise KickError((query.get("error_description") or query.get("error") or ["Kick did not sign in."])[0][:200])
+                    await asyncio.to_thread(KK.finish, code, got_state)
+                    log.info("Kick connected as %s", KK.user.get("login"))
+                except (KickError, requests.RequestException, KeyError, ValueError) as error:
+                    KK.why = str(error)
+                send(kick_event())
+            # On to an address without the code. This one is your overlay pages' own (localhost), and one of them could read
+            # it out of a tab it had opened itself.
+            await reply(writer, "303 See Other", "text/plain", b"",
+                        "Location: http://127.0.0.1:%d/kick/done\r\nCross-Origin-Opener-Policy: same-origin\r\nReferrer-Policy: no-referrer\r\n" % PORT)
+        elif url.path == "/kick/done":
+            how = kick_event()
+            text = ("Kick is connected to CrossChat as %s. You can close this tab." % how.get("login") if how["state"] == "on" else
+                    "Kick was not connected. In the CrossChat window, Settings \u2192 Connections says why. You can close this tab.")
+            page_ = ("<!doctype html><html lang=en><meta charset=utf-8><title>CrossChat</title><body style=\"font:16px 'Segoe UI',sans-serif;"
                      "background:#0d141c;color:#f0e8dc;display:grid;place-items:center;height:90vh\"><p>%s</p>" % html_text(text)).encode()
             await reply(writer, "200 OK", TYPES[".html"], page_, NO_FRAMES)
         elif url.path.startswith("/custom/") and not overlay_address(headers):   # an old 127.0.0.1 address: to their own
@@ -3058,7 +3168,7 @@ async def serve(reader, writer, remote=False):
             writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\n" + OPEN.encode()
                          + b"Connection: keep-alive\r\n\r\nretry: 2000\n\n")
             outsider = not remote and (overlay_address(headers) or from_elsewhere(headers))
-            queue = PublicFeed() if outsider else asyncio.Queue()
+            queue = PublicFeed() if outsider else CompanionFeed() if remote else asyncio.Queue()
             for old in list(messages):
                 queue.put_nowait(old)
             for event in (status_event(), viewer_event(), {"type": "feature", "msg": state["featured"]},
@@ -3079,15 +3189,14 @@ async def serve(reader, writer, remote=False):
                 if query.get("speaker") == ["1"]:            # the chat window on this PC (not in OBS): it reads chat aloud
                     take_role("speaker", queue)
             queue.put_nowait(executor_event())        # (not to a PublicFeed)
+            gone = asyncio.ensure_future(hung_up(reader))     # a closed page is noticed at once
             try:
-                while True:
-                    try:                   # the executor is checked often, so paired devices soon learn it has gone
-                        event = await asyncio.wait_for(queue.get(), 5 if state["executor"] is queue else 15)
-                        writer.write(("data: " + json.dumps(event) + "\n\n").encode())
-                    except asyncio.TimeoutError:
-                        writer.write(b": still here\n\n")
+                while not gone.done():     # (and one that vanished without a word, when writing to it fails: the executor is checked often)
+                    event = await next_event(queue, gone, 5 if state["executor"] is queue else 15)
+                    writer.write(b": still here\n\n" if event is None else ("data: " + json.dumps(event) + "\n\n").encode())
                     await writer.drain()
             finally:
+                gone.cancel()
                 clients.discard(queue)
                 local_clients.discard(queue)
                 if drop_role("executor", queue):
@@ -3131,9 +3240,18 @@ async def serve(reader, writer, remote=False):
         await reply(writer, "404 Not Found", "text/plain", b"not found")
     except (OSError, asyncio.TimeoutError, ConnectionError):
         pass
+    except (ValueError, TypeError, RecursionError) as error:      # not a request any page of CrossChat makes: one line, no more
+        log.info("a request that made no sense (%s)", type(error).__name__)
+        try:
+            await reply(writer, "400 Bad Request", "text/plain", b"not a request CrossChat knows")
+        except OSError:
+            pass
     finally:
         if remote:
-            remote_open -= 1
+            companion_lines.pop(writer, None)
+            remote_open[caller] -= 1
+            if remote_open[caller] <= 0:
+                del remote_open[caller]
         try:
             writer.close()
         except OSError:
@@ -3209,6 +3327,8 @@ async def serve_post(reader, writer, headers, path, remote=False):
         send({"type": "pair", **result}, only=local_clients)
     elif path == "/devices/revoke" and not remote:
         result = {"ok": DEV.revoke(str(body.get("id") or ""))}
+        if result["ok"]:
+            hang_up(device=str(body["id"]))
         send(devices_event(), only=local_clients)
         if not DEV.devices and not DEV.pairing_open():
             await remote_off()                     # nothing left to answer
@@ -3228,10 +3348,10 @@ async def serve_post(reader, writer, headers, path, remote=False):
             result = {"ok": False, "why": "Those text-to-speech settings don't work: %s" % error}
     elif path == "/tts/say":
         found = next((m for m in reversed(messages) if m["id"] == str(body.get("id") or "")), None)
-        text = speech(found, force=True) if found and not found.get("hidden") else ""
+        text = speech(found, force=True) if found and not (found.get("hidden") or found.get("gone")) else ""
         result = {"ok": bool(text and state.get("speaker") is not None)}
         if not text:
-            result["why"] = "That message is too old, hidden by your filters, or has nothing to read."
+            result["why"] = "That message is too old, deleted, hidden by your filters, or has nothing to read."
         elif state.get("speaker") is None:
             result["why"] = "Open the CrossChat window on the streaming PC: it does the talking."
         else:
@@ -3357,12 +3477,15 @@ def start_log():
     if TEST and sys.stderr:
         root.addHandler(logging.StreamHandler())
     log.setLevel(logging.INFO)
+    logging.getLogger("urllib3").setLevel(logging.ERROR)     # (its warnings name the whole address, and Rumble's and Discord's are secrets)
     for text in problems:                        # what configure found, now that there's a log to tell
         log.warning(text)
 
 
 def loop_problem(loop, context):
     """Whatever the event loop can't hand back to anyone (a request's job that failed, say): in the log, where it can be found."""
+    if listener.visitor_left(context):
+        return
     log.error("unexpected: %s", context.get("message", "no details"), exc_info=context.get("exception"))
 
 
@@ -3377,10 +3500,19 @@ def companion_setup():
     RB = Rumble(os.path.join(HOME, "rumble.bin"))
     DC = Discord(os.path.join(HOME, "discord.bin"), NAMES, changed=lambda: send(discord_event()))
     LOG = ChatLog(os.path.join(HOME, "logs"), int((CFG.get("logs") or {}).get("keep_days") or 90), warn)
+    LOG.prune()                                  # (then once a day: history_watch)
     FILTERS = settings_file("filters.json", FILTER_DEFAULTS, clean_filters, "your chat filters")
     TTS = settings_file("tts.json", TTS_DEFAULTS, clean_tts, "your text-to-speech settings")
 
 
+async def history_watch():
+    """Chat history past its keeping time goes even when no new stream is kept and CrossChat is never closed."""
+    while True:
+        await asyncio.sleep(HISTORY_EVERY)
+        await asyncio.to_thread(LOG.prune)
+
+
+HISTORY_EVERY = 86400
 ALREADY_RUNNING = 3                          # the exit code that says so: the OBS script's watchdog then starts no hub of its own
 PORT_TAKEN = 4                               # another program has the port: the streamer has been told, and starting again wouldn't help
 ready = None                                 # set once companion_setup is done (main makes it); requests but /version wait for it
@@ -3400,7 +3532,7 @@ async def main():
     global ready
     asyncio.get_running_loop().set_exception_handler(loop_problem)
     try:
-        server = await asyncio.start_server(serve, "127.0.0.1", PORT)
+        server = await listener.start_server(serve, "127.0.0.1", PORT)
     except OSError as error:
         if await asyncio.to_thread(other_hub_answers):
             log.info("port %d is taken: another CrossChat hub is already running", PORT)
@@ -3445,6 +3577,7 @@ async def main():
         tasks.append(asyncio.create_task(keep_running("companion", remote_watch)))
         tasks.append(asyncio.create_task(keep_running("discord", DC.run)))
         tasks.append(asyncio.create_task(keep_running("updates", update_watch)))
+        tasks.append(asyncio.create_task(keep_running("history", history_watch)))
     try:
         if TEST:
             await stream_started()

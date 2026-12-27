@@ -160,7 +160,7 @@
 
   // born: when the message counts as arrived (a held message's time on screen starts when it shows).
   function chatAdd(m, animate, born) {
-    if (chat.seen.has(m.id) || m.hidden) return;
+    if (chat.seen.has(m.id) || m.hidden || m.gone) return;
     chat.seen.add(m.id);
     if (chat.seen.size > 2000) chat.seen.delete(chat.seen.values().next().value);
     born = born || m.t || Date.now();
@@ -178,7 +178,7 @@
   const hold = F.holdQueue();
   let holdTimer = 0;
   function chatIn(m, live, at) {
-    if (m.hidden || chat.seen.has(m.id)) return;
+    if (m.hidden || m.gone || chat.seen.has(m.id)) return;
     const now = Date.now();
     if (!themed && !DEMO) { early.push({ m, live, at: at || now }); return; }
     const wait = theme.chat.delay * 1000;
@@ -286,7 +286,7 @@
   }
 
   function alertAdd(m, fresh) {
-    if (alerts.seen.has(m.id) || m.hidden || !alertShows(m) || (!fresh && !DEMO)) return;
+    if (alerts.seen.has(m.id) || m.hidden || m.gone || !alertShows(m) || (!fresh && !DEMO)) return;
     alerts.seen.add(m.id);
     alerts.queue.push(m);
     if (alerts.queue.length > 20) alerts.queue.shift();
@@ -302,10 +302,19 @@
     root.firstChild.appendChild(alerts.el);
     if (theme.alerts.sound && !PREVIEW && !STILL) chime(theme.alerts.volume);
     if (STILL) return;
-    alerts.timer = setTimeout(() => {
-      alerts.m = null;
-      leave(alerts.el, () => { alerts.el = null; setTimeout(nextAlert, 350); });
-    }, theme.alerts.seconds * 1000);
+    alerts.timer = setTimeout(endAlert, theme.alerts.seconds * 1000);
+  }
+
+  function endAlert() {
+    alerts.m = null;
+    leave(alerts.el, () => { alerts.el = null; setTimeout(nextAlert, 350); });
+  }
+
+  function alertDrop(e) {                         // deleted, or hidden by a filter: neither shown later nor left up
+    alerts.queue = alerts.queue.filter((m) => !F.takes(e, m));
+    if (!alerts.m || !F.takes(e, alerts.m)) return;
+    clearTimeout(alerts.timer);
+    endAlert();
   }
 
   function alertCard(m) {
@@ -373,6 +382,7 @@
       hold.drop((held) => F.takes(m, held));
       chat.items.filter((i) => F.takes(m, i.m)).forEach((i) => drop(i));
       if (featured.m && F.takes(m, featured.m)) feature(null);
+      if (WIDGET === 'alerts') alertDrop(m);
     } else if (m.type === 'clear') {
       early = []; hold.clear();
       chat.items.slice().forEach((i) => drop(i, true));

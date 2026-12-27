@@ -15,7 +15,7 @@ import discord_relay
 import hub
 import tailscale
 import updates
-from test_companion import drain, http, post, run, same_origin, serving
+from test_companion import drain, http, pair, post, run, same_origin, serving
 
 HOOK_ID = "123456789012345678"
 HOOK_TOKEN = "abcDEF123_-" * 6                         # made-up, the shape of a webhook token  # gitleaks:allow
@@ -59,7 +59,7 @@ def test_update_check_asks_one_fixed_address_and_builds_its_own_link():
     found = updates.newest("1.6.0", get)
     assert found == {"version": "1.7.0", "url": "https://github.com/RandyNorthrup/crosschat-obs/releases/tag/v1.7.0"}  # never html_url
     url, kw = asked[0]
-    assert url == "https://api.github.com/repos/RandyNorthrup/crosschat-obs/releases/latest"
+    assert url == "https://api.github.com/repositories/1441150407/releases/latest"       # by number: a renamed repository still answers
     assert kw["headers"] == {"User-Agent": "CrossChat/1.6.0", "Accept": "application/vnd.github+json"}   # nothing about the streamer
     assert kw["allow_redirects"] is False and kw["timeout"] and "cookies" not in kw
     assert updates.newest("1.7.0", lambda *a, **k: Answer(data=release("v1.7.0"))) is None               # this one
@@ -211,9 +211,7 @@ def test_tailscale_switch_is_this_pc_only(home):
     home({})
 
     async def remote(port):
-        code, _ = hub.DEV.start_pairing()
-        _, head, _ = await http(port, "GET", "/pair?code=" + code)
-        cookie = {"Cookie": "cc_device=" + head.split("cc_device=")[1].split(";")[0]}
+        cookie = await pair(port)
         for path in ("/companion/tailscale", "/updates", "/discord/connect", "/discord/test", "/discord/disconnect"):
             assert (await post(port, path, {"on": True}, same_origin(port, cookie)))[0] == 403, path
     run(serving(remote, remote=True))

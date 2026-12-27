@@ -19,8 +19,9 @@ COLOURS = {"twitch": "#9146ff", "youtube": "#ff0033", "kick": "#2fb60a", "x": "#
 
 def cell(value):
     """A chat line as a spreadsheet cell. Viewers write the chat, and a line starting with = + - @ (or a tab or
-    return) would be run as a formula when the CSV is opened in Excel; a leading ' keeps it plain text."""
-    text = str(value)
+    return) would be run as a formula when the CSV is opened in Excel; a leading ' keeps it plain text. The same goes
+    for what follows a semicolon or a tab: where Excel splits a CSV at those, it starts a cell of its own."""
+    text = re.sub(r"([;\t\r\n][\s\"]*)(?=[=+\-@])", r"\1'", str(value))
     return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
 

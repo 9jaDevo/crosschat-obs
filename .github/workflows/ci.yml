@@ -274,10 +274,10 @@ jobs:
     permissions:
       contents: read
     env:
-      OBS_VERSION: "33.0.1"
-      OBS_SHA256: 0d9436451c2d772b33428e3fdae9776f071895c335de17283176306fb72651d3
-      FFMPEG_VERSION: "9.0.2"
-      FFMPEG_SHA256: 60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba
+      OBS_VERSION: "33.0.3"
+      OBS_SHA256: 18a68c325adbda6f6082d5281021a8d1e35a6432842800618e8690b71925c107
+      FFMPEG_VERSION: "9.1"
+      FFMPEG_SHA256: b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

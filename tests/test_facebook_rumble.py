@@ -8,7 +8,7 @@ import pytest
 
 import hub
 import rumble_api
-from test_companion import http, post, run, serving
+from test_companion import http, pair, post, run, serving
 
 EXTENSION = {"Origin": "chrome-extension://abcdefghijklmnop", "Sec-Fetch-Site": "none"}
 
@@ -135,9 +135,7 @@ def test_rumble_connect_is_this_pc_only(home):
     run(serving(test))
 
     async def remote(port):
-        code, _ = hub.DEV.start_pairing()
-        _, head, _ = await http(port, "GET", "/pair?code=" + code)
-        cookie = {"Cookie": "cc_device=" + head.split("cc_device=")[1].split(";")[0]}
+        cookie = await pair(port)
         origin = {"Origin": "http://127.0.0.1:%d" % port, "Content-Type": "application/json", **cookie}
         assert (await post(port, "/rumble/connect", {"url": "https://rumble.com/-livestream-api/get-data?key=ABCDEFGH12"}, origin))[0] == 403
     run(serving(remote, remote=True))

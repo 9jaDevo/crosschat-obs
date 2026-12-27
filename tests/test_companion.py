@@ -15,7 +15,7 @@ def run(job):
 
 async def serving(test, remote=False):
     """The hub on a free port of this PC; remote=True serves it the way the companion port does."""
-    server = await asyncio.start_server(lambda r, w: hub.serve(r, w, remote=remote), "127.0.0.1", 0)
+    server = await hub.listener.start_server(lambda r, w: hub.serve(r, w, remote=remote), "127.0.0.1", 0)
     port = server.sockets[0].getsockname()[1]
     if not remote:
         hub.PORT = port
@@ -31,7 +31,7 @@ async def http(port, method, path, headers=None, body=b"", read=65536):
     data = b""
     try:
         while len(data) < read:
-            chunk = await asyncio.wait_for(reader.read(read), 1)
+            chunk = await asyncio.wait_for(reader.read(read), 1 if data else 10)    # (a save waits for the disk, now and then for a second)
             if not chunk:
                 break
             data += chunk
@@ -49,6 +49,14 @@ def same_origin(port, extra=None):
 
 def post(port, path, data, headers=None):
     return http(port, "POST", path, headers or same_origin(port), json.dumps(data).encode())
+
+
+async def pair(port, headers=None):
+    """A paired device, as the pairing page makes one: its cookie."""
+    code, _ = hub.DEV.start_pairing()
+    _, head, body = await post(port, "/pair", {"code": code}, same_origin(port, headers))
+    assert json.loads(body) == {"ok": True}
+    return {"Cookie": "cc_device=" + head.split("cc_device=")[1].split(";")[0]}
 
 
 def drain(queue):
@@ -121,8 +129,10 @@ def test_pairing_then_using_the_companion(home):
 
     async def test(port):
         code, _ = hub.DEV.start_pairing()
-        status, head, _ = await http(port, "GET", "/pair?code=" + code, {"User-Agent": "Mozilla/5.0 (iPhone)"})
-        assert status == 303 and "Location: /" in head and "HttpOnly" in head and "SameSite=Strict" in head
+        status, head, page = await http(port, "GET", "/pair?code=" + code)       # the QR code's link: a page that fills the code in
+        assert status == 200 and "Set-Cookie" not in head and b"Pair this device" in page and b"requestSubmit" not in page and hub.DEV.pairing_open()
+        status, head, body = await post(port, "/pair", {"code": code}, same_origin(port, {"User-Agent": "Mozilla/5.0 (iPhone)"}))
+        assert status == 200 and json.loads(body) == {"ok": True} and "HttpOnly" in head and "SameSite=Strict" in head
         token = head.split("cc_device=")[1].split(";")[0]
         cookie = {"Cookie": "cc_device=" + token}
         who = json.loads((await http(port, "GET", "/whoami", cookie))[2])
@@ -309,4 +319,26 @@ def test_quick_replies_stars_and_questions(home):
         assert hub.starred == ["tw-q"]
         await post(port, "/star", {"id": "tw-q", "on": False})
         assert hub.starred == []
+    run(serving(test))
+
+
+def test_a_closed_window_gives_its_job_back_at_once(home):
+    """Not at the next heartbeat, 5 to 30 seconds later: until then replies would go to a window that isn't there."""
+    home()
+
+    async def test(port):
+        _, writer = await asyncio.open_connection("127.0.0.1", port)
+        writer.write(b"GET /events?executor=1 HTTP/1.1\r\nHost: 127.0.0.1:%d\r\n\r\n" % port)
+        await writer.drain()
+        for _ in range(100):
+            if hub.state["executor"]:
+                break
+            await asyncio.sleep(0.05)
+        assert hub.state["executor"] and len(hub.clients) == 1
+        writer.close()
+        for _ in range(40):
+            if not hub.state["executor"]:
+                break
+            await asyncio.sleep(0.05)
+        assert hub.state["executor"] is None and not hub.clients
     run(serving(test))
