@@ -34,7 +34,7 @@ def _packed(address):
 
 def _windows_table():
     """The system's table of open IPv4 connections, as bytes (after the count of rows)."""
-    table = ctypes.WinDLL("iphlpapi").GetExtendedTcpTable
+    table = ctypes.WinDLL("iphlpapi").GetExtendedTcpTable     # type: ignore[attr-defined]
     size = ctypes.c_ulong(0)
     table(None, ctypes.byref(size), False, socket.AF_INET, TABLE_OWNER_PID_CONNECTIONS, 0)
     for _ in range(TRIES):                       # (it may have grown since it was measured)
@@ -65,9 +65,10 @@ class _Process(ctypes.Structure):            # WTS_PROCESS_INFOW
 def session_of(pid):
     """The sign-in session a Windows process is in, or None."""
     session = ctypes.c_ulong()
-    if ctypes.WinDLL("kernel32").ProcessIdToSessionId(pid, ctypes.byref(session)):
+    if ctypes.WinDLL("kernel32").ProcessIdToSessionId(pid, ctypes.byref(session)):     # type: ignore[attr-defined]
         return session.value
-    system = ctypes.WinDLL("wtsapi32")           # (Windows answers that only about your own processes; this lists everyone's)
+    # (Windows answers that only about your own processes; this lists everyone's)
+    system = ctypes.WinDLL("wtsapi32")     # type: ignore[attr-defined]
     found, count = ctypes.POINTER(_Process)(), ctypes.c_ulong()
     if not system.WTSEnumerateProcessesW(None, 0, 1, ctypes.byref(found), ctypes.byref(count)):
         return None
@@ -97,7 +98,7 @@ def someone_else(here, there):
             return theirs not in (None, SERVICES) and theirs != session_of(os.getpid())
         if LINUX:
             account = linux_account(here, there)
-            return account is not None and account not in (0, os.getuid())
+            return account is not None and account not in (0, os.getuid())     # type: ignore[attr-defined]
     except (OSError, ValueError, IndexError, struct.error, AttributeError):
         pass
     return False

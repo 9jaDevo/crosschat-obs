@@ -39,6 +39,8 @@ import threading
 import time
 import urllib.parse
 import uuid
+from collections.abc import Callable
+from typing import Any
 
 import requests
 from websockets.asyncio.client import connect
@@ -90,7 +92,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
                     "Chrome/126.0.0.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9"}
 log = logging.getLogger("crosschat")
 
-DEFAULTS = {
+DEFAULTS: dict[str, Any] = {
     "port": 4466,
     "twitch": "",
     "youtube": "",
@@ -133,7 +135,9 @@ DEFAULTS = {
     },
 }
 
-ARGV, CFG, X = [], {}, {}
+ARGV: list[str] = []
+CFG: dict[str, Any] = {}
+X: dict[str, Any] = {}
 HOME = APP                                   # your folder: config.json, crosschat.log and themes/ (the one config.json is in)
 CONFIG_PATH = os.path.join(APP, "config.json")   # the config.json in use (Settings → Channels & options writes it)
 TEST, PORT = False, DEFAULTS["port"]
@@ -141,7 +145,7 @@ DEMO = False                                 # --demo: a made-up live stream, fo
 TWITCH = YOUTUBE = KICK = TIKTOK = ""
 FACEBOOK = INSTAGRAM = False
 KICK_ROOM = 0
-problems = []                                # what went wrong before there was anywhere to say it: start_log writes it down, main shows it
+problems: list[str] = []                     # what went wrong before there was anywhere to say it: start_log writes it down, main shows it
 
 
 def arg(name, default):
@@ -236,14 +240,14 @@ def configure(argv):
             problems.append("config.json: %r is not a %s channel CrossChat can use, so %s is left out." % (given, name, name))
 
 
-messages = collections.deque(maxlen=300)     # what a newly opened window is shown first
-clients = set()                              # one queue per open window or companion
-local_clients = set()                        # the ones on this PC (they see paired devices and pairing codes)
-status = {}                                  # platform -> "off" | "waiting" | "on" | "retry"
-viewers = {}                                 # platform -> people watching now (None when not live there)
+messages: collections.deque[dict[str, Any]] = collections.deque(maxlen=300)  # what a newly opened window is shown first
+clients: set[asyncio.Queue] = set()          # one queue per open window or companion
+local_clients: set[asyncio.Queue] = set()    # the ones on this PC (they see paired devices and pairing codes)
+status: dict[str, str] = {}                  # platform -> "off" | "waiting" | "on" | "retry"
+viewers: dict[str, int | None] = {}          # platform -> people watching now (None when not live there)
 streaming = asyncio.Event()
-state = {"youtube_video": "", "youtube_chat": None, "since": 0.0, "featured": None, "executor": None}
-starred = []                                 # message ids put aside to answer later (shared by every window and device)
+state: dict[str, Any] = {"youtube_video": "", "youtube_chat": None, "since": 0.0, "featured": None, "executor": None}
+starred: list[str] = []                      # message ids put aside to answer later (shared by every window and device)
 QUESTION = re.compile(r"\?\s*\W*$|^\s*(what|how|why|when|where|who|which|can|could|would|will|is|are|do|does|did|should|any)\b", re.I)
 
 
@@ -299,8 +303,8 @@ class CompanionFeed(asyncio.Queue):
         super().put_nowait(event)
 
 
-seen = set()                                 # (platform, viewer) that have chatted this stream
-health = {}                                  # platform -> {"since", "last", "reconnects"}
+seen: set[tuple[str, str]] = set()           # (platform, viewer) that have chatted this stream
+health: dict[str, dict[str, int]] = {}       # platform -> {"since", "last", "reconnects"}
 
 
 def hidden_reason(name, text, handle="", kind="chat"):
@@ -389,7 +393,7 @@ def not_saved(error):
     return str(error) if isinstance(error, vault.Unavailable) else "Could not save it in your CrossChat folder."
 
 
-warned = set()                               # what warn() has said already this stream
+warned: set[str] = set()                     # what warn() has said already this stream
 
 
 def warn(text, logged=False):
@@ -404,6 +408,8 @@ def warn(text, logged=False):
     note(text)
     if "--quiet" in ARGV:
         return None
+    target: Any
+    args: tuple[Any, ...]
     if MAC:
         target, args = macos.message_box, (text,)
     elif LINUX:
@@ -484,7 +490,7 @@ async def twitch(channel_name):
                         name = tags.get("display-name") or parts[0][1:].split("!")[0]
                         publish("twitch", name, text, tags.get("color", ""), badges, "tw-" + tags.get("id", ""), emotes=emotes,
                                 raw=tags.get("id", ""), uid=tags.get("user-id", ""), first="ever" if tags.get("first-msg") == "1" else "")
-                        if tags.get("bits", "").isdigit():       # a cheer is a chat line and an alert
+                        if tags.get("bits", "").isdecimal():       # a cheer is a chat line and an alert
                             publish("twitch", name, text, kind="event", alert="cheer", amount=tags["bits"] + " bits",
                                     system="%s cheered %s bits" % (name, tags["bits"]), mid="tw-cheer-" + tags.get("id", ""))
                     elif command == "USERNOTICE":                # subs, raids and the like
@@ -500,7 +506,7 @@ async def twitch(channel_name):
                         send({"type": "purge", "p": "twitch", "name": parts[3][1:].lower()})
                     elif command == "RECONNECT":
                         break
-                except (ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
+                except ODD as error:
                     skipped("twitch", error)
         except (OSError, ValueError, asyncio.TimeoutError) as error:     # (ValueError: a line longer than the reader takes)
             skipped("twitch", error, "chat connection dropped")
@@ -512,17 +518,21 @@ async def twitch(channel_name):
         wait = min(wait * 2, 60)
 
 
+# What reading a platform's answer can end in when the platform has changed it
+ODD = (ValueError, KeyError, IndexError, TypeError, AttributeError)
+skipped_already: set[tuple[str, str, str, str]] = set()
+
+
 def skipped(platform, error, doing="skipped a message CrossChat couldn't read"):
     """Something a platform did that CrossChat couldn't follow (the rest carries on), noted in the log once per kind of
     problem, so a platform changing its format shows up there."""
     key = (platform, doing, type(error).__name__, str(error)[:80])
-    if key not in skipped.seen:
-        skipped.seen.add(key)
+    if key not in skipped_already:
+        skipped_already.add(key)
         log.warning("%s: %s (%s: %s)", platform, doing, type(error).__name__, str(error)[:300])
 
 
-skipped.seen = set()
-background = set()                           # the jobs nobody waits for, while they run (the event loop only keeps weak references)
+background: set[asyncio.Task] = set()        # the jobs nobody waits for, while they run (the event loop only keeps weak references)
 
 
 def spawn(job):
@@ -583,6 +593,11 @@ def yt_live_video(target):
     return found.group(1) if found and live else ""
 
 
+def yt_next(continuations):
+    """Where the chat goes on: the first of YouTube's "continuations", whatever kind it is."""
+    return list(continuations[0].values())[0]
+
+
 def yt_every_message(chat):
     """The token for "Live chat" (every message) in the chat page's view menu, found by its name. '' when it isn't there:
     then YouTube shows "Top chat", which holds some messages back."""
@@ -605,7 +620,7 @@ def yt_open(video):
     if not (key and version and chat):
         return None
     every = yt_every_message(chat)
-    opened = {"key": key.group(1), "version": version.group(1), "token": every or next(iter(chat["continuations"][0].values()))["continuation"]}
+    opened = {"key": key.group(1), "version": version.group(1), "token": every or yt_next(chat["continuations"])["continuation"]}
     if not every:
         opened["top_only"] = True
     return opened
@@ -619,12 +634,48 @@ def yt_text(message):
         elif "emoji" in run:
             emoji = run["emoji"]
             out.append(emoji["emojiId"] if not emoji.get("isCustomEmoji") else (emoji.get("shortcuts") or [""])[0])
-    return "".join(out) or (message or {}).get("simpleText", "")
+    return "".join(out) or str((message or {}).get("simpleText", ""))
 
 
 # YouTube chat items that are shown, and the alert each one is ("" for a plain chat line)
 YT_KINDS = {"liveChatTextMessageRenderer": "", "liveChatPaidMessageRenderer": "superchat", "liveChatPaidStickerRenderer": "superchat",
             "liveChatMembershipItemRenderer": "member", "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer": "gift"}
+
+
+def yt_events(action):
+    """What one action of YouTube's chat comes to: a chat line or an event, a deletion, or nothing CrossChat shows."""
+    gone = action.get("removeChatItemAction") or action.get("markChatItemAsDeletedAction")
+    if gone:
+        return [{"type": "delete", "id": "yt-" + gone.get("targetItemId", "")}]
+    events = []
+    item = (action.get("addChatItemAction") or {}).get("item") or {}
+    for kind, r in item.items():
+        if kind not in YT_KINDS:
+            continue
+        if kind == "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer":     # the gifter's details sit in a header
+            r = {**r, **((r.get("header") or {}).get("liveChatSponsorshipsHeaderRenderer") or {})}
+        badges = []
+        for b in r.get("authorBadges", []):
+            b = b.get("liveChatAuthorBadgeRenderer", {})
+            badges.append((b.get("icon") or {}).get("iconType", "member").lower())
+        # text is what the viewer said; YouTube's own description of the event goes in system
+        text, amount, system = yt_text(r.get("message")), yt_text(r.get("purchaseAmountText")), ""
+        if kind == "liveChatPaidMessageRenderer":
+            system = "Super Chat " + amount
+        elif kind == "liveChatPaidStickerRenderer":
+            system = "Super Sticker " + amount
+        elif kind == "liveChatMembershipItemRenderer":
+            system = yt_text(r.get("headerPrimaryText")) or yt_text(r.get("headerSubtext")) or "New member"
+        elif kind == "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer":
+            system = yt_text(r.get("primaryText")) or "Gifted memberships"
+            amount = gifts((re.search(r"\d+", system) or [""])[0], "membership")
+        event = {"type": "msg", "id": "yt-" + r.get("id", ""), "name": yt_text(r.get("authorName")),
+                 "text": text, "badges": badges, "usec": int(r.get("timestampUsec", 0)), "kind": "event" if YT_KINDS[kind] else "chat",
+                 "uid": str(r.get("authorExternalChannelId", ""))}
+        if YT_KINDS[kind]:
+            event.update(alert=YT_KINDS[kind], amount=amount, system=system.strip())
+        events.append(event)
+    return events
 
 
 def yt_poll(chat):
@@ -635,46 +686,20 @@ def yt_poll(chat):
     body = (reply.get("continuationContents") or {}).get("liveChatContinuation")
     if not body or not body.get("continuations"):
         return None
-    nxt = next(iter(body["continuations"][0].values()))
+    nxt = yt_next(body["continuations"])
     chat["token"] = nxt["continuation"]
     events = []
-    for action in body.get("actions", []):
-        gone = action.get("removeChatItemAction") or action.get("markChatItemAsDeletedAction")
-        if gone:
-            events.append({"type": "delete", "id": "yt-" + gone.get("targetItemId", "")})
-            continue
-        item = (action.get("addChatItemAction") or {}).get("item") or {}
-        for kind, r in item.items():
-            if kind not in YT_KINDS:
-                continue
-            if kind == "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer":     # the gifter's details sit in a header
-                r = {**r, **((r.get("header") or {}).get("liveChatSponsorshipsHeaderRenderer") or {})}
-            badges = []
-            for b in r.get("authorBadges", []):
-                b = b.get("liveChatAuthorBadgeRenderer", {})
-                badges.append((b.get("icon") or {}).get("iconType", "member").lower())
-            # text is what the viewer said; YouTube's own description of the event goes in system
-            text, amount, system = yt_text(r.get("message")), yt_text(r.get("purchaseAmountText")), ""
-            if kind == "liveChatPaidMessageRenderer":
-                system = "Super Chat " + amount
-            elif kind == "liveChatPaidStickerRenderer":
-                system = "Super Sticker " + amount
-            elif kind == "liveChatMembershipItemRenderer":
-                system = yt_text(r.get("headerPrimaryText")) or yt_text(r.get("headerSubtext")) or "New member"
-            elif kind == "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer":
-                system = yt_text(r.get("primaryText")) or "Gifted memberships"
-                amount = gifts((re.search(r"\d+", system) or [""])[0], "membership")
-            event = {"type": "msg", "id": "yt-" + r.get("id", ""), "name": yt_text(r.get("authorName")),
-                     "text": text, "badges": badges, "usec": int(r.get("timestampUsec", 0)), "kind": "event" if YT_KINDS[kind] else "chat",
-                     "uid": r.get("authorExternalChannelId", "")}
-            if YT_KINDS[kind]:
-                event.update(alert=YT_KINDS[kind], amount=amount, system=system.strip())
-            events.append(event)
+    actions = body.get("actions")
+    for action in actions if isinstance(actions, list) else []:
+        try:
+            events += yt_events(action)
+        except ODD as error:                     # one line CrossChat can't read never costs the others
+            skipped("youtube", error)
     return events, min(max(nxt.get("timeoutMs", 5000) / 1000, 1.5), 8)
 
 
 async def youtube(target):
-    seen = collections.deque(maxlen=2000)
+    seen: collections.deque[str] = collections.deque(maxlen=2000)
     top_only_told = None                          # the stream the streamer was last told about Top chat
     while True:
         await streaming.wait()
@@ -683,7 +708,7 @@ async def youtube(target):
         while streaming.is_set() and not video:       # YouTube takes a little while to notice the stream
             try:
                 video = await asyncio.to_thread(yt_live_video, target)
-            except (requests.RequestException, ValueError) as error:
+            except (requests.RequestException, *ODD) as error:
                 video = ""
                 skipped("youtube", error, "couldn't look up the live video")
             if not video:
@@ -694,7 +719,7 @@ async def youtube(target):
                 chat = await asyncio.to_thread(yt_open, video)
                 if not chat:
                     skipped("youtube", LookupError("no chat on the live chat page"), "couldn't open the chat")
-            except (requests.RequestException, ValueError, KeyError) as error:
+            except (requests.RequestException, *ODD) as error:
                 chat = None
                 skipped("youtube", error, "couldn't open the chat")
             if not chat:
@@ -712,7 +737,7 @@ async def youtube(target):
         while streaming.is_set() and failures < 6:
             try:
                 result = await asyncio.to_thread(yt_poll, chat)
-            except (requests.RequestException, ValueError, KeyError) as error:
+            except (requests.RequestException, *ODD) as error:
                 skipped("youtube", error, "couldn't read the chat")
                 failures += 1
                 await asyncio.sleep(5)
@@ -741,10 +766,10 @@ def kick_alert(event, d):
         name, count = d.get("gifter_username") or "Someone", len(d.get("gifted_usernames") or [])
         return name, "%s gifted %d sub%s" % (name, count, "" if count == 1 else "s"), "gift", gifts(str(count), "sub")
     if event.endswith("StreamHostEvent"):
-        name, count = d.get("host_username") or "Someone", str(d.get("number_viewers") or 0)
-        return name, "%s is raiding with %s viewers" % (name, count), "raid", count
+        name, watching = d.get("host_username") or "Someone", str(d.get("number_viewers") or 0)
+        return name, "%s is raiding with %s viewers" % (name, watching), "raid", watching
     name, months = d.get("username") or "Someone", str(d.get("months") or 1)
-    if months.isdigit() and int(months) > 1:
+    if months.isdecimal() and int(months) > 1:
         return name, "%s subscribed for %s months" % (name, months), "resub", months
     return name, "%s subscribed" % name, "sub", ""
 
@@ -823,7 +848,7 @@ async def kick(slug, room):
                         elif event.endswith(("SubscriptionEvent", "GiftedSubscriptionsEvent", "StreamHostEvent")):
                             name, system, alert, amount = kick_alert(event, json.loads(msg["data"]))
                             publish("kick", name, "", kind="event", alert=alert, amount=amount, system=system)
-                    except (ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
+                    except ODD as error:
                         skipped("kick", error)
         except Exception as error:        # any drop: wait and reconnect (Kick's reason, such as a key it no longer uses, logged)
             log.info("kick chat dropped (%s: %s); connecting again", type(error).__name__, str(error)[:160])
@@ -842,7 +867,7 @@ def twitch_viewers(channel_name):
         return stream["viewersCount"] if stream else None
     except (requests.RequestException, ValueError, KeyError, TypeError):
         text = requests.get("https://decapi.me/twitch/viewercount/" + channel_name, timeout=10).text.strip()
-        return int(text) if text.isdigit() else None
+        return int(text) if text.isdecimal() else None
 
 
 def youtube_viewers():
@@ -855,7 +880,7 @@ def youtube_viewers():
         count = ((action.get("updateViewershipAction") or {}).get("viewCount") or {}).get("videoViewCountRenderer")
         if count:
             digits = count.get("originalViewCount") or re.sub(r"\D", "", yt_text(count.get("viewCount")))
-            return int(digits) if str(digits).isdigit() else None
+            return int(digits) if str(digits).isdecimal() else None
     return None
 
 
@@ -867,7 +892,7 @@ def kick_viewers(slug):
 
 TEST_VIEWERS = {"twitch": 128, "youtube": 342, "kick": 41, "x": 87, "tiktok": 263, "facebook": 57, "instagram": 96, "rumble": 38}
 TEST_VIEWERS_SECONDS = 8
-test_viewers_until = 0                       # while the viewer counter's test runs: the regular count updates mustn't cut it short
+test_viewers_until = 0.0                     # while the viewer counter's test runs: the regular count updates mustn't cut it short
 
 
 def viewer_event():
@@ -885,7 +910,7 @@ async def audience():
         for name, job in sources:
             try:
                 count = await asyncio.to_thread(job)
-                viewers[name] = int(count) if str(count).isdigit() else None     # whatever else an API answers: unknown
+                viewers[name] = int(count) if str(count).isdecimal() else None     # whatever else an API answers: unknown
             except Exception as error:          # a failed lookup just shows as unknown
                 viewers[name] = None
                 skipped(name, error, "couldn't read the viewer count")
@@ -895,14 +920,14 @@ async def audience():
 
 # ---- the windows: plain browser windows parked at the edge of the screen ---------------------------
 if not (MAC or LINUX):
-    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32 = ctypes.WinDLL("user32", use_last_error=True)     # type: ignore[attr-defined]
     user32.GetForegroundWindow.restype = wintypes.HWND
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)     # type: ignore[attr-defined]
     kernel32.OpenProcess.restype = wintypes.HANDLE
     kernel32.QueryFullProcessImageNameW.argtypes = (wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD))
     kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
     try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)     # type: ignore[attr-defined]
     except (AttributeError, OSError):
         pass
 
@@ -941,7 +966,7 @@ def browser_windows(prefix=None):
                 out.append(hwnd)
         return True
 
-    user32.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)(each), 0)
+    user32.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)(each), 0)     # type: ignore[attr-defined]
     return out
 
 
@@ -954,7 +979,7 @@ def place(hwnd, x, y, width, height):
     outer, frame = wintypes.RECT(), wintypes.RECT()
     user32.ShowWindow(wintypes.HWND(hwnd), 4)
     user32.GetWindowRect(wintypes.HWND(hwnd), ctypes.byref(outer))
-    if ctypes.WinDLL("dwmapi").DwmGetWindowAttribute(wintypes.HWND(hwnd), 9, ctypes.byref(frame), ctypes.sizeof(frame)) != 0:
+    if ctypes.WinDLL("dwmapi").DwmGetWindowAttribute(wintypes.HWND(hwnd), 9, ctypes.byref(frame), ctypes.sizeof(frame)) != 0:     # type: ignore[attr-defined]
         frame = outer
     left, top = frame.left - outer.left, frame.top - outer.top
     right, bottom = outer.right - frame.right, outer.bottom - frame.bottom
@@ -1025,7 +1050,7 @@ def browser_exe():
 PAGES = ("x", "tiktok", "facebook", "instagram", "rumble")
 WINDOW_WAIT = 30                             # seconds a new window may take to show up (a browser starting cold took 10 s in our tests)
 HANDLE_WAIT = 5                              # once the extension has placed a window: seconds the system may take to find it too
-pages = {}                                   # role -> {"url": address opened, "id": the browser's id for the window, "handle": the system's}
+pages: dict[str, dict[str, Any]] = {}        # role -> {"url": address opened, "id": the browser's id for the window, "handle": the system's}
 one_window = asyncio.Lock()                  # one opens at a time: the system's way knows a new window by its not having been there before
 
 
@@ -1236,7 +1261,7 @@ async def x_go(mode):
     return mode or "The stream is not live, so X was only opened"
 
 
-x_told = collections.deque(maxlen=3000)      # X chat lines already shown (its page reports them again after a reload)
+x_told: collections.deque[str] = collections.deque(maxlen=3000)  # X chat lines already shown (its page reports them again after a reload)
 
 
 def x_off():
@@ -1253,7 +1278,7 @@ def x_feed(first):
         return
     state["x_seen"] = time.time()
     set_status("x", "on")
-    if first("viewers").isdigit() and viewers.get("x") != int(first("viewers")):
+    if first("viewers").isdecimal() and viewers.get("x") != int(first("viewers")):
         viewers["x"] = int(first("viewers"))
         send(viewer_event())
     mid = "x-" + re.sub(r"\W", "", first("id"))[:80]
@@ -1304,7 +1329,7 @@ class PageChat:
     def __init__(self, name, wanted, address, stopped, prefix, id_junk=r"\W", id_most=80, moderated=False):
         self.name, self.wanted, self.address, self.stopped = name, wanted, address, stopped
         self.prefix, self.id_junk, self.id_most, self.moderated = prefix, id_junk, id_most, moderated
-        self.told = collections.deque(maxlen=5000)      # lines already shown (a page shows them again after a reload)
+        self.told: collections.deque[str] = collections.deque(maxlen=5000)      # lines already shown (a page shows them again after a reload)
 
     async def open(self):
         set_status(self.name, "waiting")
@@ -1329,7 +1354,7 @@ class PageChat:
             return True
         state[self.name + "_seen"] = time.time()
         set_status(self.name, "on")
-        if first("viewers").isdigit() and viewers.get(self.name) != int(first("viewers")):
+        if first("viewers").isdecimal() and viewers.get(self.name) != int(first("viewers")):
             viewers[self.name] = int(first("viewers"))
             send(viewer_event())
         try:
@@ -1354,8 +1379,8 @@ class PageChat:
 # service. CrossChat doesn't: when OBS goes live it opens the streamer's own LIVE page in their everyday browser, and
 # the extension passes on the chat lines shown there and types replies into TikTok's own chat box. On any other
 # TikTok page (someone else's LIVE, say) it reads nothing.
-tiktok_likes = {}                            # viewer -> likes not shown yet: one alert per viewer per burst of likes
-tiktok_once = {}                             # (kind, viewer) -> when last shown: a follow once a stream, a share once a minute
+tiktok_likes: dict[str, dict[str, Any]] = {}  # viewer -> likes not shown yet: one alert per viewer per burst of likes
+tiktok_once: dict[tuple[str, str], float] = {}  # (kind, viewer) -> when last shown: a follow once a stream, a share once a minute
 TIKTOK_EVENTS = ("gift", "follow", "share", "like", "join")
 TIKTOK_AGAIN = {"follow": float("inf"), "share": 60, "join": 600}       # seconds before the same viewer's shows again
 TIKTOK_SAYS = {"follow": "%s followed", "share": "%s shared the LIVE", "join": "%s joined"}
@@ -1484,9 +1509,14 @@ async def rumble_open(chat):
     await open_page("rumble", "https://rumble.com/chat/popup/" + chat, box(CFG.get("rumble_window"), "rumble"))
 
 
+def part(value, kind):
+    """`value` when it is a dict (or list) as expected, else an empty one: a platform's answer may change shape."""
+    return value if isinstance(value, kind) else kind()
+
+
 def rumble_read(data, told, last):
     """One answer from Rumble: chat lines, Rants and subs since the stream started, and the viewer count."""
-    live = next((s for s in data.get("livestreams") or [] if isinstance(s, dict) and s.get("is_live")), None)
+    live = next((s for s in part(data.get("livestreams"), list) if isinstance(s, dict) and s.get("is_live")), None)
     if not live:
         if status.get("rumble") == "on":
             viewers.pop("rumble", None)
@@ -1500,51 +1530,53 @@ def rumble_read(data, told, last):
         state["rumble_chat"] = chat_id
         if not state.get("local") and not TEST:
             spawn(rumble_open(chat_id))
-    if str(live.get("watching_now", "")).isdigit() and viewers.get("rumble") != int(live["watching_now"]):
-        viewers["rumble"] = int(live["watching_now"])
+    watching = live.get("watching_now")
+    if str(watching).isdecimal() and viewers.get("rumble") != int(str(watching)):
+        viewers["rumble"] = int(str(watching))
         send(viewer_event())
-    since = state["since"] - 30
-    chat = live.get("chat") or {}
-
-    def new(kind, item, *key):
-        mid = "rm-%s-%s" % (kind, hashlib.sha256("\n".join(str(k) for k in key).encode()).hexdigest()[:16])
-        if mid in told or rumble_time(item.get("created_on") or item.get("subscribed_on")) < since:
-            return ""
-        told.append(mid)
-        return mid
-
-    for m in reversed(chat.get("recent_messages") or []):      # (newest first in Rumble's answer)
-        if isinstance(m, dict) and m.get("username") and m.get("text"):
-            mid = new("m", m, m["username"], m.get("created_on"), m["text"])
-            if mid:
-                badges = [b for b in m.get("badges") or [] if isinstance(b, str)][:6]
-                publish("rumble", str(m["username"])[:60], " ".join(str(m["text"]).split())[:500], badges=badges, mid=mid, raw=mid)
-    for r in reversed(chat.get("recent_rants") or []):
-        if isinstance(r, dict) and r.get("username"):
-            mid = new("r", r, r["username"], r.get("created_on"), r.get("text"))
-            if mid:
-                amount = "$%.2f" % (int(r.get("amount_cents") or 0) / 100)
-                publish("rumble", str(r["username"])[:60], " ".join(str(r.get("text") or "").split())[:500], kind="event", alert="superchat",
-                        amount=amount, system="%s sent a %s Rant" % (str(r["username"])[:60], amount), mid=mid)
-    for sub in reversed((data.get("subscribers") or {}).get("recent_subscribers") or []):
-        if isinstance(sub, dict) and sub.get("username"):
-            mid = new("s", sub, sub["username"], sub.get("subscribed_on"))
-            if mid:
-                publish("rumble", str(sub["username"])[:60], "", kind="event", alert="sub", system="%s subscribed" % str(sub["username"])[:60], mid=mid)
-    gifted = data.get("gifted_subs") or {}
+    chat = part(live.get("chat"), dict)
+    for kind, items in (("m", chat.get("recent_messages")), ("r", chat.get("recent_rants")),
+                        ("s", part(data.get("subscribers"), dict).get("recent_subscribers"))):
+        for item in reversed(part(items, list)):                # (newest first in Rumble's answer)
+            try:
+                rumble_item(kind, item, told)
+            except ODD as error:                                # one line CrossChat can't read never costs the others
+                skipped("rumble", error)
+    gifted = part(data.get("gifted_subs"), dict)
     count = gifted.get("num_gifted_subs")
     if isinstance(count, int):
-        if last.get("gifts") is not None and count > last["gifts"]:
-            latest = gifted.get("latest_gifted_sub") or {}
-            who, n = str(latest.get("purchased_by") or "Someone")[:60], int(latest.get("total_gifts") or count - last["gifts"])
-            amount = gifts(str(n), "sub")
+        before, last["gifts"] = last.get("gifts"), count
+        if before is not None and count > before:
+            latest = part(gifted.get("latest_gifted_sub"), dict)
+            total = str(latest.get("total_gifts") or "")
+            who, amount = str(latest.get("purchased_by") or "Someone")[:60], gifts(total if total.isdecimal() else str(count - before), "sub")
             publish("rumble", who, "", kind="event", alert="gift", amount=amount, system="%s gifted %s" % (who, amount), mid="rm-g-%d" % count)
-        last["gifts"] = count
+
+
+def rumble_item(kind, item, told):
+    """One chat line ("m"), Rant ("r") or sub ("s") of Rumble's answer, shown unless it was already or is from before this stream."""
+    name, said = str(item.get("username") or "")[:60], " ".join(str(item.get("text") or "").split())[:500]
+    if not name or (kind == "m" and not said):
+        return
+    key = [item["username"], item.get("subscribed_on" if kind == "s" else "created_on"), *([] if kind == "s" else [item.get("text")])]
+    mid = "rm-%s-%s" % (kind, hashlib.sha256("\n".join(str(k) for k in key).encode("utf-8", "replace")).hexdigest()[:16])
+    if mid in told or rumble_time(item.get("created_on") or item.get("subscribed_on")) < state["since"] - 30:
+        return
+    told.append(mid)
+    if kind == "m":
+        publish("rumble", name, said, badges=[b for b in part(item.get("badges"), list) if isinstance(b, str)][:6], mid=mid, raw=mid)
+    elif kind == "r":
+        amount = "$%.2f" % (int(item.get("amount_cents") or 0) / 100)
+        publish("rumble", name, said, kind="event", alert="superchat", amount=amount, system="%s sent a %s Rant" % (name, amount), mid=mid)
+    else:
+        publish("rumble", name, "", kind="event", alert="sub", system="%s subscribed" % name, mid=mid)
 
 
 async def rumble_watch():
     """While OBS is live and Rumble is connected: ask Rumble every few seconds (its API answers with the latest 50)."""
-    told, last, wait, warned = collections.deque(maxlen=3000), {}, 5, ""
+    told: collections.deque[str] = collections.deque(maxlen=3000)
+    last: dict[str, Any] = {}
+    wait, warned = 5, ""
     while True:
         await streaming.wait()
         if not (RB and RB.on()) or DEMO:
@@ -1567,7 +1599,7 @@ async def rumble_watch():
 
 
 # ---- stream start and stop -------------------------------------------------------------------------
-closing = None
+closing: asyncio.Task | None = None
 
 
 async def stream_started(local=False):
@@ -1730,6 +1762,7 @@ async def obs_link():
     """Follow OBS until it closes. With --obs-pid that is the OBS process ending (with --obs-stdin, our input ending);
     started by hand, it is the connection ending (or a minute and a half without one)."""
     pid = int(arg("--obs-pid", "0") or 0)
+    following: Callable[[], bool] | None
     if "--obs-stdin" in ARGV:
         obs_gone.clear()
         threading.Thread(target=watch_stdin, args=(0,), daemon=True).start()     # (0: standard input)
@@ -1754,7 +1787,7 @@ async def obs_link():
         tries = 0
 
         async def gone(link):                    # hang up as soon as that OBS closes (or another one could be followed)
-            while following():
+            while following and following():
                 await asyncio.sleep(2)
             await link.close()
         watcher = asyncio.create_task(gone(ws)) if following else None
@@ -2008,7 +2041,7 @@ def feature(mid):
     return True
 
 
-SAMPLES = {
+SAMPLES: dict[str, list[tuple]] = {
     "chat": [("twitch", "pixel_pirate", "this overlay looks great", "#ff7f50"), ("youtube", "Maya Chen", "hello from Lisbon!", ""),
              ("kick", "turbo_kat", "W stream", "#53fc18"), ("x", "Dev Daily", "one chat for every platform, nice", "")],
     # (platform, name, what they said, the platform's own sentence, alert, amount)
@@ -2039,7 +2072,7 @@ async def test_event(kind):
         test_viewers_until = time.monotonic() + TEST_VIEWERS_SECONDS
         send(viewer_event())
         await asyncio.sleep(TEST_VIEWERS_SECONDS)
-        test_viewers_until = 0
+        test_viewers_until = 0.0
         send(viewer_event())                     # back to the real numbers
     else:
         return False
@@ -2058,21 +2091,21 @@ MOD_ACTIONS = {"twitch": ("delete", "timeout", "ban", "unban"), "youtube": ("del
                "facebook": ("delete",),                       # Live Producer's own comment menu, through the extension
                "rumble": ("delete", "timeout", "mute", "ban")}  # Rumble's chat pop-out: 5 minutes, this stream, forever
 QUICK_DEFAULTS = ["Welcome in! 👋", "Thanks for the follow!", "Good question, one sec", "GG", "❤️", "Be right back, 2 minutes"]
-jobs = {}                                    # job id -> future the executor's answer lands in
-TW = None                                    # the Twitch API connection (set in main)
-KK = None                                    # the Kick API connection (set in main)
-RB = None                                    # the Rumble Live Stream API URL (set in main)
-DC = None                                    # the Discord webhook chat is posted to (set in main)
-DEV = None                                   # paired devices (set in main)
-LOG = None                                   # this stream's chat history (set in main)
-EMOTES = {}                                  # third-party emote name -> picture URL
+jobs: dict[str, asyncio.Future] = {}         # job id -> future the executor's answer lands in
+TW: Any = None                               # the Twitch API connection (set in main)
+KK: Any = None                               # the Kick API connection (set in main)
+RB: Any = None                               # the Rumble Live Stream API URL (set in main)
+DC: Any = None                               # the Discord webhook chat is posted to (set in main)
+DEV: Any = None                              # paired devices (set in main)
+LOG: Any = None                              # this stream's chat history (set in main)
+EMOTES: dict[str, str] = {}                  # third-party emote name -> picture URL
 BOTS = {"nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "botrix", "sery_bot", "kofistreambot",
         "soundalerts", "own3d", "blerp"}            # well-known chat bots, hidden from the widgets when "bots" is on
-FILTER_DEFAULTS = {"words": [], "users": [], "hide_commands": True, "bots": True, "joins": False}   # joins: show TikTok's
-FILTERS = dict(FILTER_DEFAULTS)
-TTS_DEFAULTS = {"enabled": False, "read": "questions", "command": "!tts", "names": True, "max_chars": 200, "skip_links": True,
+FILTER_DEFAULTS: dict[str, Any] = {"words": [], "users": [], "hide_commands": True, "bots": True, "joins": False}   # joins: show TikTok's
+FILTERS: dict[str, Any] = dict(FILTER_DEFAULTS)
+TTS_DEFAULTS: dict[str, Any] = {"enabled": False, "read": "questions", "command": "!tts", "names": True, "max_chars": 200, "skip_links": True,
                 "platforms": "all", "voice": "", "rate": 1.0, "volume": 1.0}
-TTS = dict(TTS_DEFAULTS)
+TTS: dict[str, Any] = dict(TTS_DEFAULTS)
 
 
 def signed_out(platform, revoked, page):
@@ -2138,7 +2171,7 @@ def save_setting(key, value):
         CFG[section] = value
 
 
-update_state = {"checked": 0.0, "found": None, "wake": None}
+update_state: dict[str, Any] = {"checked": 0.0, "found": None, "wake": None}
 
 
 def update_wanted():
@@ -2333,7 +2366,7 @@ async def emotes_refresh():
         await asyncio.sleep(3600)
 
 
-roles = {"executor": [], "speaker": []}       # every window that can take the role, newest last
+roles: dict[str, list[asyncio.Queue]] = {"executor": [], "speaker": []}       # every window that can take the role, newest last
 
 
 def take_role(role, queue):
@@ -2509,7 +2542,7 @@ def new_mod(body):
     job = {"id": secrets.token_hex(8), "kind": "mod", "p": p, "action": action, "name": str(body.get("name") or "")[:60],
            "message_id": re.sub(r"[^\w.:=-]", "", str(body.get("message_id") or ""))[:120],
            "user_id": re.sub(r"[^\w.:=-]", "", str(body.get("user_id") or ""))[:120],
-           "seconds": max(0, min(int(body.get("seconds") or 0), 1209600)) if str(body.get("seconds") or "0").isdigit() else 600,
+           "seconds": max(0, min(int(body.get("seconds") or 0), 1209600)) if str(body.get("seconds") or "0").isdecimal() else 600,
            "reason": " ".join(str(body.get("reason") or "").split())[:200], "video": state["youtube_video"]}
     if p == "rumble":
         # Rumble's API gives chat lines no id, so the extension finds the line in Rumble's chat by name and words: the
@@ -2564,7 +2597,7 @@ async def twitch_connect():
 
 
 # ---- the companion: paired devices on the home network --------------------------------------------------
-remote_server = None
+remote_server: Any = None
 remote_address = ""     # where the companion listens
 remote_why = ""         # why it doesn't, for the Pair button
 PUBLIC_NETWORK = ("The companion stays off: Windows has this network down as Public, where other people could listen in. "
@@ -2664,7 +2697,8 @@ def remote_bind():
     return str((CFG.get("remote") or {}).get("bind") or "auto")
 
 
-companion_lines = {}    # an open connection of the companion (its writer) -> (the address it came in on, the paired device's id)
+# an open connection of the companion (its writer) -> (the address it came in on, the paired device's id)
+companion_lines: dict[Any, tuple[str, str | None]] = {}
 
 
 def hang_up(address=None, device=None):
@@ -2689,7 +2723,7 @@ async def remote_off():
 
 # Tailscale: the streamer's own devices in one private, encrypted network, so the phone reaches the companion from
 # anywhere. Only on the PC's own Tailscale address (see tailscale.py), only when switched on, and pairing is still needed.
-tailscale_server = None
+tailscale_server: Any = None
 tailscale_address = ""  # where it listens
 tailscale_seen = ""     # this PC's Tailscale address when last looked
 tailscale_why = ""      # why it doesn't listen there, for Settings
@@ -2817,7 +2851,7 @@ REMOTE_POST = ("/send", "/mod", "/feature", "/star", "/quick", "/test", "/tts/sa
 
 
 # ---- the demo stream (--demo): made-up people and lines, nothing real ------------------------------------
-DEMO_PEOPLE = {
+DEMO_PEOPLE: dict[str, list[tuple[str, str, list[str]]]] = {
     "twitch": [("pixel_pirate", "#ff7f50", []), ("nightowl_42", "#1e90ff", ["moderator"]), ("kiwi_codes", "#9acd32", ["subscriber"]),
                ("AriaPlays", "#ff69b4", ["vip"]), ("bitbucket", "#daa520", []), ("quietstorm", "#00ced1", ["subscriber"])],
     "youtube": [("Maya Chen", "", ["member"]), ("Sam Ortiz", "", []), ("Rafael Gomes", "", []), ("Priya N", "", ["member"])],
@@ -3027,7 +3061,7 @@ HEAD_LIMIT, HEAD_LINES, HEAD_SECONDS = 16 * 1024, 100, 10   # a request's first 
 REMOTE_HEAD_SECONDS = 5                      # ... on the companion port
 REMOTE_CONNECTIONS = 64                      # at once on the companion port: more are turned away
 REMOTE_EACH = 16                             # ... and from one address, so one device can't take every place
-remote_open = collections.Counter()          # address -> its open connections
+remote_open: collections.Counter[str] = collections.Counter()  # address -> its open connections
 VIEWER_POOL = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="viewer")   # viewer cards and chat history, one at a time
 
 
@@ -3044,7 +3078,8 @@ def log_export(name, kind):
 async def read_head(reader):
     """The request line and headers, or None when they are too big, too many or too slow (so nobody on the network can
     tie the hub up by sending headers forever)."""
-    lines, size = [], 0
+    lines: list[str] = []
+    size = 0
     while True:
         line = await reader.readline()
         size += len(line)
@@ -3410,12 +3445,12 @@ async def serve_post(reader, writer, headers, path, remote=False):
     elif path == "/tts/say":
         found = next((m for m in reversed(messages) if m["id"] == str(body.get("id") or "")), None)
         text = speech(found, force=True) if found and not (found.get("hidden") or found.get("gone")) else ""
-        result = {"ok": bool(text and state.get("speaker") is not None)}
-        if not text:
-            result["why"] = "That message is too old, deleted, hidden by your filters, or has nothing to read."
+        if not found or not text:
+            result = {"ok": False, "why": "That message is too old, deleted, hidden by your filters, or has nothing to read."}
         elif state.get("speaker") is None:
-            result["why"] = "Open the CrossChat window on the streaming PC: it does the talking."
+            result = {"ok": False, "why": "Open the CrossChat window on the streaming PC: it does the talking."}
         else:
+            result = {"ok": True}
             say(text, found["id"])
     elif path == "/tts/skip":
         if state.get("speaker") is not None:
@@ -3532,6 +3567,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
 
 def start_log():
     path = arg("--log", os.path.join(HOME, "crosschat-demo.log" if DEMO else "crosschat.log"))
+    handler: logging.Handler
     try:
         handler = logging.handlers.RotatingFileHandler(path, maxBytes=512 * 1024, backupCount=1, encoding="utf-8")
     except OSError:
@@ -3580,7 +3616,7 @@ async def history_watch():
 HISTORY_EVERY = 86400
 ALREADY_RUNNING = 3                          # the exit code that says so: the OBS script's watchdog then starts no hub of its own
 PORT_TAKEN = 4                               # another program has the port: the streamer has been told, and starting again wouldn't help
-ready = None                                 # set once companion_setup is done (main makes it); requests but /version wait for it
+ready: asyncio.Event | None = None           # set once companion_setup is done (main makes it); requests but /version wait for it
 
 
 def other_hub_answers():

@@ -15,6 +15,18 @@ target-version = "py310"
 select = ["E", "F", "W", "B"]
 ignore = ["E731"]          # the hub names small one-line lookups with lambda on purpose
 
+[tool.mypy]
+files = ["hub/*.py"]
+python_version = "3.10"
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unreachable = false   # (what only another system runs looks unreachable from here: each system is checked, see ci.yml)
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = ["requests.*"]        # (its types are a package of their own, tied to a urllib3 of their own)
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
@@ -26,6 +38,9 @@ source = ["hub"]
 parallel = true
 relative_files = true
 patch = ["subprocess"]     # the hub and its helpers also run as programs of their own in the tests
+
+[tool.coverage.paths]
+hub = ["hub/", "*/hub/", "*\\hub\\"]     # (Windows, macOS and Linux put together: scripts/coverage_gate.py)
 
 [tool.coverage.report]
 exclude_also = ["if __name__ == .__main__.:"]

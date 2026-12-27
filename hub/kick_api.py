@@ -95,7 +95,7 @@ class Kick:
     def finish(self, code, state):
         """Kick sent the browser back: trade the code for tokens. The state must be the one this hub started."""
         p = self.pending
-        if not self.expects(state):
+        if p is None or not self.expects(state):
             raise KickError("That Kick sign-in doesn't match one CrossChat started. Press Connect Kick again.")
         self.pending = None
         r = requests.post(ID + "/token", timeout=15, data=self._client({

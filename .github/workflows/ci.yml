@@ -35,7 +35,16 @@ jobs:
       - name: Lint (ruff)
         run: ruff check hub scripts tests
       - name: Python tests
-        run: python -m pytest -q
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/coverage/.coverage
+        run: python -m coverage run -m pytest -q
+      - name: What the tests ran, for the coverage job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: coverage-windows-${{ matrix.python }}
+          path: ${{ runner.temp }}/coverage
+          include-hidden-files: true
+          retention-days: 7
       - name: JavaScript tests
         run: node --test "tests/js/*.test.mjs"
       - name: JavaScript syntax
@@ -81,7 +90,16 @@ jobs:
           python -m pip install --require-hashes -r scripts/requirements-dev.lock
           brew install luajit
       - name: Python tests (Keychain, OBS script in LuaJIT, hub)
-        run: python -m pytest -q -rs
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/coverage/.coverage
+        run: python -m coverage run -m pytest -q -rs
+      - name: What the tests ran, for the coverage job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: coverage-mac-${{ matrix.python }}
+          path: ${{ runner.temp }}/coverage
+          include-hidden-files: true
+          retention-days: 7
       - name: JavaScript tests
         run: node --test "tests/js/*.test.mjs"
       - name: Install from the Mac download, run the hub, uninstall
@@ -134,17 +152,31 @@ jobs:
           python -m pip install --require-hashes -r scripts/requirements-dev.lock
       - name: Lint (ruff)
         run: ruff check hub scripts tests
+      - name: Types (mypy), as on each system
+        if: matrix.python == '3.14'
+        run: for system in win32 darwin linux; do python -m mypy --platform "$system"; done
       - name: Python tests (desktop keyring, OBS script in LuaJIT, hub)
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/coverage/.coverage
         run: |
           dbus-run-session -- bash -eo pipefail <<'EOF'
           printf ci-keyring | gnome-keyring-daemon --unlock --components=secrets > /dev/null
-          python -m pytest -q -rs
+          python -m coverage run -m pytest -q -rs
           EOF
       - name: Real browser windows under X, without and with a window manager
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/coverage/.coverage
         run: |
-          xvfb-run -a -s "-screen 0 1920x1080x24" env CROSSCHAT_WINDOW_TESTS=1 python -m pytest -q -rs tests/test_linux.py -k real_browser
+          xvfb-run -a -s "-screen 0 1920x1080x24" env CROSSCHAT_WINDOW_TESTS=1 python -m coverage run -m pytest -q -rs tests/test_linux.py -k real_browser
           # (openbox says it's up by setting _NET_SUPPORTING_WM_CHECK on the root window)
-          xvfb-run -a -s "-screen 0 1920x1080x24" bash -c 'openbox --sm-disable & timeout 30 sh -c "until xprop -root _NET_SUPPORTING_WM_CHECK | grep -q window; do sleep 0.1; done" && CROSSCHAT_WINDOW_TESTS=1 python -m pytest -q -rs tests/test_linux.py -k real_browser'
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash -c 'openbox --sm-disable & timeout 30 sh -c "until xprop -root _NET_SUPPORTING_WM_CHECK | grep -q window; do sleep 0.1; done" && CROSSCHAT_WINDOW_TESTS=1 python -m coverage run -m pytest -q -rs tests/test_linux.py -k real_browser'
+      - name: What the tests ran, for the coverage job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: coverage-linux-${{ matrix.python }}
+          path: ${{ runner.temp }}/coverage
+          include-hidden-files: true
+          retention-days: 7
       - name: JavaScript tests
         run: node --test "tests/js/*.test.mjs"
       - name: Install from the Linux download, run the hub, keep a secret, uninstall
@@ -180,6 +212,25 @@ jobs:
           test -z "$(secret-tool lookup service CrossChat account 'file key')"
           echo 'uninstalled: folder, app menu entries and the keyring key are gone'
           EOF
+
+  # At least 90% of the hub's statements and 80% of its branches run in the tests, all systems together.
+  coverage:
+    needs: [test, test-mac, test-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python -m pip install --require-hashes -r scripts/requirements-dev.lock
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: coverage-*
+          path: ${{ runner.temp }}/coverage
+          merge-multiple: true
+      - run: python scripts/coverage_gate.py "$RUNNER_TEMP/coverage"
 
   # Linux with a real OBS, on an Xvfb display: OBS from the OBS Project's PPA (it has Browser Source) and OBS from
   # Flathub (the CrossChat script runs the hub outside its sandbox). scripts/obs_e2e.py: the script starts the hub, the

@@ -104,7 +104,9 @@ class Discord:
         self.path, self.names = path, names
         self.changed = changed                   # called (in the hub's loop) when Discord drops the webhook
         self.url, self.name, self.why, self.choices = "", "", "", dict(CHOICES)
-        self.waiting, self.lines, self.dropped, self.wake = collections.deque(), 0, 0, None
+        self.waiting: collections.deque[tuple] = collections.deque()
+        self.wake: asyncio.Event | None = None
+        self.lines = self.dropped = 0
         try:
             with open(path, "rb") as f:
                 saved = json.loads(unprotect(f.read()).decode())

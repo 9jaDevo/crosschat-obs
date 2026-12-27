@@ -16,6 +16,7 @@ import hmac
 import os
 import subprocess
 import sys
+from typing import Any
 
 SERVICE = "CrossChat"                        # the Keychain item: service "CrossChat", account "file key" (macOS)
 ACCOUNT = "file key"                         # (on Linux, the keyring item's attributes: service and account)
@@ -334,8 +335,8 @@ elif sys.platform.startswith("linux"):
             finally:
                 fcntl.flock(lock, fcntl.LOCK_UN)
 
-    _known = {}                             # SERVICE -> its key, once read or made: later uses don't ask the keyring again
-    _refused = {"until": 0.0, "why": ""}    # the keyring said no, or its unlock prompt went unanswered: a minute's rest,
+    _known: dict[str, bytes] = {}           # SERVICE -> its key, once read or made: later uses don't ask the keyring again
+    _refused: dict[str, Any] = {"until": 0.0, "why": ""}    # the keyring said no, or its unlock prompt went unanswered: a minute's rest,
     BACK_OFF = 60                           # so the hub's start doesn't ask four times over
 
     def _read_key():

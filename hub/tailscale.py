@@ -53,8 +53,8 @@ def linux_interfaces():
                 continue
             request = struct.pack("256s", name.encode()[:15])
             try:
-                flags = struct.unpack("H", fcntl.ioctl(s.fileno(), SIOCGIFFLAGS, request)[16:18])[0]
-                ip = socket.inet_ntoa(fcntl.ioctl(s.fileno(), SIOCGIFADDR, request)[20:24])
+                flags = struct.unpack("H", fcntl.ioctl(s.fileno(), SIOCGIFFLAGS, request)[16:18])[0]     # type: ignore[attr-defined]
+                ip = socket.inet_ntoa(fcntl.ioctl(s.fileno(), SIOCGIFADDR, request)[20:24])     # type: ignore[attr-defined]
             except OSError:                      # no IPv4 address on it (yet)
                 continue
             found.append((name, ip, flags))

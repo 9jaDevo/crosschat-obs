@@ -68,7 +68,7 @@ def test_one_unreadable_twitch_line_is_skipped(home, monkeypatch):
 
     monkeypatch.setattr(hub.asyncio, "open_connection", connection)
     monkeypatch.setattr(hub, "irc_tags", tags)
-    hub.skipped.seen.clear()
+    hub.skipped_already.clear()
 
     async def run():
         task = asyncio.create_task(hub.twitch("chan"))
@@ -456,7 +456,7 @@ def quick_waits(monkeypatch):
         await real_sleep(0)
     monkeypatch.setattr(hub.asyncio, "sleep", sleep)
     monkeypatch.setattr(hub, "streaming", asyncio.Event())
-    hub.skipped.seen.clear()
+    hub.skipped_already.clear()
     hub.streaming.set()
 
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """hub/listener.py: the hub keeps answering when a visitor resets the connection while it is being let in."""
 import asyncio
 import socket

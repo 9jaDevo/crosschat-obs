@@ -26,7 +26,7 @@ def live(home, monkeypatch):
     def setup(config=None):
         home(config or {})
         hub.seen.clear()
-        hub.skipped.seen.clear()
+        hub.skipped_already.clear()
         monkeypatch.setattr(hub, "streaming", asyncio.Event())
         monkeypatch.setattr(hub.asyncio, "sleep", sleep)
         hub.streaming.set()
@@ -86,7 +86,7 @@ def test_twitch_chat_from_the_first_line_to_a_reconnect(live, monkeypatch):
             rooms.append(room)
         monkeypatch.setattr(hub, "load_emotes", emotes)
         hub.state.pop("twitch_room", None)
-        listening = await asyncio.start_server(server, "127.0.0.1", 0)
+        listening = await hub.listener.start_server(server, "127.0.0.1", 0)
 
         def to_twitch(host, port, ssl=None):
             asked.append((host, port, ssl))
@@ -125,7 +125,7 @@ def test_twitch_hanging_up_or_a_line_too_long_only_starts_over(live, monkeypatch
             if len(calls) == 2:
                 writer.write(b"x" * 200_000 + b"\r\n")
             writer.close()
-        listening = await asyncio.start_server(server, "127.0.0.1", 0)
+        listening = await hub.listener.start_server(server, "127.0.0.1", 0)
         monkeypatch.setattr(hub.asyncio, "open_connection", lambda *a, **k: real_open("127.0.0.1", listening.sockets[0].getsockname()[1]))
         await until(lambda: len(calls) >= 4, hub.twitch("chan"))
         listening.close()

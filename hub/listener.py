@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Listening for connections, without giving up when a visitor hangs up too early.
 
 On Windows, asyncio's own server closes its listening socket for good when one connection is reset while it is being let
@@ -45,9 +47,8 @@ async def let_in(sock, visitor):
         except OSError as error:
             await asyncio.sleep(0 if left(error) else PAUSE)
             continue
-        protocol = asyncio.StreamReaderProtocol(asyncio.StreamReader(), visitor)
         try:
-            await loop.connect_accepted_socket(lambda given=protocol: given, connection)
+            await loop.connect_accepted_socket(lambda: asyncio.StreamReaderProtocol(asyncio.StreamReader(), visitor), connection)
         except OSError:                      # gone again already
             connection.close()
 

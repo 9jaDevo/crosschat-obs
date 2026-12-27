@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import threading
 import time
+from typing import Any
 
 from config_file import bare_title
 from config_file import on_the_side as _later
@@ -51,7 +52,7 @@ BROWSERS = {"chrome": ("google-chrome-stable", "google-chrome"), "edge": ("micro
 # their windows' WM_CLASS class (Google-chrome, Microsoft-edge, Chromium or Chromium-browser, Brave-browser), lowercase
 CLASSES = (b"google-chrome", b"microsoft-edge", b"chromium", b"brave-browser")
 EXTRA_PATH = "/snap/bin"
-QUIET = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+QUIET: dict[str, Any] = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
 SCREEN = (0, 0, 1920, 1080)                  # when there's no X display to ask
 CLIENT_MESSAGE = 33                          # X's ClientMessage event
 
@@ -99,7 +100,7 @@ VIEWABLE = 2                                 # map_state IsViewable
 
 _ErrorHandler = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
 _ignore_errors = _ErrorHandler(lambda display, error: 0)   # Xlib's own handler ends the program on any error, such as a
-_x = {"lib": None, "tried": False}                           # window that closed a moment ago: CrossChat just carries on
+_x: dict[str, Any] = {"lib": None, "tried": False}                           # window that closed a moment ago: CrossChat just carries on
 _one_job = threading.Lock()                                  # (each job has a connection of its own, one job at a time)
 
 

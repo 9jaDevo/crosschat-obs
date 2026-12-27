@@ -12,6 +12,7 @@ import json
 import os
 import secrets
 import time
+from typing import Any
 
 import config_file
 
@@ -28,7 +29,7 @@ class Devices:
     def __init__(self, path, trouble=None):
         """trouble: told, in words for the streamer, when the saved list can't be used."""
         self.path = path
-        self.code = None                     # {"code", "expires", "tries"} while a pairing is open
+        self.code: dict[str, Any] | None = None     # {"code", "expires", "tries"} while a pairing is open
         self.devices = []
         self.unsaved = False
         try:
@@ -54,16 +55,17 @@ class Devices:
         return self.code["code"], self.code["expires"]
 
     def pairing_open(self):
-        return bool(self.code) and time.time() < self.code["expires"]
+        return self.code is not None and time.time() < self.code["expires"]
 
     def pair(self, code, name):
         """A new device token for the right code, or None. The code works once."""
-        if not self.pairing_open():
+        wanted = self.code
+        if wanted is None or not self.pairing_open():
             self.code = None
             return None
-        if not hmac.compare_digest(str(code).strip().encode(), self.code["code"].encode()):
-            self.code["tries"] += 1
-            if self.code["tries"] >= CODE_TRIES:
+        if not hmac.compare_digest(str(code).strip().encode(), wanted["code"].encode()):
+            wanted["tries"] += 1
+            if wanted["tries"] >= CODE_TRIES:
                 self.code = None             # too many wrong guesses: start again from the chat window
             return None
         self.code = None

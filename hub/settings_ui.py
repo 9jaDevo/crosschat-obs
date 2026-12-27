@@ -10,11 +10,12 @@ apply_live() puts the rest to work at once. Tokens, secrets, passwords and paths
 import json
 import os
 import re
+from typing import Any
 
 from config_file import replace_file
 
 # key -> (kind, detail, needs a restart). Dotted keys are one section deep, like config.json itself.
-FIELDS = {
+FIELDS: dict[str, tuple[str, Any, bool]] = {
     "twitch": ("channel", "twitch", True),
     "youtube": ("channel", "youtube", True),
     "kick": ("channel", "kick", True),

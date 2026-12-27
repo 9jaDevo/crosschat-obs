@@ -21,6 +21,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB_WAIT = 30                               # seconds a hub just started may take to answer (a slow PC, a locked keyring)
@@ -39,7 +40,7 @@ def port():
 
 def start_hub(*arguments):
     """Run hub.py on its own, detached from this short-lived helper."""
-    quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    quiet: dict[str, Any] = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if sys.platform == "win32":
         pythonw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
         subprocess.Popen([pythonw if os.path.exists(pythonw) else sys.executable, os.path.join(HERE, "hub.py"), *arguments], cwd=HERE,

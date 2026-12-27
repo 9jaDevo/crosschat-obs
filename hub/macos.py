@@ -19,13 +19,14 @@ import json
 import os
 import subprocess
 import time
+from typing import Any
 
 from config_file import on_the_side as _later
 from config_file import process_running as running  # noqa: F401  (the hub asks for macos.running)
 
 OBS_SETTINGS = os.path.expanduser("~/Library/Application Support/obs-studio")
 BROWSERS = {"chrome": "Google Chrome.app", "edge": "Microsoft Edge.app", "chromium": "Chromium.app"}
-QUIET = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+QUIET: dict[str, Any] = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
 
 # One small script for every window job: the browser is named by its .app path, so the right one answers even
 # when several are installed, and a browser that isn't running is never started just to be asked.
@@ -55,7 +56,7 @@ ObjC.import('AppKit');
 var s = $.NSScreen.screens.objectAtIndex(0), f = s.frame, v = s.visibleFrame;
 JSON.stringify([v.origin.x, f.size.height - v.origin.y - v.size.height, v.origin.x + v.size.width, f.size.height - v.origin.y]);
 """
-_screen = {"at": 0.0, "area": (0, 25, 1440, 900)}   # a common MacBook screen until macOS answers
+_screen: dict[str, Any] = {"at": 0.0, "area": (0, 25, 1440, 900)}   # a common MacBook screen until macOS answers
 _refused = {"until": 0.0}                    # after macOS says no (or its question goes unanswered), leave it alone a while
 BACK_OFF = 60
 
@@ -154,7 +155,7 @@ async def open_app(app, url, where, place_it=True, wait=30):
     before = await asyncio.to_thread(windows, app)
     command = ["open", "-n", "-a", app, "--args", "--app=" + url, "--window-position=%d,%d" % where[:2], "--window-size=%d,%d" % where[2:]]
     try:
-        await asyncio.to_thread(subprocess.run, command, timeout=30, **QUIET)
+        await asyncio.to_thread(lambda: subprocess.run(command, timeout=30, **QUIET))
     except (OSError, subprocess.SubprocessError):
         return None
     if before is None:                      # no say over the browser's windows: it opened where it was asked, that's all
