@@ -11,7 +11,7 @@ def run(job):
 
 
 async def serving(test):
-    server = await asyncio.start_server(hub.serve, "127.0.0.1", 0)
+    server = await hub.listener.start_server(hub.serve, "127.0.0.1", 0)
     hub.PORT = server.sockets[0].getsockname()[1]
     async with server:
         return await test()

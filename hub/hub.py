@@ -44,6 +44,7 @@ from websockets.exceptions import ConnectionClosed, InvalidHandshake
 
 import config_file
 import emotes as emote_sources
+import listener
 import settings_ui
 import tailscale
 import updates
@@ -2609,7 +2610,7 @@ async def lan_on():
             remote_why = why
             return
     try:
-        remote_server = await asyncio.start_server(lambda r, w: serve(r, w, remote=True), address, remote_port())
+        remote_server = await listener.start_server(lambda r, w: serve(r, w, remote=True), address, remote_port())
         remote_address, remote_why = address, ""
         log.info("companion on %s (listening on %s)", lan_url(), address)
     except OSError as error:
@@ -2679,7 +2680,7 @@ async def tailscale_on():
     tailscale_why = "" if tailscale_seen else TAILSCALE_MISSING
     if tailscale_seen and (DEV.devices or DEV.pairing_open()) and not (remote_server and remote_address == tailscale_seen):
         try:
-            tailscale_server = await asyncio.start_server(lambda r, w: serve(r, w, remote=True), tailscale_seen, remote_port())
+            tailscale_server = await listener.start_server(lambda r, w: serve(r, w, remote=True), tailscale_seen, remote_port())
             tailscale_address = tailscale_seen
             log.info("companion on Tailscale at %s", tailscale_url())
         except OSError as error:
@@ -3483,6 +3484,8 @@ def start_log():
 
 def loop_problem(loop, context):
     """Whatever the event loop can't hand back to anyone (a request's job that failed, say): in the log, where it can be found."""
+    if listener.visitor_left(context):
+        return
     log.error("unexpected: %s", context.get("message", "no details"), exc_info=context.get("exception"))
 
 
@@ -3529,7 +3532,7 @@ async def main():
     global ready
     asyncio.get_running_loop().set_exception_handler(loop_problem)
     try:
-        server = await asyncio.start_server(serve, "127.0.0.1", PORT)
+        server = await listener.start_server(serve, "127.0.0.1", PORT)
     except OSError as error:
         if await asyncio.to_thread(other_hub_answers):
             log.info("port %d is taken: another CrossChat hub is already running", PORT)
