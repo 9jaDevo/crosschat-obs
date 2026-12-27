@@ -2,7 +2,7 @@
 
 For whoever publishes CrossChat's browser extension. Everything the [developer dashboard](https://chrome.google.com/webstore/devconsole) asks for is here, ready to paste.
 
-**Listing:** item ID `bnjoldkacppoejikoiccgkblbajbenhj`, submitted for review on 8 November 2026, rejected that day for listing platform names in the description (see [Things a reviewer may question](#things-a-reviewer-may-question)), and submitted again the same day with the description below. Version 1.8.0 was approved and is public: https://chromewebstore.google.com/detail/crosschat/bnjoldkacppoejikoiccgkblbajbenhj. Version 1.9.0 was submitted on 11 November 2026; 1.8.0 stays live until it passes.
+**Listing:** https://chromewebstore.google.com/detail/crosschat/bnjoldkacppoejikoiccgkblbajbenhj, item ID `bnjoldkacppoejikoiccgkblbajbenhj`, public since November 2026. The listing shows which version is live. The first submission was rejected for listing platform names in the description: see [Things a reviewer may question](#things-a-reviewer-may-question).
 
 ## Build the upload
 
@@ -35,7 +35,7 @@ It writes `dist/CrossChat-extension-<version>.zip` and refuses anything the stor
 **Description:**
 
 ```
-CrossChat puts the chat of the platforms you stream to in one window, and lets you answer everyone from there. This extension is the part that works in your browser. It needs the free CrossChat app on your computer: https://github.com/RandyNorthrup/crosschat-obs
+CrossChat puts the chat of the platforms you stream to in one window, and lets you answer everyone from there. This extension is the part that works in your browser. It needs the free CrossChat app on your computer: https://github.com/RandyNorthrup/crosschat
 
 What the extension does
 • Posts the replies you write in CrossChat, by typing them into each site's own chat box, as the account already signed in to your browser.
@@ -55,9 +55,9 @@ The sites it works with are listed on the project's page. CrossChat is an indepe
 
 **Pictures** (`assets/webstore/`): store icon `extension/icons/icon-128.png`; screenshots `screenshot-1-reply.png` to `screenshot-4-studio.png` (1280 × 800); small promo tile `promo-small-440x280.png`.
 
-**Homepage URL:** https://github.com/RandyNorthrup/crosschat-obs
+**Homepage URL:** https://github.com/RandyNorthrup/crosschat
 
-**Support URL:** https://github.com/RandyNorthrup/crosschat-obs/issues
+**Support URL:** https://github.com/RandyNorthrup/crosschat/issues
 
 ## Privacy tab
 
@@ -81,14 +81,14 @@ Connects the streamer's own live-stream pages to the CrossChat app on their comp
 - Leave the rest unticked: it reads no logins, health or financial data, location, browsing history or activity.
 - Tick all three certifications: not sold to third parties, not used for purposes unrelated to the single purpose, not used for creditworthiness or lending. Nothing is ever sent to the developer.
 
-**Privacy policy URL:** https://github.com/RandyNorthrup/crosschat-obs/blob/main/PRIVACY.md
+**Privacy policy URL:** https://github.com/RandyNorthrup/crosschat/blob/main/PRIVACY.md
 
 ## Test instructions
 
 The **Additional instructions** box takes at most 500 characters. Username and password stay empty.
 
 ```
-Needs the free CrossChat app on the same computer. It works on the tester's own live streams, so no account is supplied. To see it connect, with made-up chat and nothing posted: install Python 3.10+, download github.com/RandyNorthrup/crosschat-obs, run pip install -r hub/requirements.txt, then python hub/hub.py --demo. Open http://127.0.0.1:4466/ in the browser with the extension and send a reply: the demo shows it as sent. The extension has no interface of its own.
+Needs the free CrossChat app on the same computer. It works on the tester's own live streams, so no account is supplied. To see it connect, with made-up chat and nothing posted: install Python 3.10+, download github.com/RandyNorthrup/crosschat, run pip install -r hub/requirements.txt, then python hub/hub.py --demo. Open http://127.0.0.1:4466/ in the browser with the extension and send a reply: the demo shows it as sent. The extension has no interface of its own.
 ```
 
 ## A new version

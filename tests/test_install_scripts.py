@@ -293,6 +293,28 @@ def test_the_mac_and_linux_installer_says_what_windows_says_about_privacy():
 
 
 @needs_bash
+def test_an_upgrade_replaces_a_changed_file_that_has_the_old_ones_time_and_size(tmp_path):
+    # 1.9.2 and 1.9.3 for Mac and Linux gave every file one and the same time, and their OBS script differs in one digit.
+    source, app = tmp_path / "source", tmp_path / "app"
+    for top, version in ((source, "1.9.3"), (app, "1.9.2")):
+        for folder in ("extension", "hub", "obs"):
+            (top / folder).mkdir(parents=True)
+            (top / folder / "file").write_text(version, encoding="utf-8")
+            os.utime(top / folder / "file", (1767225600, 1767225600))
+    (app / "hub" / "gone.py").write_text("", encoding="utf-8")
+    run = tmp_path / "copy.sh"
+    run.write_text('set -eo pipefail\nfail() { echo "$1"; exit 1; }\nSOURCE="$1"; APP="$2"\n#'
+                   + section(read("scripts/install.sh"), "# Every file, ", "# ---- the other files"), encoding="utf-8", newline="\n")
+    done = subprocess.run([BASH, str(run), source.as_posix(), app.as_posix()], capture_output=True, timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert [(app / folder / "file").read_text("utf-8") for folder in ("extension", "hub", "obs")] == ["1.9.3"] * 3
+    assert not (app / "hub" / "gone.py").exists()
+    # Unpacked right over the installed one, it must not remove what it would copy.
+    done = subprocess.run([BASH, str(run), app.as_posix(), app.as_posix()], capture_output=True, timeout=60)
+    assert done.returncode == 0 and (app / "hub" / "file").read_text("utf-8") == "1.9.3", done.stdout + done.stderr
+
+
+@needs_bash
 def test_the_mac_and_linux_installer_saves_instagram_and_the_update_notice(tmp_path):
     # Its questions, from the real script, as a person answering yes to each.
     app = tmp_path / "app"

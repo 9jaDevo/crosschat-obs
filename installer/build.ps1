@@ -54,12 +54,14 @@ if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 New-Item -ItemType Directory -Force $Stage, (Join-Path $Stage 'docs'), (Join-Path $Stage 'installer') | Out-Null
 foreach ($folder in 'extension', 'hub', 'obs') { Copy-Item (Join-Path $Root $folder) $Stage -Recurse }
 Get-ChildItem $Stage -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
-foreach ($doc in 'THEMES.md', 'COMPANION.md', 'API.md', 'INSTALLER.md') { Copy-Item (Join-Path $Root "docs\$doc") (Join-Path $Stage 'docs') }
+foreach ($doc in 'THEMES.md', 'COMPANION.md', 'SETTINGS.md', 'API.md', 'INSTALLER.md') { Copy-Item (Join-Path $Root "docs\$doc") (Join-Path $Stage 'docs') }
 Copy-Item (Join-Path $PSScriptRoot 'first-steps.html') (Join-Path $Stage 'docs')
 Copy-Item (Join-Path $PSScriptRoot 'steps.ps1'), (Join-Path $PSScriptRoot 'privacy.txt') (Join-Path $Stage 'installer')
-foreach ($file in 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md') {
+foreach ($file in 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md', 'PRIVACY.md') {
     Copy-Item (Join-Path $Root $file) $Stage
 }
+& python (Join-Path $Root 'scripts\package_common.py') $Stage       # links to what isn't installed go to GitHub
+if ($LASTEXITCODE) { throw 'The documents could not be prepared' }
 
 # ---- CrossChat's own Python -----------------------------------------------------------------------------------
 $Py = Join-Path $Stage 'python'
@@ -75,9 +77,20 @@ $Packages = Join-Path $Py 'Lib\site-packages'
     --target $Packages -r (Join-Path $Root 'hub\requirements.lock')
 if ($LASTEXITCODE -ne 0) { throw 'pip could not fetch the pinned packages' }
 Get-ChildItem $Packages -Directory -Filter 'bin' | Remove-Item -Recurse -Force
-& (Join-Path $Py 'python.exe') -c 'import sys, ssl, ctypes, asyncio, sqlite3, requests, websockets, hub, devices; print(sys.version.split()[0])'
+foreach ($record in Get-ChildItem $Packages -Recurse -Filter 'RECORD') {      # no longer names the programs just removed
+    [IO.File]::WriteAllLines($record.FullName, [string[]]@(Get-Content $record.FullName | Where-Object { $_ -notmatch '^(\.\./)*bin/' }))
+}
+& (Join-Path $Py 'python.exe') -B -c 'import sys, ssl, ctypes, asyncio, sqlite3, requests, websockets, hub, devices; print(sys.version.split()[0])'
 if ($LASTEXITCODE -ne 0) { throw 'the bundled Python cannot run CrossChat' }
-& (Join-Path $Py 'python.exe') -m compileall -q $Packages | Out-Null
+# The same sources make the same setup program: no file's time of day goes in, not into Python's compiled files either.
+$Seconds = & python (Join-Path $Root 'scripts\package_common.py')
+if ($LASTEXITCODE -ne 0) { throw 'the time for the files is not known' }
+$Stamp = [DateTimeOffset]::FromUnixTimeSeconds([long]$Seconds).UtcDateTime
+function Set-Stamp { Get-ChildItem $Stage -Recurse -Force | ForEach-Object { $_.LastWriteTimeUtc = $Stamp } }
+Set-Stamp
+& (Join-Path $Py 'python.exe') -m compileall -q --invalidation-mode checked-hash $Packages (Join-Path $Stage 'hub') | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'compiling the Python files failed' }
+Set-Stamp
 
 # ---- the setup program ----------------------------------------------------------------------------------------
 $NsisDir = Join-Path $Work "nsis-$NsisVersion"
@@ -86,8 +99,11 @@ $Dist = Join-Path $Root 'dist'
 New-Item -ItemType Directory -Force $Dist | Out-Null
 $Name = "CrossChat-Setup-$Version.exe"
 $Out = Join-Path $Dist $Name
+$env:SOURCE_DATE_EPOCH = $Seconds                    # for the time NSIS writes in the program's header
 & (Join-Path $NsisDir 'makensis.exe') /V2 /INPUTCHARSET UTF8 "/DVERSION=$Version" "/DSTAGE=$Stage" "/DOUTFILE=$Out" (Join-Path $PSScriptRoot 'crosschat.nsi')
-if ($LASTEXITCODE -ne 0) { throw 'makensis failed' }
+$made = $LASTEXITCODE
+Remove-Item Env:SOURCE_DATE_EPOCH
+if ($made -ne 0) { throw 'makensis failed' }
 $Hash = (Get-FileHash $Out -Algorithm SHA256).Hash.ToLower()
 Set-Content -Path "$Out.sha256" -Value "$Hash  $Name" -NoNewline -Encoding ascii
 Write-Host $Out

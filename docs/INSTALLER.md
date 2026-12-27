@@ -24,7 +24,7 @@ The extension from the Chrome Web Store updates by itself. One loaded unpacked n
 
 ## Uninstalling
 
-Start menu → CrossChat → **Uninstall CrossChat**, or Settings → Apps → CrossChat → Uninstall. It stops CrossChat, offers to keep your settings and themes in `Documents\CrossChat backup`, and removes the folder, the Start-menu entries and the Apps entry.
+Start menu → CrossChat → **Uninstall CrossChat**, or Settings → Apps → CrossChat → Uninstall. It stops CrossChat, offers to keep your settings, themes, quick replies, filters and read-aloud settings in `Documents\CrossChat backup`, asks separately about your chat history, and removes the folder, the Start-menu entries and the Apps entry. Sign-ins are always removed.
 
 Two things only you can remove: the script in OBS (*Tools → Scripts*, select it, **−**), and the extension in your browser.
 
@@ -40,10 +40,12 @@ Two things only you can remove: the script in OBS (*Tools → Scripts*, select i
 Each setup program comes with a `.sha256` file and a signed build provenance attestation:
 
 ```powershell
-gh attestation verify CrossChat-Setup-<version>.exe --repo RandyNorthrup/crosschat-obs
+gh attestation verify CrossChat-Setup-<version>.exe --repo RandyNorthrup/crosschat
 ```
 
-From 1.7.2 the setup program is code-signed by Randy Northrup through Azure Artifact Signing (see the README's code signing policy). A newly signed program can still get a "Windows protected your PC" notice until Windows has seen enough downloads of it: choose **More info**, check the publisher says Randy Northrup, then **Run anyway**. Earlier setup programs (1.7.1 and before) aren't signed. The bundled `python.exe` and `pythonw.exe` are signed by the Python Software Foundation.
+For 1.9.3 and older, use `--repo RandyNorthrup/crosschat-obs`, the project's name when they were made.
+
+The setup program is code-signed by Randy Northrup through Azure Artifact Signing (see the README's [code signing policy](../README.md#code-signing-policy)). A newly signed program can still get a "Windows protected your PC" notice until Windows has seen enough downloads of it: choose **More info**, check the publisher says Randy Northrup, then **Run anyway**. The bundled `python.exe` and `pythonw.exe` are signed by the Python Software Foundation.
 
 ## How it's built
 
@@ -56,3 +58,5 @@ From 1.7.2 the setup program is code-signed by Randy Northrup through Azure Arti
 5. Downloads NSIS 3.13 and checks it against its pinned SHA-256 and SourceForge's published MD5. Then builds `installer/crosschat.nsi`.
 
 Nothing is installed on the build machine. To build it yourself on Windows: `pwsh installer/build.ps1`. The result is `dist\CrossChat-Setup-<version>.exe`.
+
+The same commit makes the same setup program, byte for byte: every file in it gets the commit's time, and Python's compiled files go by content and not by time. The published one differs from yours in its signature only. The packages in it are listed in `CrossChat-<version>.cdx.json`, next to it on the release page.

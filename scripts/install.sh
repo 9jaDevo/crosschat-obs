@@ -112,18 +112,18 @@ mkdir -p "$APP"
 if [ "$LINUX" = 1 ]; then
     chmod 700 "$APP"            # your settings, chat history and encrypted sign-ins: for your account only
 fi
+# Every file, whatever its time and size: rsync leaves a changed file alone when both are what they were.
 for folder in extension hub obs; do
-    if command -v rsync >/dev/null 2>&1; then
-        rsync -a --delete --exclude '__pycache__' "$SOURCE/$folder/" "$APP/$folder/" || fail "Copying $folder failed."
-    else                        # (some Linux systems come without rsync)
-        rm -rf "${APP:?}/$folder" && cp -R "$SOURCE/$folder" "$APP/$folder" && rm -rf "$APP/$folder/__pycache__" || fail "Copying $folder failed."
-    fi
+    if [ "$SOURCE" -ef "$APP" ]; then break; fi         # unpacked right over the installed one: it is all there
+    { rm -rf "${APP:?}/$folder" && cp -R "$SOURCE/$folder" "$APP/$folder" && rm -rf "$APP/$folder/__pycache__"; } || fail "Copying $folder failed."
 done
-for file in config.example.json README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md Uninstall.command; do
+# ---- the other files
+for file in config.example.json README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md SECURITY.md PRIVACY.md Uninstall.command; do
     if [ "$LINUX" = 1 ] && [ "$file" = Uninstall.command ]; then continue; fi
     if [ -f "$SOURCE/$file" ]; then cp -f "$SOURCE/$file" "$APP/"; fi
 done
-mkdir -p "$APP/scripts"
+mkdir -p "$APP/scripts" "$APP/docs"
+cp -f "$SOURCE/docs/"*.md "$APP/docs/"
 cp -f "$SOURCE/scripts/uninstall.sh" "$APP/scripts/"
 chmod +x "$APP/Uninstall.command" "$APP/scripts/uninstall.sh" 2>/dev/null || true
 if [ "$LINUX" != 1 ]; then
@@ -174,7 +174,7 @@ say "CrossChat runs only on this $MACHINE. It has no server, no account and no t
 say 'It connects only to the chat platforms you set up, and, unless you turn them off, to 7TV, BetterTTV and'
 say "FrankerFaceZ for emote pictures (they get your Twitch channel's public id). If you want it, it also asks GitHub"
 say 'once a day whether a newer CrossChat is out (off unless you say yes below).'
-say 'Every connection and what it sends: https://github.com/RandyNorthrup/crosschat-obs/blob/main/SECURITY.md#what-leaves-your-pc'
+say 'Every connection and what it sends: https://github.com/RandyNorthrup/crosschat/blob/main/SECURITY.md#what-leaves-your-pc'
 
 # ---- your channels ----------------------------------------------------------------------------------------
 step 'Your channels'
@@ -356,7 +356,7 @@ if [ "$LINUX" = 1 ]; then
     say '       http://127.0.0.1:4466/overlay/alerts     800 x 300'
     say '  Restyle them with "CrossChat: Theme Studio" in your app menu.'
     say ''
-    say '  Tell us what works and what doesn'"'"'t on your Linux at https://github.com/RandyNorthrup/crosschat-obs/issues'
+    say '  Tell us what works and what doesn'"'"'t on your Linux at https://github.com/RandyNorthrup/crosschat/issues'
     if [ "$obs_running" = 1 ]; then
         note '  OBS is open: after adding the script, it starts by itself. Already added? Press "Start the hub again" in Tools > Scripts.'
     fi
@@ -392,7 +392,7 @@ else
     say '  Restyle them in Applications > CrossChat > Theme Studio.'
     say ''
     say '  Tell us what works on your Mac and what doesn'"'"'t at'
-    say '  https://github.com/RandyNorthrup/crosschat-obs/issues'
+    say '  https://github.com/RandyNorthrup/crosschat/issues'
     if [ "$obs_running" = 1 ]; then
         note '  OBS is open: after adding the script, it starts by itself. Already added? Press "Start the hub again" in Tools > Scripts.'
     fi

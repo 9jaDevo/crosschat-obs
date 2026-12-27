@@ -23,7 +23,7 @@ SetCompressor /SOLID lzma
 
 !define APP "CrossChat"
 !define PUBLISHER "Randy Northrup"
-!define HOMEPAGE "https://github.com/RandyNorthrup/crosschat-obs"
+!define HOMEPAGE "https://github.com/RandyNorthrup/crosschat"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrossChat"
 !define PS 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File'
 
@@ -53,7 +53,7 @@ VIAddVersionKey "LegalCopyright" "MIT License, ${PUBLISHER}"
 !define MUI_ABORTWARNING
 
 !define MUI_WELCOMEPAGE_TITLE "CrossChat ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Every stream chat in one window for OBS Studio: read and reply to Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram and Rumble, moderate Twitch, YouTube and Kick, and put chat, featured messages, viewer counts and alerts on your stream.$\r$\n$\r$\nCrossChat installs for your Windows account only, brings its own Python, and needs no administrator rights.$\r$\n$\r$\nUpdating? Your settings, themes, sign-ins and chat history are kept. Close nothing: setup restarts CrossChat for an open OBS."
+!define MUI_WELCOMEPAGE_TEXT "Every stream chat in one window for OBS Studio: read and reply to Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram and Rumble, moderate Twitch, YouTube, Kick and Rumble, delete Facebook comments, and put chat, featured messages, viewer counts and alerts on your stream.$\r$\n$\r$\nCrossChat installs for your Windows account only, brings its own Python, and needs no administrator rights.$\r$\n$\r$\nUpdating? Your settings, themes, sign-ins and chat history are kept. Close nothing: setup restarts CrossChat for an open OBS."
 !insertmacro MUI_PAGE_WELCOME
 
 !define MUI_PAGE_HEADER_TEXT "Privacy"

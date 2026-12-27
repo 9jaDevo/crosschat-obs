@@ -53,9 +53,8 @@ jobs:
       - name: JSON files parse
         shell: bash
         run: for f in extension/manifest.json config.example.json hub/presets/*.json; do python -m json.tool "$f" > /dev/null; done
-      - name: Release package builds
-        shell: pwsh
-        run: ./scripts/package.ps1
+      - name: Windows package builds
+        run: python scripts/package_windows.py
       - name: Chrome Web Store package builds
         run: python scripts/package_extension.py
       - name: Setup program builds
@@ -66,6 +65,17 @@ jobs:
         run: python scripts/package_mac.py
       - name: Linux package builds
         run: python scripts/package_linux.py
+      - name: List of parts (SBOM)
+        run: python scripts/sbom.py
+      - name: The same sources make the same downloads, byte for byte
+        shell: bash
+        run: |
+          cp dist/*.sha256 "$RUNNER_TEMP"
+          sleep 2                                    # another time of day, which must not show
+          for kind in windows mac linux; do python "scripts/package_$kind.py" > /dev/null; done
+          python scripts/sbom.py > /dev/null
+          if [ "${{ matrix.python }}" = 3.14 ]; then pwsh installer/build.ps1 > /dev/null; fi
+          for sum in dist/*.sha256; do cmp "$sum" "$RUNNER_TEMP/$(basename "$sum")"; done
 
   # macOS: the same tests on a Mac, the OBS script in LuaJIT, then a real install and uninstall from the download.
   test-mac:
@@ -123,15 +133,17 @@ jobs:
           bash "$app/scripts/uninstall.sh" --quiet
           test ! -e "$app" && test ! -e "$HOME/Applications/CrossChat" && test -f "$HOME/Documents/CrossChat backup/config.json"
 
-  # Linux: the same tests on Ubuntu, with a real desktop keyring (GNOME Keyring in a D-Bus session of its own),
+  # Linux: the same tests on Ubuntu 24.04 and 26.04, with a real desktop keyring (GNOME Keyring in a D-Bus session of its own),
   # the OBS script in LuaJIT (lupa), real browser windows on an Xvfb display, then a real install and uninstall from
   # the download.
   test-linux:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.10", "3.14"]
+        include:
+          - { python: "3.10", os: ubuntu-24.04 }
+          - { python: "3.14", os: ubuntu-26.04 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -237,12 +249,15 @@ jobs:
   # widgets and the docked chat window in OBS's browser, a stream to an RTMP receiver here, OBS's WebSocket port free
   # once OBS closes, and a second start.
   obs-linux:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        obs: [ppa, flatpak]
+        include:
+          - { obs: ppa, os: ubuntu-24.04 }
+          - { obs: ppa, os: ubuntu-26.04 }
+          - { obs: flatpak, os: ubuntu-26.04 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -253,9 +268,14 @@ jobs:
       - name: OBS from the OBS Project's PPA, ffmpeg, Xvfb
         if: matrix.obs == 'ppa'
         run: |
+          # GitHub's Ubuntu 26.04 asks every source for amd64v3 packages only. The PPA's list of those is empty, and apt
+          # then takes Ubuntu's own OBS without a word, which has no Browser Source. Plain amd64 is what the PPA builds.
+          grep -rl Architecture-Variants /etc/apt/apt.conf /etc/apt/apt.conf.d 2>/dev/null | xargs -r sudo rm -v
           sudo add-apt-repository -y ppa:obsproject/obs-studio
           sudo apt-get install -y -q obs-studio ffmpeg xvfb
           obs --version
+          version=$(dpkg-query -W -f='${Version}' obs-studio)
+          case $version in *obsproject*) ;; *) echo "::error::OBS $version isn't the OBS Project's"; exit 1;; esac
       - name: OBS from Flathub, ffmpeg, Xvfb
         if: matrix.obs == 'flatpak'
         run: |

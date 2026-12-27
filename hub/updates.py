@@ -12,7 +12,7 @@ import re
 
 import requests
 
-REPO = "RandyNorthrup/crosschat-obs"
+REPO = "RandyNorthrup/crosschat"
 REPO_ID = 1441150407                         # the same repository by its number, which stays when its name changes
 ADDRESS = "https://api.github.com/repositories/%d/releases/latest" % REPO_ID
 PAGE = "https://github.com/%s/releases/tag/v%s"

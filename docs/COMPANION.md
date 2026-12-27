@@ -20,8 +20,8 @@ Nothing is installed on the other device: it's a web page, and you can add it to
 
 1. On the streaming PC, open the CrossChat window and press the **gear** (Settings) → **Pair a device**.
 2. A QR code, a 6-digit code and an address appear. The code works for **5 minutes**.
-3. On the phone, scan the QR code with the camera. On another PC, type the address into its browser. Press **Pair this device**: the code is already filled in. The chat opens.
-4. The first time, Windows asks whether CrossChat may use the network. Choose **Allow** for **private networks**. On a Mac or Linux, pairing stays off until you set `"remote": {"bind": "<your computer's address>"}` in `config.json`.
+3. On the phone, scan the QR code with the camera and open the link. On another PC, type the address into its browser. The code is already filled in: press **Pair this device**, and the chat opens.
+4. The first time, Windows asks whether **Python**, the program CrossChat runs on, may use the network. Choose **Allow** for **private networks**. On a Mac or Linux, pairing on the home network stays off until you set `"remote": {"bind": "<your computer's address>"}` in `config.json`.
 
 <p align="center"><img src="../assets/screenshots/companion-pair.png" alt="Settings on the streaming PC: paired devices and the pairing QR code" width="360"></p>
 
@@ -138,8 +138,8 @@ These are set up on the streaming PC, in Settings there.
 
 - **Text to speech** reads chat through the streaming PC's speakers: every message, questions only, events (subs, raids…), messages that start with a command such as `!tts`, or just the message you show on stream. Pick the voice, speed and volume, whether to say who wrote it, and whether to skip links. **Test the voice** tries it; **Stop reading** (also on the companion, and in the bar above the box while it reads) stops and skips what's waiting.
   - Voices listed **On this PC** stay on the PC. Voices listed **Online** (Edge's "Natural" voices, Chrome's Google voices) send the text they read to Microsoft or Google to make the audio; Settings says so when you pick one. CrossChat never picks an online voice by itself.
-  - Lines are read one at a time, never over each other. Hidden messages are never read.
-- **Filters** hide messages by word or phrase, by viewer (name or @handle), `!commands`, and known chat bots. Hidden messages never reach the on-stream widgets; in the chat list they stay, dimmed, with why.
+  - Lines are read one at a time, never over each other. A long message is cut at 200 characters (**Longest message read**, 20 to 500), and **From** picks the platforms. Hidden messages, your own lines, and TikTok likes and joins are never read by themselves.
+- **Filters** hide messages by word or phrase, by viewer (name or @handle), `!commands`, and known chat bots. The last two are on from the start. A new filter also hides what was said before. Hidden messages never reach the on-stream widgets; in the chat list they stay, dimmed, with why.
 - **Chat history**: every stream's chat is saved on the streaming PC. Settings → **Open chat history** lists your streams, newest first. Open one to search it by name or words, show one platform or questions only, and **Export** it as a spreadsheet (CSV) or a web page (HTML).
 - **Connections** shows how each chat is doing: how long it has been connected, when the last message came and how often it reconnected. The same line is in the tooltip of each platform pill at the top.
 
@@ -148,7 +148,7 @@ These are set up on the streaming PC, in Settings there.
 | | |
 |---|---|
 | **Channels & options** | Your Twitch, YouTube, Kick and TikTok channels, Facebook, Instagram and X on or off, the streaming app, X's title, the window, emotes, chat history and the companion, each with a line on what it does (on the streaming PC). **Save** checks every value and says which changes wait for OBS or CrossChat to restart, and has **Close CrossChat** when it follows Streamlabs or nothing. The first time CrossChat runs without any channel, Settings opens here. |
-| **Look and sound** | Auto (follows the device), Light or Dark; a ding when a message arrives. Each device remembers its own. |
+| **Look and sound** | Auto (follows the device's own setting), Light or Dark; a ding when a message arrives. Each device remembers its own. |
 | **Text to speech** | What to read, voice, speed, volume (on the streaming PC). **Stop reading** works from any device. |
 | **Filters** | Words, viewers, `!commands`, bots (on the streaming PC). |
 | **Connections** | Each chat's health; connect or disconnect Twitch, Kick, Rumble and Discord (on the streaming PC). |
@@ -170,8 +170,8 @@ These are set up on the streaming PC, in Settings there.
 - **From away from home**, the safe way is [Tailscale](https://tailscale.com): a private, encrypted network between your own devices, free for personal use.
   1. Install Tailscale on the streaming PC and on the phone, and sign in to the same account on both.
   2. On the streaming PC: Settings → Paired devices → switch on **Away from home too, with Tailscale**. It shows the PC's Tailscale address, or says what's missing.
-  3. **Pair a device** and scan the QR code. With Tailscale on, the code uses the PC's Tailscale address, so it works at home and away while Tailscale runs on the phone. A phone paired before needs pairing once more.
-  - Pairing is still required. The companion listens only on the address Windows has on Tailscale's own adapter (on Linux, `tailscale0`), and stops listening there when Tailscale stops.
+  3. Press **Pair a device**, scan the QR code and press **Pair this device** on the phone. With Tailscale on, the code uses the PC's Tailscale address, so it works at home and away while Tailscale runs on the phone. A phone paired before needs pairing once more.
+  - Pairing is still required. The companion listens only on the address Windows has on Tailscale's own adapter (on Linux, `tailscale0`), and stops listening there when Tailscale stops. This works with a Windows or Linux streaming PC, not with a Mac. On Linux it needs no `bind` setting.
 - Removing a device in Settings takes effect immediately. The device then says it is no longer paired.
 
 ## Troubleshooting
@@ -183,5 +183,4 @@ These are set up on the streaming PC, in Settings there.
 | "This device is no longer paired" | It was removed, or its key was cleared with the browser's data. Pair it again. |
 | "Needs the CrossChat window open on the streaming PC" | Open it there: Start menu → CrossChat → **Open chat** (Chrome or Edge with the extension), or go live and it opens by itself. |
 | "Connect Twitch in Settings to reply on Twitch" | Twitch replies and moderation go through Twitch's official API: Settings → Connections → **Connect Twitch** on the streaming PC. The same goes for Kick. |
-| Twitch says "This CrossChat has no Twitch app Client ID" | This build can't connect to Twitch's API, so Twitch chat is read only in it. |
 | Nothing is read aloud | Is **Read chat aloud** on (Settings → Text to speech)? Is the CrossChat window open on the streaming PC in Chrome or Edge (not just docked in OBS)? If it says "Click anywhere in this window once", do that: browsers only speak after a click. |

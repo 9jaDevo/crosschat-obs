@@ -355,9 +355,9 @@
   // ---- the update notice, Discord ------------------------------------------------------------------------------------
   // The only link the update notice may open: a CrossChat release page on GitHub ('' for anything else).
   // The link is rebuilt from CrossChat's own address and the version's numbers, so nothing from the message reaches the page.
-  const RELEASES = 'https://github.com/RandyNorthrup/crosschat-obs/releases/tag/v';
+  const RELEASES = 'https://github.com/RandyNorthrup/crosschat/releases/tag/v';
   const releaseLink = (url) => {
-    const m = /^https:\/\/github\.com\/RandyNorthrup\/crosschat-obs\/releases\/tag\/v(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(typeof url === 'string' ? url : '');
+    const m = /^https:\/\/github\.com\/RandyNorthrup\/crosschat\/releases\/tag\/v(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(typeof url === 'string' ? url : '');
     return m ? RELEASES + [m[1], m[2], m[3]].map(Number).join('.') : '';
   };
   // The extension in this browser is older than CrossChat: an unpacked extension keeps its old code after an update
@@ -1650,7 +1650,7 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     $('channels-first').hidden = true; savedSay('');
     if (!ctx.remote) { drawChannels(); loadConfig().then(drawChannels); }
     $('devices-section').hidden = ctx.remote;
-    $('firewall-hint').hidden = A.onMac(navigator.platform);       // (a Mac: the Pair button says what it needs)
+    $('firewall-hint').hidden = !/^Win/.test(navigator.platform);  // (a Mac or Linux: the Pair button says what it needs)
     $('tailscale-row').hidden = $('tailscale-hint').hidden = A.onMac(navigator.platform);    // (no Tailscale on a Mac yet: tailscale.py)
     $('update-row').hidden = ctx.remote;
     $('filters-section').hidden = ctx.remote;

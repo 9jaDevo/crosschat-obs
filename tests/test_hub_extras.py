@@ -59,7 +59,7 @@ def test_update_check_asks_one_fixed_address_and_builds_its_own_link():
         return Answer(data=release("v1.7.0"))
 
     found = updates.newest("1.6.0", get)
-    assert found == {"version": "1.7.0", "url": "https://github.com/RandyNorthrup/crosschat-obs/releases/tag/v1.7.0"}  # never html_url
+    assert found == {"version": "1.7.0", "url": "https://github.com/RandyNorthrup/crosschat/releases/tag/v1.7.0"}  # never html_url
     url, kw = asked[0]
     assert url == "https://api.github.com/repositories/1441150407/releases/latest"       # by number: a renamed repository still answers
     assert kw["headers"] == {"User-Agent": "CrossChat/1.6.0", "Accept": "application/vnd.github+json"}   # nothing about the streamer

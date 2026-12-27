@@ -77,15 +77,17 @@ Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Where-Object { $_.
     Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue      # the venv launcher and its child: one may be gone already
 }
 New-Item -ItemType Directory -Force $App | Out-Null
+# robocopy leaves a file alone when its time and size are what they were: each release's files have a time of their own.
 foreach ($folder in 'extension', 'hub', 'obs') {
     & robocopy (Join-Path $Source $folder) (Join-Path $App $folder) /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { Say "Copying $folder failed (robocopy $LASTEXITCODE)." Red; exit 1 }
 }
-foreach ($file in 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'Uninstall.cmd') {
+foreach ($file in 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md', 'PRIVACY.md', 'Uninstall.cmd') {
     $from = Join-Path $Source $file
     if (Test-Path $from) { Copy-Item $from $App -Force }
 }
-New-Item -ItemType Directory -Force (Join-Path $App 'scripts') | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $App 'scripts'), (Join-Path $App 'docs') | Out-Null
+Copy-Item (Join-Path $Source 'docs\*.md') (Join-Path $App 'docs') -Force
 Copy-Item (Join-Path $Source 'scripts\uninstall.ps1') (Join-Path $App 'scripts') -Force
 Get-ChildItem $App -Recurse -File | Unblock-File
 Say 'Done.'
@@ -113,7 +115,7 @@ Say 'CrossChat runs only on this PC. It has no server, no account and no telemet
 Say 'It connects only to the chat platforms you set up, and, unless you turn them off, to 7TV, BetterTTV and'
 Say 'FrankerFaceZ for emote pictures (they get your Twitch channel''s public id). If you want it, it also asks GitHub'
 Say 'once a day whether a newer CrossChat is out (off unless you say yes below).'
-Say 'Every connection and what it sends: https://github.com/RandyNorthrup/crosschat-obs/blob/main/SECURITY.md#what-leaves-your-pc'
+Say 'Every connection and what it sends: https://github.com/RandyNorthrup/crosschat/blob/main/SECURITY.md#what-leaves-your-pc'
 
 # ---- your channels ----------------------------------------------------------------------------------------
 Step 'Your channels'

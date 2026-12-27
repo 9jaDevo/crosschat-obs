@@ -34,6 +34,7 @@ For the extension: `chrome://extensions` → **Developer mode** → **Load unpac
 
 ```sh
 ruff check hub scripts tests
+python -m mypy
 python -m pytest -q
 node --test "tests/js/*.test.mjs"
 ```
@@ -44,12 +45,13 @@ GitHub runs these on Windows, macOS and Linux, on the oldest and the newest Pyth
 
 - **A new feature comes with automated tests** of what it does.
 - **A fix comes with a test that fails without it.** Please check that it really does: run it once against the old code.
-- A change to `hub/` must not lower the coverage: at least 90% of statements and 80% of branches.
+- At least 90% of the statements and 80% of the branches in `hub/` have to run in the tests, all systems together. `scripts/coverage_gate.py` checks it on every pull request.
+- Code that reads something from outside (a platform's answer, a file, a request) gets a test in `tests/test_random_input.py` too: whatever comes in, it must not stop the rest.
 - A test must not touch a real account, start a real stream or need the internet. `tests/conftest.py` gives every test an empty folder of its own.
 
 ### Coding standards
 
-- **Python** follows [PEP 8](https://peps.python.org/pep-0008/) with lines of up to 160 characters, checked by [Ruff](https://docs.astral.sh/ruff/). Only `requests` and `websockets` may be needed at run time.
+- **Python** has type annotations, checked by [mypy](https://mypy-lang.org/) as on each system, and follows [PEP 8](https://peps.python.org/pep-0008/) with lines of up to 160 characters, checked by [Ruff](https://docs.astral.sh/ruff/). Only `requests` and `websockets` may be needed at run time.
 - **JavaScript** is plain modern JavaScript, checked with `node --check`: no framework, no build step, nothing loaded from another server.
 - Text that comes from a viewer, a theme or a website is put on a page as text, never as HTML.
 - **Every source file starts with its license**: `SPDX-License-Identifier: MIT` and the copyright line.

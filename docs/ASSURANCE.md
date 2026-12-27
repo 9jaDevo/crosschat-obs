@@ -20,8 +20,9 @@
 | **An overlay page of yours** (from someone else, say) | Reply as you, read history, read a sign-in on its way back | It runs at an address of its own, which the browser keeps apart. It gets a reduced feed and nothing else | `test_features_14.py`, `test_security.py` |
 | **Another browser extension** | Call the hub | The browser marks requests of an extension that wasn't allowed to reach this computer, and those are refused | `test_security.py` |
 | **A device on your network** | Guess a pairing code, use up every connection, keep reading after it was removed | The port is open only while something is paired. A code has 6 digits, 5 minutes and 5 tries. Each address and device has a share of the connections. Removing a device ends its open pages | `test_companion.py`, `test_security.py` |
+| **Any program that can connect** | Cut its connections off at the moment they are let in, which stops Python's own server on Windows for good | CrossChat lets connections in itself and carries on with the next one | `test_listener.py` |
 | **Another account on the computer** | Call the hub on `127.0.0.1` | The system is asked who is calling (Windows and Linux) | `test_caller.py` |
-| **A platform, or someone posing as one** | An answer that is too big, malformed or false | TLS with certificate checks, and timeouts. A message that can't be read is skipped and the rest goes on | `test_reliability.py`, `test_platforms.py` |
+| **A platform, or someone posing as one** | An answer that is too big, malformed or false | TLS with certificate checks, and timeouts. A message that can't be read is skipped and the rest goes on. Every reader of outside data is tried with thousands of random and half-valid inputs | `test_reliability.py`, `test_platforms.py`, `test_random_input.py` |
 | **Someone changing a package on its way to you** | A changed dependency or download | Dependencies are pinned to their checksums. Workflow actions are pinned to commits. The setup program is signed. Every download has a provenance attestation | `test_install_scripts.py`, `release.yml` |
 
 ## Where trust changes

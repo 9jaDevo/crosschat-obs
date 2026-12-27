@@ -95,9 +95,10 @@ jobs:
       - name: Build the zips
         shell: pwsh
         run: |
-          ./scripts/package.ps1
+          python scripts/package_windows.py
           python scripts/package_mac.py
           python scripts/package_linux.py
+          python scripts/sbom.py
       - name: Build the setup program
         shell: pwsh
         run: ./installer/build.ps1
@@ -122,7 +123,7 @@ jobs:
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
           description: CrossChat
-          description-url: https://github.com/RandyNorthrup/crosschat-obs
+          description-url: https://github.com/RandyNorthrup/crosschat
           exclude-environment-credential: true
       - name: Check the signature, then write the checksum again
         shell: pwsh
@@ -142,6 +143,7 @@ jobs:
             dist/CrossChat-Setup-*.exe
             dist/CrossChat-*-mac.zip
             dist/CrossChat-*-linux.tar.gz
+            dist/CrossChat-*.cdx.json
       - name: Release notes from CHANGELOG.md
         shell: pwsh
         run: |
@@ -150,8 +152,8 @@ jobs:
           $match = [regex]::Match($text, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)")
           if (-not $match.Success) { throw "CHANGELOG.md has no section for $version" }
           $footer = "`n`n---`n**Code signing:** the Windows setup program is signed with Azure Artifact Signing (publisher: Randy Northrup). " +
-            "Policy: see the [README](https://github.com/RandyNorthrup/crosschat-obs#code-signing-policy). " +
-            "Check any download with ``gh attestation verify <file> --repo RandyNorthrup/crosschat-obs``."
+            "Policy: see the [README](https://github.com/RandyNorthrup/crosschat#code-signing-policy). " +
+            "Check any download with ``gh attestation verify <file> --repo RandyNorthrup/crosschat``."
           Set-Content notes.md ($match.Groups[1].Value.Trim() + $footer)
       - name: Publish
         env:
@@ -163,4 +165,5 @@ jobs:
             "dist/CrossChat-$version-windows.zip" "dist/CrossChat-$version-windows.zip.sha256" `
             "dist/CrossChat-$version-mac.zip" "dist/CrossChat-$version-mac.zip.sha256" `
             "dist/CrossChat-$version-linux.tar.gz" "dist/CrossChat-$version-linux.tar.gz.sha256" `
+            "dist/CrossChat-$version.cdx.json" "dist/CrossChat-$version.cdx.json.sha256" `
             --title "CrossChat $version" --notes-file notes.md --latest

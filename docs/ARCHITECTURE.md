@@ -32,6 +32,7 @@ flowchart LR
 |---|---|
 | `hub/hub.py` | The hub: follows the streaming app, reads Twitch, YouTube and Kick chat, takes in what the extension reads, applies filters, serves the pages, and hands out jobs |
 | `hub/caller.py` | Tells whether a program that calls the hub belongs to the person running it |
+| `hub/listener.py` | Lets connections in. It keeps answering when one is cut off while it is let in, which makes Python's own server on Windows close for good |
 | `hub/twitch_api.py`, `kick_api.py`, `rumble_api.py` | The platforms' official APIs: signing in, sending, moderating |
 | `hub/discord_relay.py` | Posts to one Discord channel through a webhook, if you connect one |
 | `hub/devices.py`, `tailscale.py` | Paired devices, and this computer's own Tailscale address |
