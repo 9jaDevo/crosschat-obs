@@ -46,8 +46,9 @@ async def until(true, job, seconds=5):
             assert time.monotonic() < deadline and not task.done(), "it never happened"
             await real_sleep(0.005)
     finally:
-        task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
+        while not task.done():      # more than once: up to Python 3.11, wait_for loses a cancel that comes as its job ends
+            task.cancel()
+            await asyncio.wait({task}, timeout=0.05)
 
 
 # ---- Twitch ------------------------------------------------------------------------------------------------------------
@@ -130,6 +131,21 @@ def test_twitch_hanging_up_or_a_line_too_long_only_starts_over(live, monkeypatch
         await until(lambda: len(calls) >= 4, hub.twitch("chan"))
         listening.close()
     run(go())
+
+
+def test_a_connection_lost_in_the_middle_of_a_line_is_noticed_at_once():
+    async def go():
+        reader = hub.told_when_lost(asyncio.StreamReader())
+        line = asyncio.create_task(reader.readline())
+        await real_sleep(0)
+        reader.feed_data(b"half a li")                                          # both before readline gets its turn
+        reader.set_exception(ConnectionResetError("gone"))
+        await asyncio.wait({line}, timeout=0.2)
+        assert line.done(), "it waits for the rest of the line"
+        with pytest.raises(ConnectionResetError):
+            await reader.readline()
+        return line.result()
+    assert run(go()) == b"half a li"
 
 
 # ---- YouTube -----------------------------------------------------------------------------------------------------------

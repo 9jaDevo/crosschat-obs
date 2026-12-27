@@ -29,16 +29,6 @@ import vault
 from test_companion import http, post, run, serving
 
 
-class FakeReader:
-    def __init__(self, lines):
-        self.lines = [line.encode() + b"\r\n" for line in lines]
-
-    async def readline(self):
-        if self.lines:
-            return self.lines.pop(0)
-        await asyncio.sleep(3600)                  # then quiet, like a chat with nobody talking
-
-
 class FakeWriter:
     def write(self, data):
         pass
@@ -57,7 +47,9 @@ def test_one_unreadable_twitch_line_is_skipped(home, monkeypatch):
              "@badges=;display-name=Good;id=g1 :good!good@good.tmi.twitch.tv PRIVMSG #chan :still here"]
 
     async def connection(*args, **kwargs):
-        return FakeReader(lines), FakeWriter()
+        reader = asyncio.StreamReader()             # these lines, then quiet, like a chat with nobody talking
+        reader.feed_data("".join(line + "\r\n" for line in lines).encode())
+        return reader, FakeWriter()
 
     real_tags = hub.irc_tags
 

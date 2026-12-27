@@ -450,6 +450,19 @@ def gifts(count, unit):
     return ("a " + unit) if count in ("", "1") else "%s %ss" % (count, unit)
 
 
+def told_when_lost(reader):
+    """The same reader, but one that stops waiting when its connection breaks. asyncio's readline asks whether the
+    connection is lost only before it starts: one that broke just as a piece of a line came in left it waiting for the
+    rest until its time was up, 400 seconds for Twitch, with no chat."""
+    lost = reader.set_exception
+
+    def set_exception(error):
+        lost(error)
+        reader.feed_eof()
+    reader.set_exception = set_exception
+    return reader
+
+
 async def twitch(channel_name):
     wait = 2
     while True:
@@ -457,13 +470,15 @@ async def twitch(channel_name):
         try:
             set_status("twitch", "waiting")
             reader, writer = await asyncio.wait_for(asyncio.open_connection("irc.chat.twitch.tv", 6697, ssl=True), 20)
+            told_when_lost(reader)
             writer.write(("CAP REQ :twitch.tv/tags twitch.tv/commands\r\nNICK justinfan%d\r\nJOIN #%s\r\n"
                           % (random.randint(10000, 99999), channel_name)).encode())
             await writer.drain()
             while True:
-                line = (await asyncio.wait_for(reader.readline(), 400)).decode("utf-8", "replace").rstrip("\r\n")
-                if not line:
+                heard = await asyncio.wait_for(reader.readline(), 400)
+                if not heard.endswith(b"\n"):                  # it ended, maybe in the middle of a line
                     break
+                line = heard.decode("utf-8", "replace").rstrip("\r\n")
                 if line.startswith("PING"):
                     writer.write(b"PONG :tmi.twitch.tv\r\n")
                     await writer.drain()
