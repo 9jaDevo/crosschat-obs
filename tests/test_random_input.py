@@ -221,6 +221,7 @@ def test_an_odd_emote_list_never_costs_the_others(found):
 
 # ---- Discord: nobody is pinged and nothing is clickable --------------------------------------------------------------------------
 nasty = st.lists(st.sampled_from(["@everyone", "@here", "<@123>", "<@&1>", "<#5>", "[a](https://evil.example)", "https://evil.example/`x",
+                                  "steam://run/1", "discord.gg/x", "://",
                                   "```", "||", "\\", "`", "\n", "# big", "> quote", "*", "_", "<t:1>", "a", " ", "é", "😀"]) | text, max_size=12).map("".join)
 
 
@@ -245,7 +246,7 @@ def test_nothing_typed_in_chat_pings_or_links_in_discord(name, said, kind):
     assert len(line) <= discord_relay.LINE_MOST
     assert not re.search(r"@(everyone|here|&?\d)", line)
     plain = outside_code(line)
-    assert "://" not in plain and "](" not in plain and "||" not in plain and "<" not in plain
+    assert not re.search(r"://|\.gg/", plain) and "](" not in plain and "||" not in plain and "<" not in plain
 
 
 # ---- names of files, themes and settings -------------------------------------------------------------------------------------------

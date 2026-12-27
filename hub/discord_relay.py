@@ -35,7 +35,7 @@ TRIES = 5                                    # attempts at one post before it is
 SUPPRESS_EMBEDS, SUPPRESS_NOTIFICATIONS = 1 << 2, 1 << 12
 HELLO = "CrossChat is connected to this channel. What you picked in CrossChat's Settings gets posted here while you're live."
 MARKDOWN = re.compile(r"([\\*_~`|\[\]()<>#-])")
-LINK = re.compile(r"https?://\S+|www\.\S+", re.I)
+LINK = re.compile(r"://|www\.|\.[a-z]{2,}/", re.I)      # Discord also opens steam://, and shows discord.gg/... as an invite
 log = logging.getLogger("crosschat")
 
 
@@ -56,14 +56,8 @@ class Gone(DiscordError):
 def plain(text):
     """Chat text as Discord shows it literally: one line, formatting characters escaped, no working @mentions, and
     links in `code` (shown, but not clickable and not previewed)."""
-    text = " ".join(str(text or "").split())
-    out, at = [], 0
-    for found in LINK.finditer(text):
-        out.append(MARKDOWN.sub(r"\\\1", text[at:found.start()]))
-        out.append("`%s`" % found.group().replace("`", ""))
-        at = found.end()
-    out.append(MARKDOWN.sub(r"\\\1", text[at:]))
-    return "".join(out).replace("@", "@​")
+    words = ["`%s`" % word.replace("`", "") if LINK.search(word) else MARKDOWN.sub(r"\\\1", word) for word in str(text or "").split()]
+    return " ".join(words).replace("@", "@​")
 
 
 def cut(text, most):

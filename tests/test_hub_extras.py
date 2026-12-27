@@ -282,8 +282,10 @@ def test_chat_reaches_discord_as_plain_text_that_pings_nobody():
     line = discord_relay.line(chat("**boss**", "@everyone hi <@123> ||spoiler|| [click](https://evil.example) see https://x.example/a`b"), names)
     assert "@everyone" not in line and "@\u200beveryone" in line
     assert "<@123>" not in line and "\\<@\u200b123\\>" in line
-    assert "\\|\\|spoiler\\|\\|" in line and "\\[click\\]" in line
-    assert "`https://x.example/ab`" in line and "`https://evil.example)`" in line     # links shown, not clickable
+    assert "\\|\\|spoiler\\|\\|" in line
+    assert "`https://x.example/ab`" in line and "`[click](https://evil.example)`" in line     # links shown, not clickable
+    links = discord_relay.line(chat("a", "steam://run/1 discord.gg/free WWW.x.example [a](b) 3.5/5"), names)
+    assert links.endswith(r": `steam://run/1` `discord.gg/free` `WWW.x.example` \[a\]\(b\) 3.5/5")    # Discord opens the first two as well
     assert line.startswith("**\\*\\*boss\\*\\*** (Twitch): ")
     assert len(discord_relay.line(chat("a", "x" * 5000), names)) <= discord_relay.LINE_MOST
     assert discord_relay.shown(chat("a", "b")) and not discord_relay.shown(chat("a", "b", hidden="word"))
