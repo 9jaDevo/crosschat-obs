@@ -170,9 +170,9 @@ def test_setups_uninstall_step_keeps_what_it_is_told_to(windows, flags, kept):
         assert sorted(os.listdir(windows.keep)) == sorted(kept)
 
 
-def stop_hub(windows, timeout=120):
+def setup_step(windows, step="stop-hub", timeout=120):
     done = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(ROOT, "installer", "steps.ps1"),
-                           "-Step", "stop-hub", "-App", str(windows.app)], capture_output=True, timeout=timeout,
+                           "-Step", step, "-App", str(windows.app)], capture_output=True, timeout=timeout,
                           env={**os.environ, "TEMP": str(windows.menu)})             # (where it notes what to start again)
     return done.returncode, done.stdout.decode(errors="replace"), done.stderr.decode(errors="replace")
 
@@ -182,14 +182,65 @@ def contents(folder):
 
 
 @windows_only
-@pytest.mark.parametrize("name", ["control.py", "hub.py"])
+@pytest.mark.parametrize("name", ["hub\\control.py", "hub\\hub.py", "README.md"])
 def test_setup_names_a_file_in_use_and_leaves_the_old_version_whole(windows, name):
     (windows.app / "hub" / "hub.py").write_text("old", encoding="utf-8")
+    (windows.app / "README.md").write_text("old", encoding="utf-8")
     before = contents(windows.app)
-    with open(windows.app / "hub" / name, "rb"):
-        code, said, wrong = stop_hub(windows)
-    assert (code, said) == (3, "hub\\" + name), wrong
+    with open(windows.app / name, "rb"):
+        code, said, wrong = setup_step(windows)
+    assert (code, said) == (3, name), wrong
     assert contents(windows.app) == before
+
+
+def new_version(app):
+    """What setup does next, cut off halfway: some of the old files gone, some new ones there."""
+    shutil.rmtree(app / "scripts")
+    (app / "hub" / "control.py").unlink()
+    (app / "hub" / "hub.py").write_text("new", encoding="utf-8")
+    (app / "README.md").write_text("new and longer", encoding="utf-8")
+    (app / "python").mkdir()
+    (app / "python" / "python.exe").write_text("new", encoding="utf-8")
+
+
+@windows_only
+@pytest.mark.parametrize("next_step", ["put-back", "stop-hub"])       # setup could not write a file; or it was cut off, and runs again
+def test_the_old_version_comes_back_when_the_new_one_is_not_whole(windows, next_step):
+    (windows.app / "hub" / "hub.py").write_text("old", encoding="utf-8")
+    (windows.app / "README.md").write_text("old", encoding="utf-8")
+    before = contents(windows.app)
+    code, said, wrong = setup_step(windows)
+    assert (code, said) == (0, "") and (windows.app / "old version" / "hub" / "hub.py").read_text("utf-8") == "old", wrong
+    assert not (windows.app / "old version" / "config.json").exists()                     # your own files stay where they are
+    new_version(windows.app)
+    (windows.app / "config.json").write_text('{"mine": "since"}', encoding="utf-8")
+    before["config.json"] = b'{"mine": "since"}'
+    code, said, wrong = setup_step(windows, next_step)
+    assert (code, said) == (0, ""), wrong
+    if next_step == "put-back":
+        assert contents(windows.app) == before
+    else:                                                                 # ready for the new version again, with the old one kept
+        assert {name[12:]: data for name, data in contents(windows.app).items() if name.startswith("old version") and name[12:] != "whole"} \
+            == {name: data for name, data in before.items() if name.split("\\")[0] in ("hub", "scripts", "README.md", "Uninstall.cmd")}
+
+
+@windows_only
+def test_what_is_left_of_a_replaced_version_never_comes_back(windows):
+    (windows.app / "hub" / "hub.py").write_text("new", encoding="utf-8")
+    (windows.app / "old version" / "hub").mkdir(parents=True)              # (setup deletes it last, and was cut off)
+    (windows.app / "old version" / "hub" / "hub.py").write_text("old", encoding="utf-8")
+    code, said, wrong = setup_step(windows, "put-back")
+    assert (code, said) == (0, ""), wrong
+    assert (windows.app / "hub" / "hub.py").read_text("utf-8") == "new" and not (windows.app / "old version").exists()
+
+
+def test_setup_keeps_and_checks_every_file_it_replaces():
+    steps, build = read("installer/steps.ps1"), read("installer/build.ps1")
+    lists = [re.findall(r"'([^']+)'", re.search(r"^\$%s = ((?:.+\n)(?: {9}.+\n)?)" % name, steps, re.M).group(1)) for name in ("Folders", "Files")]
+    written = re.findall(r"'([^']+)'", re.search(r"foreach \(\$file in ((?:'[^']+'(?:, )?)+)\)", build).group(1))
+    assert written and set(written) <= set(lists[1])
+    replaced = re.findall(r'^  (?:RMDir /r|Delete) "\$INSTDIR\\([\w.]+)"', read("installer/crosschat.nsi"), re.M)
+    assert set(replaced) == {*lists[0], "Uninstall.cmd", "Install.cmd"}
 
 
 @windows_only
@@ -203,7 +254,7 @@ def test_setup_waits_for_a_file_in_use_for_a_moment(windows):
         held.close()
 
     threading.Thread(target=let_go, daemon=True).start()
-    code, said, wrong = stop_hub(windows)
+    code, said, wrong = setup_step(windows)
     assert (code, said) == (0, ""), wrong
 
 

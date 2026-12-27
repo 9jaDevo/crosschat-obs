@@ -141,8 +141,7 @@ def test_the_apps_pages_may_run_what_is_written_in_them_and_nothing_else():
     """Their policy names every script in the page by its checksum, so an inline handler or a new one from elsewhere stays dead."""
     for html in (hub.PAIR_PAGE, *(open(os.path.join(hub.WEB, name), "rb").read() for name in ("window.html", "studio.html"))):
         rules = dict(part.strip().split(" ", 1) for part in hub.app_rules(html).split("Content-Security-Policy: ")[1].split(";"))
-        inside = re.findall(rb"<script>(.*?)</script>", html.replace(b"\r\n", b"\n"), re.S)
-        assert inside and rules["script-src"].count("'sha256-") == len(inside) and "unsafe" not in rules["script-src"]
+        assert rules["script-src"].count("'sha256-") == html.count(b"<script>") > 0 and "unsafe" not in rules["script-src"]
         assert not re.search(rb"<[^>]+\son[a-z]+=", html)
         assert re.findall(rb'<script src="([^"]*)"', html) == [src for src in re.findall(rb'<script src="([^"]*)"', html) if src.startswith(b"/web/")]
         assert rules["connect-src"] == "'self'" and rules["frame-ancestors"] == rules["form-action"] == "'none'"

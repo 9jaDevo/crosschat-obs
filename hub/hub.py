@@ -2974,7 +2974,7 @@ def app_rules(html):
     hub's own scripts and the ones written in it (by their checksums), so text that got into it could not become a program.
     It loads only the hub's files, emote pictures, a theme's Google Font and YouTube's own chat, talks to the hub alone,
     and can't be put in another site's frame, where a hidden frame could take the streamer's clicks."""
-    inside = re.findall(rb"<script>(.*?)</script>", html.replace(b"\r\n", b"\n"), re.S)
+    inside = [part.split(b"</script>", 1)[0] for part in html.replace(b"\r\n", b"\n").split(b"<script>")[1:]]
     own = "".join(" 'sha256-%s'" % base64.b64encode(hashlib.sha256(script).digest()).decode() for script in inside)
     return ("X-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'self'; script-src 'self'" + own
             + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
@@ -3761,6 +3761,11 @@ async def main():
         # 3.12.1): a chat page's live feed never ends by itself, so a chat still open in a tab kept the hub (and its
         # port) after OBS had closed.
         server.close()
+        if DEV and DEV.unsaved:                  # a removed device must not be back at the next start
+            try:
+                DEV.save()
+            except OSError as error:
+                log.warning("the paired devices could not be saved: %s", error)
     for t in tasks:
         t.cancel()
 

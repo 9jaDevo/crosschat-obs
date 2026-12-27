@@ -89,8 +89,8 @@ Section "CrossChat" SecMain
   SetShellVarContext current
   InitPluginsDir
 
-  ; CrossChat may be running (for OBS, or the demo): stop it before its files are replaced. When another program holds one
-  ; of them, nothing is touched and the old version goes on: "Retry" or "Cancel", and Cancel when silent.
+  ; CrossChat may be running (for OBS, or the demo): stop it before its files are replaced, and keep a copy of the version
+  ; that is there. When another program holds a file, the old version goes on: "Retry" or "Cancel", and Cancel when silent.
   File "/oname=$PLUGINSDIR\steps.ps1" "${STAGE}\installer\steps.ps1"
   DetailPrint "Stopping CrossChat if it's running"
   again:
@@ -101,6 +101,10 @@ Section "CrossChat" SecMain
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Another program is using one of CrossChat's files:$\r$\n$INSTDIR\$1$\r$\n$\r$\nClose that program and press Retry. Cancel leaves the CrossChat you have as it is." /SD IDCANCEL IDRETRY again
     SetErrorLevel 2
     Abort "Nothing was changed: another program is using $INSTDIR\$1"
+  ${ElseIf} $0 != 0
+    MessageBox MB_OK|MB_ICONSTOP "Setup could not get ready, so it has changed nothing:$\r$\n$\r$\n$1" /SD IDOK
+    SetErrorLevel 2
+    Abort "Nothing was changed: $1"
   ${EndIf}
 
   ; The program folders are replaced whole. Your files (config.json, themes, sign-ins, chat history) live beside them
@@ -115,16 +119,26 @@ Section "CrossChat" SecMain
   Delete "$INSTDIR\Uninstall.cmd"
   Delete "$INSTDIR\Install.cmd"
 
-  ; Half of a new version beside half of an old one must never be called installed: a file that can't be written after all
-  ; stops setup ("Retry" or "Cancel", and Cancel when silent).
-  AllowSkipFiles off
+  ; Half of a new version beside half of an old one must never be called installed, nor left behind: when a file can't be
+  ; written after all, the old version comes back. (Setup cut off in the middle: the next one brings it back first.)
+  SetOverwrite try                         ; (sets the error flag for such a file instead of asking)
   SetOutPath "$INSTDIR"
   ClearErrors
   File /r "${STAGE}\*.*"
   ${If} ${Errors}
+    nsExec::ExecToStack '${PS} "$PLUGINSDIR\steps.ps1" -Step put-back -App "$INSTDIR"'
+    Pop $0
+    Pop $1
+    StrCpy $2 "Everything is as it was before."
+    ${If} $0 != 0
+      StrCpy $2 "What was there before could not be put back yet either: the next setup does that first."
+    ${EndIf}
+    MessageBox MB_OK|MB_ICONSTOP "CrossChat's files could not all be written. $2$\r$\n$\r$\nClose OBS and every program that uses CrossChat's folder, then run setup again." /SD IDOK
     SetErrorLevel 2
-    Abort "CrossChat's files could not all be written. Close OBS and CrossChat, then run setup again."
+    Abort "CrossChat's files could not all be written. $2"
   ${EndIf}
+  Delete "$INSTDIR\old version\whole"      ; from here on the new version is the one that counts
+  RMDir /r "$INSTDIR\old version"
 
   ; Start menu
   Delete "$SMPROGRAMS\CrossChat\*.lnk"

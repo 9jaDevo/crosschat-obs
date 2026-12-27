@@ -42,6 +42,8 @@ Two things only you can remove: the script in OBS (*Tools → Scripts*, select i
 
 Setup ends with exit code 0 when CrossChat is installed. It ends with 2 when another program is using one of CrossChat's files. The CrossChat you had is still there then: close that program and run setup again.
 
+While setup copies the new version, it keeps the one you had in `old version` in CrossChat's folder. If a file can't be written, that one comes back. If setup is cut off, by a power cut for example, the next setup brings it back first.
+
 ## Checking a download
 
 Each setup program comes with a `.sha256` file and a signed build provenance attestation:

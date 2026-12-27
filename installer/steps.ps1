@@ -2,15 +2,17 @@
 # SPDX-License-Identifier: MIT
 # What CrossChat's setup program does besides copying files. Setup runs it hidden (no console window) through NSIS's
 # nsExec, with Windows PowerShell 5.1:
-#   -Step stop-hub     stop CrossChat (and the demo) before its files are replaced; note an OBS-started hub to restart.
-#                      Exit code 3, with the file's path in it, when another program holds one of them: nothing is changed then
+#   -Step stop-hub     stop CrossChat (and the demo) before its files are replaced, note an OBS-started hub to restart, and
+#                      keep a copy of the version that is there in "old version". Any exit code but 0 means nothing was
+#                      changed: 3 when another program holds a file (printed: which), else printed: what went wrong
+#   -Step put-back     the version in "old version" again, after files of the new one could not be written
 #   -Step obs-status   print on | running | off: OBS's WebSocket server is on; or it's off and OBS is open; or both off
 #   -Step finish       a first config.json, OBS's WebSocket server (with -EnableWebSocket), the hub again for an open
 #                      OBS, and the OBS script's path on the clipboard
 #   -Step uninstall    stop CrossChat; with -Backup, copy your settings and themes to Documents\CrossChat backup, and with
 #                      -BackupLogs your chat history
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('stop-hub', 'obs-status', 'finish', 'uninstall')][string]$Step,
+    [Parameter(Mandatory = $true)][ValidateSet('stop-hub', 'put-back', 'obs-status', 'finish', 'uninstall')][string]$Step,
     [string]$App = (Join-Path $env:LOCALAPPDATA 'CrossChat'),
     [switch]$EnableWebSocket,
     [switch]$Backup,
@@ -20,6 +22,11 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 $App = $App.TrimEnd('\')
+$OldVersion = Join-Path $App 'old version'
+$Whole = Join-Path $OldVersion 'whole'                   # there from when the copy is complete until the new version is
+$Folders = 'hub', 'extension', 'obs', 'python', 'docs', 'installer', 'scripts'
+$Files = 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md', 'PRIVACY.md',
+         'Install.cmd', 'Uninstall.cmd', 'uninstall.exe'
 $RestartNote = Join-Path $env:TEMP 'CrossChat-restart.txt'
 $WebSocket = Join-Path $env:APPDATA 'obs-studio\plugin_config\obs-websocket\config.json'
 
@@ -43,9 +50,8 @@ function Stop-Hubs {
 
 # The first of CrossChat's program files another program holds open, or nothing. (An antivirus lets go within seconds.)
 function Held {
-    $files = foreach ($folder in 'hub', 'extension', 'obs', 'python', 'docs', 'installer', 'scripts') {
-        Get-ChildItem (Join-Path $App $folder) -Recurse -File -Force -ErrorAction SilentlyContinue
-    }
+    $files = @(foreach ($name in $Folders) { Get-ChildItem (Join-Path $App $name) -Recurse -File -Force -ErrorAction SilentlyContinue }) +
+             @(foreach ($name in $Files) { Get-Item (Join-Path $App $name) -Force -ErrorAction SilentlyContinue })
     for ($i = 0; $i -lt 10; $i++) {
         $held = $null
         foreach ($file in $files) {
@@ -58,6 +64,33 @@ function Held {
         Start-Sleep -Milliseconds 500
     }
     return $held
+}
+
+# CrossChat's program files, and nothing else, from one folder to another, which then has just these.
+function Copy-Program($from, $to) {
+    foreach ($name in $Folders) {
+        if (Test-Path (Join-Path $from $name)) {
+            & robocopy (Join-Path $from $name) (Join-Path $to $name) /MIR /R:10 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "$name could not be copied (robocopy $LASTEXITCODE)" }
+        }
+        elseif (Test-Path (Join-Path $to $name)) { Remove-Item (Join-Path $to $name) -Recurse -Force }
+    }
+    & robocopy $from $to $Files /R:10 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "the documents could not be copied (robocopy $LASTEXITCODE)" }
+}
+
+# hub.py, which Stop-Hubs put aside, in its place again.
+function Restore-Hub($folder) {
+    $aside = Join-Path $folder 'hub\hub.py.old'
+    for ($i = 0; Test-Path $aside; $i++) {
+        try { Move-Item $aside (Join-Path $folder 'hub\hub.py') -Force }
+        catch { if ($i -ge 20) { throw }; Start-Sleep -Milliseconds 250 }
+    }
+}
+
+function Restore-OldVersion {
+    if (Test-Path $Whole) { Copy-Program $OldVersion $App }
+    if (Test-Path $OldVersion) { Remove-Item $OldVersion -Recurse -Force }
 }
 
 # The hub an open OBS had started, once more.
@@ -82,13 +115,29 @@ switch ($Step) {
         Stop-Hubs
         if ($restart) { Set-Content -Path $RestartNote -Value $restart -Encoding UTF8 }
         elseif (Test-Path $RestartNote) { Remove-Item $RestartNote -Force }
-        $held = Held
-        if ($held) {
-            Move-Item (Join-Path $App 'hub\hub.py.old') (Join-Path $App 'hub\hub.py') -Force -ErrorAction SilentlyContinue
-            Start-HubAgain
-            [Console]::Out.Write($held.Substring($App.Length + 1))
-            exit 3
+        $code = 0
+        try {
+            if (Test-Path $OldVersion) { Restore-OldVersion; Stop-Hubs }             # the setup before this one was cut off
+            $held = Held
+            if ($held) { $code = 3; $why = $held.Substring($App.Length + 1) -replace 'hub\.py\.old$', 'hub.py' }
+            else {
+                New-Item -ItemType Directory -Force $OldVersion | Out-Null               # (a first setup keeps an empty one)
+                Copy-Program $App $OldVersion
+                Restore-Hub $OldVersion
+                Set-Content $Whole ''
+            }
         }
+        catch { $code = 4; $why = $_.Exception.Message }
+        if ($code) {
+            Restore-Hub $App
+            Start-HubAgain
+            [Console]::Out.Write($why)
+            exit $code
+        }
+    }
+    'put-back' {
+        Restore-OldVersion
+        Start-HubAgain
     }
     'obs-status' {
         $on = $false

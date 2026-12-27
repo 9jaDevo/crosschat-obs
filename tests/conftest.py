@@ -87,6 +87,7 @@ def home(tmp_path):
         hub.CFG["open_window_on_stream_start"] = False
         hub.messages.clear()
         hub.status.clear()
+        hub.health.clear()
         hub.viewers.clear()
         hub.clients.clear()
         hub.local_clients.clear()
