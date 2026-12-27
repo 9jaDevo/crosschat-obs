@@ -54,7 +54,7 @@ What this doesn't cover: certificates and signatures on the web, on Windows prog
 **Other websites get nothing from it.**
 
 - A page from another website can't read anything from the hub, not even the chat, and can't make it do anything: open a window, go live on X, feature a message, send test events, read chat history.
-- The CrossChat window, the Theme Studio and the pairing page refuse to be put in another site's frame, where a hidden frame could take your clicks.
+- The CrossChat window, the Theme Studio and the pairing page refuse to be put in another site's frame, where a hidden frame could take your clicks. Your browser also runs nothing in them but CrossChat's own scripts, and lets them talk to nobody but CrossChat, so a message that got around the escaping could still do nothing.
 - One exception lets the CrossChat window itself open: **Click here to retry** in OBS's dock. When the CrossChat dock in OBS loaded before CrossChat answered, OBS shows its own error page, which counts as another site. So the hub opens the chat window for a click on a link to it, as a whole page, in OBS's own browser (its User-Agent says `OBS/`, which no website can make a browser say). That only opens the window, as you'd open it yourself; nothing is read or done for the page that had the link.
 - Changes are accepted only as JSON from the hub's own pages, or from a program on this PC. A page elsewhere can't send that without the browser checking first, and the hub refuses those checks.
 - What does something is refused when a page's markup or style sheet asks for it rather than its code, so a shared theme's CSS can't operate CrossChat.

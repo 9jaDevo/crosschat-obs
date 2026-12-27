@@ -199,7 +199,7 @@ Start with [Troubleshooting](https://github.com/RandyNorthrup/crosschat/wiki/Tro
 | [Settings](docs/SETTINGS.md) | Everything in `config.json` |
 | [API](docs/API.md) | Your own overlays and tools |
 | [Security](SECURITY.md), [privacy](PRIVACY.md), [assurance case](docs/ASSURANCE.md) | What it does, what it sends, and why you can check it |
-| [What was tested](docs/TESTED.md), [changelog](CHANGELOG.md), [comparison](docs/COMPARISON.md) | |
+| [What was tested](docs/TESTED.md), [changelog](CHANGELOG.md), [comparison](docs/COMPARISON.md), [roadmap](docs/ROADMAP.md) | |
 | [Contributing](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), [governance](GOVERNANCE.md) | For people who want to change it |
 
 ## Uninstall

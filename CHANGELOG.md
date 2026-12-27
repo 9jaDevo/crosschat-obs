@@ -8,6 +8,7 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 - **Another account signed in to the same computer can no longer use your CrossChat** (Windows and Linux). Before, any program on the computer could read the chat and reply through it.
 - **The streamer's mark on TikTok and Facebook can't be copied with a name.** CrossChat now goes by the profile on Facebook. TikTok shows display names only, so there it marks the replies you send from CrossChat.
+- **The browser runs nothing but CrossChat's own scripts** in the chat window, the Theme Studio and the pairing page, and lets them talk only to CrossChat. That is a second lock, behind the escaping that keeps chat from becoming part of the page.
 - File names that Windows keeps for devices are never opened.
 
 ### Fixed
@@ -30,9 +31,9 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 ### Changed
 
 - **The project is called `crosschat` on GitHub** instead of `crosschat-obs`. Old links still lead there.
-- **Text is easier to read, in dark and in light.** All text, names in the colors viewers picked included, now has a contrast of at least 4.5:1 (WCAG 2.2, level AA). On a phone, the keyboard also reaches the row of platforms.
+- **Text is easier to read, in dark and in light.** All text, names in the colors viewers picked included, now has a contrast of at least 4.5:1 (WCAG 2.2, level AA). On a phone, the keyboard also reaches the row of platforms. When your system asks for less motion, nothing moves.
 - The setup program's welcome page shows CrossChat instead of a stock picture.
-- **A new README, and two new documents:** [every setting](docs/SETTINGS.md), and [what is tested, on which versions](docs/TESTED.md). The other documents and the wiki were checked line by line against the program, and the comparison with other tools against their own pages. Every picture and video of CrossChat's own pages is new.
+- **A new README, and three new documents:** [every setting](docs/SETTINGS.md), [what is tested, on which versions](docs/TESTED.md), and [what is planned](docs/ROADMAP.md). The other documents and the wiki were checked line by line against the program, and the comparison with other tools against their own pages. Every picture and video of CrossChat's own pages is new.
 - **You can check that a download is what the sources make.** The same sources make the same zip, archive and setup program (before it is signed), byte for byte, in whatever folder and at whatever time, and GitHub checks that for every change. Only files that belong to the sources go in.
 - A release needs every check to have passed for that very commit, the coverage gate and a real OBS on Windows, macOS and Linux included.
 - Every release comes with a list of the packages in it (an SBOM, in CycloneDX form).

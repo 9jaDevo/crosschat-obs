@@ -25,6 +25,7 @@
         --twitch: #7a3fe0; --youtube: #c4291f; --kick: #187507; --x: #1d2733; --facebook: #1561c9; --tiktok: #c8103a; --instagram: #c4005a; --rumble: #3a7418; color-scheme: light; }
 }
 * { box-sizing: border-box; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; -webkit-text-size-adjust: 100%; }
 body { display: flex; flex-direction: column; height: var(--app-h, 100dvh); }
 button, input, select { font: inherit; color: inherit; }

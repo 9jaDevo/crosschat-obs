@@ -24,6 +24,7 @@ import concurrent.futures
 import ctypes
 import base64
 import datetime
+import functools
 import hashlib
 import json
 import logging
@@ -2939,14 +2940,27 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".svg": "image/svg+xml", ".ico": "image/x-icon", ".png": "image/png", ".webmanifest": "application/manifest+json",
          ".json": "application/json"}
 OPEN = "Access-Control-Allow-Origin: *\r\n"    # who may read it is decided in refused(): this only lets them
-# The CrossChat window, the Studio and the pairing page can't be put in another site's frame (where a hidden frame
-# could take the streamer's clicks).
-NO_FRAMES = "X-Frame-Options: DENY\r\nContent-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'\r\n"
+PICTURES = ("https://cdn.7tv.app https://cdn.betterttv.net https://cdn.frankerfacez.com https://static-cdn.jtvnw.net")     # emotes
+
+
+@functools.lru_cache(maxsize=8)
+def app_rules(html):
+    """The headers of a page that can act for you: the CrossChat window, the Studio, the pairing page. It runs only the
+    hub's own scripts and the ones written in it (by their checksums), so text that got into it could not become a program.
+    It loads only the hub's files, emote pictures, a theme's Google Font and YouTube's own chat, talks to the hub alone,
+    and can't be put in another site's frame, where a hidden frame could take the streamer's clicks."""
+    inside = re.findall(rb"<script>(.*?)</script>", html.replace(b"\r\n", b"\n"), re.S)
+    own = "".join(" 'sha256-%s'" % base64.b64encode(hashlib.sha256(script).digest()).decode() for script in inside)
+    return ("X-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'self'; script-src 'self'" + own
+            + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: blob: " + PICTURES + "; connect-src 'self'; frame-src 'self' https://www.youtube.com; "
+            "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n")
+
+
 # The widgets OBS shows: they load only the hub's own files, emote pictures and Google Fonts. A theme's custom CSS
 # can't fetch anything from elsewhere (which would tell that server the streamer's address each time OBS loads it).
 OVERLAY_CSP = ("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-               "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn.7tv.app https://cdn.betterttv.net "
-               "https://cdn.frankerfacez.com https://static-cdn.jtvnw.net; media-src 'self'; connect-src 'self'; object-src 'none'; "
+               "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: " + PICTURES + "; media-src 'self'; connect-src 'self'; object-src 'none'; "
                "base-uri 'none'; form-action 'none'\r\n")
 # Your own overlay pages (custom_overlays) get an address of their own, http://localhost:<port>/custom/, which the
 # browser keeps apart from the CrossChat window's http://127.0.0.1:<port>/. They read the public chat feed and their
@@ -3185,7 +3199,7 @@ async def serve(reader, writer, remote=False):
         if remote and method == "GET" and why != "not this address" and (url.path == "/pair" or (url.path == "/" and not device)):
             # (the QR code's link has the code: the page fills it in and waits for the button. Visiting an address never
             # pairs or uses up a try, so another website can't do either.)
-            await reply(writer, "200 OK", TYPES[".html"], PAIR_PAGE, NO_FRAMES)
+            await reply(writer, "200 OK", TYPES[".html"], PAIR_PAGE, app_rules(PAIR_PAGE))
         elif why:
             await reply(writer, "401 Unauthorized" if why.startswith("pair") else "403 Forbidden", "text/plain", why.encode())
         elif method == "POST":
@@ -3194,11 +3208,11 @@ async def serve(reader, writer, remote=False):
             body = {"remote": remote, "device": device["name"] if device else None, "version": VERSION, "lan_url": lan_url(), "app": state.get("app", "")}
             await reply(writer, "200 OK", TYPES[".json"], json.dumps(body).encode())
         elif url.path == "/":
-            await reply(writer, "200 OK", TYPES[".html"], page(WEB, "window.html"), NO_FRAMES)
+            await reply(writer, "200 OK", TYPES[".html"], page(WEB, "window.html"), app_rules(page(WEB, "window.html")))
         elif url.path == "/favicon.ico":           # browsers ask for it by themselves (OBS's overlays too)
             await reply(writer, "200 OK", TYPES[".ico"], page(WEB, "crosschat.ico"))
         elif url.path == "/studio":                # the Theme Studio
-            await reply(writer, "200 OK", TYPES[".html"], page(WEB, "studio.html"), NO_FRAMES)
+            await reply(writer, "200 OK", TYPES[".html"], page(WEB, "studio.html"), app_rules(page(WEB, "studio.html")))
         elif url.path.startswith("/overlay/") and url.path[9:] in WIDGETS:     # what viewers see: OBS browser sources
             await reply(writer, "200 OK", TYPES[".html"], page(WEB, "overlay.html"), OVERLAY_CSP)
         elif re.fullmatch(r"/web/(vendor/)?[\w-]+\.(js|css|svg|ico|png|webmanifest)", url.path) and not config_file.is_device(url.path):
@@ -3254,7 +3268,7 @@ async def serve(reader, writer, remote=False):
                     "Kick was not connected. In the CrossChat window, Settings \u2192 Connections says why. You can close this tab.")
             page_ = ("<!doctype html><html lang=en><meta charset=utf-8><title>CrossChat</title><body style=\"font:16px 'Segoe UI',sans-serif;"
                      "background:#0d141c;color:#f0e8dc;display:grid;place-items:center;height:90vh\"><p>%s</p>" % html_text(text)).encode()
-            await reply(writer, "200 OK", TYPES[".html"], page_, NO_FRAMES)
+            await reply(writer, "200 OK", TYPES[".html"], page_, app_rules(b""))
         elif url.path.startswith("/custom/") and not overlay_address(headers):   # an old 127.0.0.1 address: to their own
             await reply(writer, "302 Found", "text/plain", b"", "Location: http://localhost:%d%s\r\n" % (PORT, request[1]))
         elif url.path.startswith("/custom/"):          # your own overlay pages (custom_overlays in config.json)

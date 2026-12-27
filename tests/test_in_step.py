@@ -137,6 +137,18 @@ def test_the_overlay_may_load_every_emote_picture_it_can_be_given():
     assert hosts and all("https://" + host in allowed for host in hosts)
 
 
+def test_the_apps_pages_may_run_what_is_written_in_them_and_nothing_else():
+    """Their policy names every script in the page by its checksum, so an inline handler or a new one from elsewhere stays dead."""
+    for html in (hub.PAIR_PAGE, *(open(os.path.join(hub.WEB, name), "rb").read() for name in ("window.html", "studio.html"))):
+        rules = dict(part.strip().split(" ", 1) for part in hub.app_rules(html).split("Content-Security-Policy: ")[1].split(";"))
+        inside = re.findall(rb"<script>(.*?)</script>", html.replace(b"\r\n", b"\n"), re.S)
+        assert inside and rules["script-src"].count("'sha256-") == len(inside) and "unsafe" not in rules["script-src"]
+        assert not re.search(rb"<[^>]+\son[a-z]+=", html)
+        assert re.findall(rb'<script src="([^"]*)"', html) == [src for src in re.findall(rb'<script src="([^"]*)"', html) if src.startswith(b"/web/")]
+        assert rules["connect-src"] == "'self'" and rules["frame-ancestors"] == rules["form-action"] == "'none'"
+    assert "sha256" not in hub.app_rules(b"<p>no script</p>")
+
+
 def test_a_feed_request_holds_no_more_lines_than_the_hub_reads():
     reads = re.findall(r"for line in lines\[:(\d+)\]", HUB)
     assert reads and {int(n) for n in reads} == {number(COMMON, "BATCH_MOST")}     # every page feed reads through PageChat

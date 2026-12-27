@@ -55,7 +55,7 @@ These follow the principles of Saltzer and Schroeder.
 
 | Weakness | How it is kept out |
 |---|---|
-| Cross-site scripting (CWE-79) | Pages build text nodes, never HTML from data. The few HTML files the hub writes itself escape every value. The widgets have a content policy too |
+| Cross-site scripting (CWE-79) | Pages build text nodes, never HTML from data. The few HTML files the hub writes itself escape every value. Every page has a content policy that runs only CrossChat's own scripts |
 | Cross-site request forgery (CWE-352) | `refused()` goes by `Origin`, `Sec-Fetch-Site` and `Sec-Fetch-Dest`. Changes need JSON, which another site can't send without asking first |
 | DNS rebinding (CWE-350) | The `Host` header has to be `127.0.0.1` or `localhost`, or a plain IP address for the companion |
 | Path traversal (CWE-22) | Names of themes and history files are letters, digits, dashes and underscores. Overlay files must lie inside their folder once links are resolved. Windows' device names are refused |
@@ -67,6 +67,16 @@ These follow the principles of Saltzer and Schroeder.
 | Using up memory or connections (CWE-400, CWE-770) | Limits on headers, bodies, themes, feeds, queues, and connections for each address and device |
 | Weak dependencies (CWE-1395) | Two run-time packages, pinned to checksums. Dependabot watches them |
 | Mistakes in the code itself | Tests on three systems and two Python versions, Ruff, type checks, CodeQL, and tests that feed the parsers random input |
+
+## Security reviews
+
+**December 2026, before and after 1.9.3: all of it.** The hub and its pages, the extension, the OBS script, the installers and the release workflow, measured against the five promises and the places where trust changes above.
+
+- **How.** Every place where something from outside comes in was followed through the code: each address the hub answers, each reader of a platform's data, each script on a platform's page. Two AI review tools from different makers did this separately. Every finding was then checked against the code, and tried out where that was possible. What held up was fixed, with a test wherever a test can show it.
+- **What it found.** The [changelog](../CHANGELOG.md) lists it under **Security** for 1.9.3 and the version after. The most serious: a shared theme's CSS could operate CrossChat (and go live on X, with X livestreams switched on), any browser extension could call the hub, one connection cut off at the wrong moment silenced the hub on Windows, and another account on the same computer could use it.
+- **What it isn't.** No outside company and no second person took part.
+
+The next one is due with the next change to one of those places, and by December 2027 at the latest.
 
 ## What remains
 
