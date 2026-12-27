@@ -1,6 +1,6 @@
 # CrossChat compared
 
-CrossChat next to six other tools streamers use to merge chat. Every other tool's cell comes from that product's own documentation, pricing page, licence or source code, checked 31 October to 1 November 2026, and links to it. Where those pages didn't answer the question, the cell says *Not confirmed*: the feature may still exist.
+CrossChat next to six other tools streamers use to merge chat. Every other tool's cell comes from that product's own documentation, pricing page, license or source code, checked 31 October to 1 November 2026, and links to it. Where those pages didn't answer the question, the cell says *Not confirmed*: the feature may still exist.
 
 | | **CrossChat** | **Social Stream Ninja** | **Streamer.bot** | **Casterlabs** | **Restream** | **Streamlabs** | **StreamElements** |
 |---|---|---|---|---|---|---|---|
@@ -27,6 +27,6 @@ CrossChat next to six other tools streamers use to merge chat. Every other tool'
 ## How this was checked
 
 - Prices and features change. The source links show today's details.
-- CrossChat's cells link to its README, licence and companion guide.
+- CrossChat's cells link to its README, license and companion guide.
 - Product names are trademarks of their owners. CrossChat isn't affiliated with any of these products.
 - Found a mistake? Open an issue with a link to the product's own page and it will be corrected.

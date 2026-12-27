@@ -32,7 +32,7 @@
     font: { family: SANS, google: '', size: 20, weight: 500, nameWeight: 700, lineHeight: 1.35 },
     colors: {
       text: '#f3eee6',
-      name: 'user',                // platform | user (the viewer's own colour, kept legible) | fixed
+      name: 'user',                // platform | user (the viewer's own color, kept legible) | fixed
       nameColor: '#e3a57b',
       background: '#0d141c',
       backgroundOpacity: 0.84,
@@ -196,7 +196,7 @@
         if (n !== undefined) out[key] = n;
       } else if (path === 'colors' && /^#/.test(want)) {
         const c = color(value);
-        if (c) out[key] = c; else issues.push(at + ': not a colour like #1a2b3c');
+        if (c) out[key] = c; else issues.push(at + ': not a color like #1a2b3c');
       } else if (ENUMS[at]) {
         if (ENUMS[at].includes(value)) out[key] = value; else issues.push(at + ': must be one of ' + ENUMS[at].join(', '));
       } else if (typeof value === 'string') {
@@ -241,10 +241,10 @@
   const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 
-  // Does this theme put text on a light surface? (Then emotes use their light versions and colours darken.)
+  // Does this theme put text on a light surface? (Then emotes use their light versions and colors darken.)
   const lightSurface = (t) => t.colors.backgroundOpacity >= 0.5 && luminance(t.colors.background) > 0.45;
 
-  // A viewer-chosen colour moved until it reads well on the theme's surface (at least 3:1, like large text).
+  // A viewer-chosen color moved until it reads well on the theme's surface (at least 3:1, like large text).
   function readable(value, t) {
     const c = color(value);
     if (!c) return null;
@@ -308,7 +308,7 @@
     return '';
   }
 
-  // Where a picture of this size goes in a square: whole, centred.
+  // Where a picture of this size goes in a square: whole, centered.
   function logoBox(width, height, box) {
     const k = box / Math.max(width, height, 1), w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k));
     return { x: Math.floor((box - w) / 2), y: Math.floor((box - h) / 2), w, h };

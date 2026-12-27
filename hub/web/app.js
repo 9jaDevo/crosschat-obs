@@ -135,7 +135,7 @@
     return Math.max(0, Math.round(((at < 1e12 ? at * 1000 : at) - (now || Date.now())) / 1000));
   }
 
-  // A viewer's own name colour, kept legible on this theme.
+  // A viewer's own name color, kept legible on this theme.
   function readable(color, light) {
     const m = /^#([0-9a-f]{6})$/i.exec(color || '');
     if (!m) return '';
@@ -364,8 +364,9 @@
   // until it is reloaded in chrome://extensions.
   const versionParts = (v) => (/^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(typeof v === 'string' ? v : '') || []).slice(1).map(Number);
   // The oldest extension this CrossChat works with. An installed extension can stay behind CrossChat for a while, so only
-  // one older than this needs the reminder. Raise it when a release changes the extension in a way the hub depends on.
-  const EXTENSION_NEEDED = '1.8.0';
+  // one older than this needs the reminder. Raise it when a release changes the extension in a way the hub depends on, or
+  // mends a platform's page: before 1.9.2 it can't read X chat.
+  const EXTENSION_NEEDED = '1.9.2';
   const extensionBehind = (ext, hub) => {
     const a = versionParts(ext), b = versionParts(hub);
     if (a.length !== 3 || b.length !== 3) return false;
@@ -519,7 +520,7 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { showTheme(); repaint(); });
 
   const nameColor = (c) => A.readable(c, lightNow()) || 'var(--text)';
-  function repaint() {                            // after a theme change: platform colours and name colours
+  function repaint() {                            // after a theme change: platform colors and name colors
     drawPlatforms();
     document.querySelectorAll('.tag').forEach((t) => t.style.setProperty('--c', css(t.dataset.p)));
     list.querySelectorAll('.name').forEach((n) => { n.style.color = nameColor(n.dataset.color); });
@@ -1000,7 +1001,7 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => note('Copied.', 'good'), fallback); else fallback();
   }
 
-  // A small confirm (or number) dialog: resolves true / the number, or null when cancelled.
+  // A small confirm (or number) dialog: resolves true / the number, or null when canceled.
   function ask(o) {
     return new Promise((resolve) => {
       const d = $('confirm');
@@ -1667,7 +1668,8 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     else if (blocked) say_ = 'Click anywhere in this window once so it can read chat aloud (the browser asks for that).';
     else if (!ctx.remote && A.extensionBehind(document.documentElement.dataset.crosschat, A.EXTENSION_NEEDED)) {
       say_ = 'The CrossChat extension in this browser is still ' + document.documentElement.dataset.crosschat + ' (CrossChat needs ' + A.EXTENSION_NEEDED
-        + ' or newer). Open chrome://extensions (edge://extensions in Edge) and press the reload arrow on CrossChat, then reload this window (F5).';
+        + ' or newer). The Chrome Web Store updates it by itself. To do it now: open chrome://extensions (edge://extensions in Edge), switch on Developer mode and press Update'
+        + ' (or the reload arrow on CrossChat, if you loaded it from a folder), then reload this window (F5).';
     } else if (ctx.executorKnown && !ctx.executor) {
       say_ = ctx.remote ? 'Replies to ' + A.THROUGH_EXTENSION + ' need the CrossChat window open on the streaming PC (Chrome or Edge with the extension).'
         : ctx.bridge ? '' : 'Replies to ' + A.THROUGH_EXTENSION + ' go out through the CrossChat window in Chrome or Edge with the extension: '

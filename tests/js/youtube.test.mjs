@@ -31,8 +31,8 @@ test('the menu button is found even when a top-fan rank button comes first', () 
 });
 
 test('the menu is found by its label when YouTube drops the ids', () => {
-  const labelled = { name: 'menu', selectors: ['button[aria-label]', 'button[aria-label="Chat actions"]'] };
-  assert.equal(YT.menuButton(row([rank, labelled])).name, 'menu');
+  const labeled = { name: 'menu', selectors: ['button[aria-label]', 'button[aria-label="Chat actions"]'] };
+  assert.equal(YT.menuButton(row([rank, labeled])).name, 'menu');
 });
 
 test('a row without a menu (not the owner or a moderator) clicks nothing', () => {

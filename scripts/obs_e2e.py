@@ -151,7 +151,7 @@ def saved_dock(config, since, name=DOCK):
 
 
 def obs_settings(config, version, backdrop=None, script=SCRIPT):
-    """A fresh OBS profile and scene collection: a background (colour, or the picture `backdrop`), the four CrossChat
+    """A fresh OBS profile and scene collection: a background (color, or the picture `backdrop`), the four CrossChat
     widgets, the script (`script`), and the chat window docked in OBS."""
     major, minor, patch = (int(p) for p in version.split(".")[:3])
     ini = ("[General]\nFirstRun=true\nLastVersion=%d\nEnableAutoUpdates=false\n\n[Basic]\nProfile=CrossChat\nProfileDir=CrossChat\n"

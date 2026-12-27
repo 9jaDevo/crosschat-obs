@@ -38,12 +38,12 @@ Leaving the page with unsaved changes asks first.
 
 | | Theme | `?theme=` | Look |
 |---|---|---|---|
-| ![](../assets/themes/classic.png) | Classic | `classic` | Dark cards, a platform-coloured bar, copper accents. The default. |
+| ![](../assets/themes/classic.png) | Classic | `classic` | Dark cards, a platform-colored bar, copper accents. The default. |
 | ![](../assets/themes/minimal.png) | Minimal outline | `minimal` | No background: white text with a dark outline. Reads over any game. |
 | ![](../assets/themes/glass.png) | Glass | `glass` | See-through frosted cards with a light edge. |
 | ![](../assets/themes/bubbles.png) | Bubbles | `bubbles` | White chat bubbles, round platform avatars, the Nunito font. |
 | ![](../assets/themes/compact.png) | Compact | `compact` | One line per message; many on screen. Long messages are cut off. |
-| ![](../assets/themes/neon.png) | Neon | `neon` | Dark cards outlined and glowing in each platform's colour, Bahnschrift. |
+| ![](../assets/themes/neon.png) | Neon | `neon` | Dark cards outlined and glowing in each platform's color, Bahnschrift. |
 | ![](../assets/themes/paper.png) | Paper | `paper` | Light cards with dark text. |
 | ![](../assets/themes/contrast.png) | High contrast | `contrast` | Large text, black and yellow, text tags; chat appears without animation. |
 
@@ -59,9 +59,9 @@ Open **Platform logos and names** in the Studio, to brand the widgets your way o
 - **Choose…** takes a PNG, JPEG, WebP or SVG of up to 8 MB. The Studio redraws it as a small picture inside the theme, so anything else inside the file is left behind, and exporting a theme takes its logos along.
 - **Bubble** uses CrossChat's plain speech bubble. **Clear** goes back to the built-in logo.
 - Type a name to rename a platform, or a single `-` to show no name. Names appear in "on Twitch" on the featured message, in `{platform}` in alert wording, on viewer pills without icons, and (first three letters) on text tags. If your alert wording uses `{platform}`, reword it to read well without a name.
-- **Hide every platform** sets the bubble, no names, and every platform colour to the accent colour, all in one go. **Use the brand colours** under *Platform colours* brings the colours back.
+- **Hide every platform** sets the bubble, no names, and every platform color to the accent color, all in one go. **Use the brand colors** under *Platform colors* brings the colors back.
 
-A custom logo keeps its own colours: unlike the built-in logos, it doesn't take the platform colour. This changes the on-stream widgets only. The chat window on your PC keeps its TW, YT tags.
+A custom logo keeps its own colors: unlike the built-in logos, it doesn't take the platform color. This changes the on-stream widgets only. The chat window on your PC keeps its TW, YT tags.
 
 ## One theme per scene
 
@@ -97,7 +97,7 @@ These override the theme for one source. Combine them with `&`.
 
 ## Theme files
 
-A theme is a JSON file of at most 224 KB. It only needs the settings it changes; everything else comes from the defaults below. The Studio checks every value: numbers are kept within their range, colours must be `#rrggbb` (or `#rgb`), and unknown settings are ignored. Importing a file tells you what it fixed.
+A theme is a JSON file of at most 224 KB. It only needs the settings it changes; everything else comes from the defaults below. The Studio checks every value: numbers are kept within their range, colors must be `#rrggbb` (or `#rgb`), and unknown settings are ignored. Importing a file tells you what it fixed.
 
 Your themes live in **`%LOCALAPPDATA%\CrossChat\themes\`**, one `<file name>.json` each. To share a theme, send the file (or use **Export**); to use one, **Import** it in the Studio or drop the file into that folder.
 
@@ -126,22 +126,22 @@ Your themes live in **`%LOCALAPPDATA%\CrossChat\themes\`**, one `<file name>.jso
 | `font.nameWeight` | weight | 100 – 900 | `700` |
 | `font.lineHeight` | number | 1 – 2 | `1.35` |
 | **colors** | | | |
-| `colors.text` | colour | | `#f3eee6` |
-| `colors.name` | choice | `user` (viewer's colour, kept readable), `platform`, `fixed` | `user` |
-| `colors.nameColor` | colour | used when `name` is `fixed` | `#e3a57b` |
-| `colors.background` | colour | | `#0d141c` |
+| `colors.text` | color | | `#f3eee6` |
+| `colors.name` | choice | `user` (viewer's color, kept readable), `platform`, `fixed` | `user` |
+| `colors.nameColor` | color | used when `name` is `fixed` | `#e3a57b` |
+| `colors.background` | color | | `#0d141c` |
 | `colors.backgroundOpacity` | number | 0 – 1 | `0.84` |
-| `colors.accent` | colour | badges, highlights, alert amounts | `#b87045` |
-| `colors.outline` | colour | | `#000000` |
+| `colors.accent` | color | badges, highlights, alert amounts | `#b87045` |
+| `colors.outline` | color | | `#000000` |
 | `colors.outlineWidth` | px | 0 – 6 | `0` |
 | `colors.shadow` | number | 0 – 1 | `0.35` |
-| `colors.twitch` / `youtube` / `kick` / `x` / `tiktok` / `facebook` / `instagram` / `rumble` | colour | | `#9146ff` / `#ff0033` / `#53fc18` / `#e7e9ea` / `#fe2c55` / `#0866ff` / `#ff0069` / `#85c742` |
+| `colors.twitch` / `youtube` / `kick` / `x` / `tiktok` / `facebook` / `instagram` / `rumble` | color | | `#9146ff` / `#ff0033` / `#53fc18` / `#e7e9ea` / `#fe2c55` / `#0866ff` / `#ff0069` / `#85c742` |
 | **message** | | | |
 | `message.layout` | choice | `card`, `bubble`, `line`, `compact` | `card` |
 | `message.radius` | px | 0 – 40 | `12` |
 | `message.padding` | px | 0 – 40 | `12` |
 | `message.gap` | px | 0 – 40 | `8` |
-| `message.accentBar` | true/false | platform-coloured bar | `true` |
+| `message.accentBar` | true/false | platform-colored bar | `true` |
 | `message.accentWidth` | px | 0 – 12 | `3` |
 | `message.platform` | choice | `icon`, `text`, `bar`, `none` | `icon` |
 | `message.badges` | true/false | | `true` |
@@ -193,7 +193,7 @@ The chime plays through the browser source. Tick **Control audio via OBS** in th
 
 - **Delay** (`chat.delay`, or `?delay=` on one source) holds each chat message back for that many seconds. Delete a message, time out or ban its sender, or have your filters hide it in that time, and it never reaches the stream. The featured message is never delayed: you picked it.
 - **Filters** (Settings → Filters in the chat window) hide messages on every widget, with no delay needed. Hidden messages are never read aloud either.
-- **First-time chatters**: when Twitch says a message is someone's first in your channel, the chat feed and the featured message mark it with a NEW tag and a ring in the accent colour. Turn it off with `message.firstHighlight`.
+- **First-time chatters**: when Twitch says a message is someone's first in your channel, the chat feed and the featured message mark it with a NEW tag and a ring in the accent color. Turn it off with `message.firstHighlight`.
 
 ## Custom CSS
 
@@ -220,20 +220,20 @@ For anything the settings don't cover, write CSS: in the theme (the Studio's **C
 | `.cc-viewers`, `.cc-total`, `.cc-count`, `.cc-live`, `.cc-vp` | the viewer counter: total, its number, the red dot, one platform (`data-platform`) |
 | `.cc-alerts`, `.cc-alert`, `.cc-alert-icon`, `.cc-alert-body`, `.cc-alert-title`, `.cc-alert-name`, `.cc-alert-amount`, `.cc-alert-text` | alerts (`data-alert` is the type, `data-platform` the platform) |
 
-`<html>` carries the switches: `data-widget` (`chat`, `featured`, `viewers`, `alerts`), `data-layout`, `data-platform-style`, `data-direction`, `data-align`, `data-in`, `data-out`, `data-featured`, `data-featured-in`, `data-viewers`, `data-alert-in`, `data-badges`, `data-timestamps` and `data-surface` (`dark` or `light`, from the background colour).
+`<html>` carries the switches: `data-widget` (`chat`, `featured`, `viewers`, `alerts`), `data-layout`, `data-platform-style`, `data-direction`, `data-align`, `data-in`, `data-out`, `data-featured`, `data-featured-in`, `data-viewers`, `data-alert-in`, `data-badges`, `data-timestamps` and `data-surface` (`dark` or `light`, from the background color).
 
 ### Variables
 
 | Variable | From |
 |---|---|
 | `--cc-font`, `--cc-size`, `--cc-weight`, `--cc-name-weight`, `--cc-line` | font |
-| `--cc-text`, `--cc-name-fixed`, `--cc-accent`, `--cc-accent-ink`, `--cc-outline` | colours (`-ink` is black or white, whichever reads on the accent) |
+| `--cc-text`, `--cc-name-fixed`, `--cc-accent`, `--cc-accent-ink`, `--cc-outline` | colors (`-ink` is black or white, whichever reads on the accent) |
 | `--cc-bg` (with opacity), `--cc-bg-solid` | background |
 | `--cc-text-shadow`, `--cc-icon-filter`, `--cc-shadow` | outline and shadow |
 | `--cc-radius`, `--cc-pad`, `--cc-gap`, `--cc-bar`, `--cc-emote` | message shape |
-| `--cc-twitch`, `--cc-youtube`, `--cc-kick`, `--cc-x`, `--cc-tiktok`, `--cc-facebook`, `--cc-instagram`, `--cc-rumble` | platform colours |
+| `--cc-twitch`, `--cc-youtube`, `--cc-kick`, `--cc-x`, `--cc-tiktok`, `--cc-facebook`, `--cc-instagram`, `--cc-rumble` | platform colors |
 | `--cc-featured-scale`, `--cc-alert-seconds` | featured size, alert time |
-| `--cc-p`, `--cc-ink`, `--cc-name` | on each message, viewer pill and alert: its platform colour, black/white on that colour, and the name colour in use |
+| `--cc-p`, `--cc-ink`, `--cc-name` | on each message, viewer pill and alert: its platform color, black/white on that color, and the name color in use |
 
 The built-in styles use low-specificity selectors, so a plain `.cc-name { … }` in custom CSS wins.
 

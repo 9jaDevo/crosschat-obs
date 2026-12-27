@@ -185,7 +185,7 @@ test('views, mentions, timers, wording', () => {
   assert.equal(A.describe('timeout', 'bob', 600), 'timed out bob for 10 min');
 });
 
-test('name colours stay readable on each theme', () => {
+test('name colors stay readable on each theme', () => {
   assert.equal(A.readable('', false), '');
   assert.equal(A.readable('#ffffff', false), 'rgb(255,255,255)');      // light on dark: kept
   assert.notEqual(A.readable('#000080', false), 'rgb(0,0,128)');       // dark on dark: lifted
@@ -253,7 +253,8 @@ test('an extension older than CrossChat is noticed, anything else is not', () =>
 
 test('the extension is only called old when it is too old to work', () => {
   assert.equal(A.extensionBehind('1.7.2', A.EXTENSION_NEEDED), true);
-  assert.equal(A.extensionBehind('1.8.0', A.EXTENSION_NEEDED), false, 'the last release that changed what the extension does');
+  assert.equal(A.extensionBehind('1.9.1', A.EXTENSION_NEEDED), true, 'it cannot read X chat');
+  assert.equal(A.extensionBehind('1.9.2', A.EXTENSION_NEEDED), false, 'the first that reads X chat as X builds it now');
   assert.equal(A.extensionBehind(require('../../extension/manifest.json').version, A.EXTENSION_NEEDED), false, 'the extension in this download is new enough');
 });
 
@@ -279,7 +280,7 @@ test('a first-time chatter is not styled as the Settings first-run note', async 
   assert.match(css, /\.flag\.first \{/);
 });
 
-test('a Discord webhook URL is recognised before it goes to the hub', () => {
+test('a Discord webhook URL is recognized before it goes to the hub', () => {
   const token = 'abcDEF123_-'.repeat(6);
   assert.equal(A.discordWebhook('https://discord.com/api/webhooks/123456789012345678/' + token), true);
   assert.equal(A.discordWebhook(' https://canary.discord.com/api/webhooks/123456789012345678/' + token + ' '), true);

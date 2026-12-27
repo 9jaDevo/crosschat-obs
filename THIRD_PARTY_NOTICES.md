@@ -1,10 +1,10 @@
 # Third-party notices
 
-CrossChat is MIT licensed (see [LICENSE](LICENSE)). It uses the following, under their own licences.
+CrossChat is MIT licensed (see [LICENSE](LICENSE)). It uses the following, under their own licenses.
 
 ## Included in this repository
 
-| What | Where | Licence |
+| What | Where | License |
 |---|---|---|
 | [Simple Icons](https://simpleicons.org) 16.33.0: Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram and Rumble glyphs | `hub/web/icons.js` | CC0 1.0 |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 by Kazuhiko Arase, for the pairing QR code | `hub/web/vendor/qrcode.js` | MIT |
@@ -13,15 +13,15 @@ The platform names and logos are trademarks of their owners and are used only to
 
 ## Shipped inside the Windows setup program (`CrossChat-Setup-<version>.exe`)
 
-| What | Licence |
+| What | License |
 |---|---|
-| [Python](https://www.python.org) 3.14 embeddable package (python.org), the Python CrossChat runs on | PSF License Agreement (its licence file ships inside the setup program, next to Python) |
-| The Python packages below, the same pinned and checksum-checked versions `Install.cmd` installs | As listed below (their licence files ship with them) |
-| [NSIS](https://nsis.sourceforge.io) 3.13, which builds the setup program and its uninstaller | zlib/libpng licence |
+| [Python](https://www.python.org) 3.14 embeddable package (python.org), the Python CrossChat runs on | PSF License Agreement (its license file ships inside the setup program, next to Python) |
+| The Python packages below, the same pinned and checksum-checked versions `Install.cmd` installs | As listed below (their license files ship with them) |
+| [NSIS](https://nsis.sourceforge.io) 3.13, which builds the setup program and its uninstaller | zlib/libpng license |
 
 ## Installed by `Install.cmd`, `Install.command` and, on Linux, `scripts/install.sh` (downloaded from PyPI, checked against `hub/requirements.lock`)
 
-| Package | Licence |
+| Package | License |
 |---|---|
 | [requests](https://github.com/psf/requests) 2.34.2 | Apache-2.0 |
 | [websockets](https://github.com/python-websockets/websockets) 16.0 | BSD-3-Clause |
@@ -32,7 +32,7 @@ The platform names and logos are trademarks of their owners and are used only to
 
 ## Used from your own system on Linux (not shipped with CrossChat)
 
-| What | For | Licence |
+| What | For | License |
 |---|---|---|
 | [libsecret](https://gnome.pages.gitlab.gnome.org/libsecret/)'s `secret-tool` | Keeping CrossChat's key in your desktop keyring | LGPL-2.1-or-later |
 | [OpenSSL](https://www.openssl.org)'s libcrypto, the one Python uses | AES-256 for saved sign-ins | Apache-2.0 (3.x) |
@@ -40,7 +40,7 @@ The platform names and logos are trademarks of their owners and are used only to
 
 ## Loaded at run time only when a theme asks for it
 
-| What | Licence |
+| What | License |
 |---|---|
 | Fonts from [Google Fonts](https://fonts.google.com) named by a theme (the built-in Bubbles theme uses Nunito) | SIL Open Font License 1.1 |
 | Twitch emote images, from Twitch's CDN as they appear in chat | Twitch's terms |

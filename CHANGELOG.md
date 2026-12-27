@@ -17,6 +17,8 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 - **Connecting Twitch survives a dropped connection.** Before, a short outage while you typed the code left the code on screen for good and CrossChat never connected. A sign-in at Twitch or Kick that fails halfway now says so and can be started again.
 - **One chat line CrossChat can't read no longer costs the others.** On YouTube and Rumble, a line in a new form stopped that platform's whole chat for up to a minute, again and again while it was there; Rumble's then showed its last messages twice. The odd line is now left out and noted in the log.
 - **Saving a setting no longer holds up the chat** when the disk is busy, and CrossChat says so when a setting could not be saved.
+- The chat window says so when the browser extension is older than 1.9.2, the first that reads X chat as X builds it now. Before, X chat stayed empty without a word.
+- The Theme Studio and the documents use US spelling throughout ("color").
 
 ## [1.9.3] - 2026-12-27
 
@@ -63,7 +65,7 @@ A security release: please update. It fixes what a review of the whole hub found
 
 ### Added
 
-- **Your own platform logos and names on the on-stream widgets.** In the Theme Studio: one logo or name for every platform, one per platform (which wins), the plain bubble, or no name. **Hide every platform** removes the logos, names and platform colours; alert wording such as "sent a Super Chat" stays until you change it. Logos are kept inside the theme, so they export with it. See [docs/THEMES.md](docs/THEMES.md#your-own-logos-and-names).
+- **Your own platform logos and names on the on-stream widgets.** In the Theme Studio: one logo or name for every platform, one per platform (which wins), the plain bubble, or no name. **Hide every platform** removes the logos, names and platform colors; alert wording such as "sent a Super Chat" stays until you change it. Logos are kept inside the theme, so they export with it. See [docs/THEMES.md](docs/THEMES.md#your-own-logos-and-names).
 - **Streamlabs Desktop.** CrossChat follows its stream with no token and nothing to set up there, and closes when it closes. Tested on Windows with Streamlabs Desktop 1.21.9, signed out: a real stream to a private receiver from start to stop, with all four widgets and custom logos in the video it sent. See [Known limits](README.md#known-limits).
 - **Any other streaming app.** A **Start stream** / **End stream** button in the chat window, or `control.py stream-start` and `stream-end`. See [Other streaming apps](README.md#other-streaming-apps). Tested on Windows with vMix 29, XSplit Broadcaster 4.6 and Meld Studio 0.10: the widgets in each app, and the button in the chat window of an installed CrossChat.
 - **Settings → Streaming app** (`"broadcaster"` in `config.json`), and **Close CrossChat** (or `control.py leave`) when it follows Streamlabs or nothing.

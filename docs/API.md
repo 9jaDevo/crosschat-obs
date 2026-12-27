@@ -58,7 +58,7 @@ Your own overlay pages get the chat as viewers see it: `msg`, `delete`, `purge`,
 | `name` | The viewer's display name |
 | `text` | What they wrote |
 | `kind` | `chat`, `event` (a sub, gift, raid, cheer, Super Chat or membership) or `note` (a message from CrossChat itself) |
-| `color` | The name colour the platform gave the viewer, or `""` |
+| `color` | The name color the platform gave the viewer, or `""` |
 | `badges` | For example `["moderator", "subscriber"]`. The streamer's own lines carry `broadcaster` (Twitch, Kick, TikTok, Facebook, Instagram) or `owner` (YouTube) |
 | `emotes` | Twitch only: Twitch's own `id:from-to,…` list |
 | `question` | `true` when the line looks like a question |

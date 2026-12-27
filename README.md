@@ -67,7 +67,7 @@
 - **Alerts**: subs, resubs, gifts, raids, cheers, memberships, Super Chats and Super Stickers, Rumble Rants, and TikTok follows and shares, with an optional chime. Likes and joins too, if you turn them on.
 
 **Theme Studio**
-- Eight built-in looks, and full control over fonts, colours, layout, animation, platform icons and custom CSS.
+- Eight built-in looks, and full control over fonts, colors, layout, animation, platform icons and custom CSS.
 - Live preview over your own screenshot, and one-click test events to the sources already in your scenes.
 - A different theme per scene.
 
@@ -88,7 +88,7 @@
 |---|---|
 | **The tour** (48 s): a question put on stream, one reply to every platform, a message deleted, Answer later and Questions, an alert on stream. | [▶ overview.mp4](assets/video/overview.mp4) |
 | **Phone companion** (29 s, vertical): a question tapped onto the stream, a quick reply, a timeout, the Questions view. | [▶ companion-vertical.mp4](assets/video/companion-vertical.mp4) |
-| **Theme Studio** (35 s): six of the built-in looks in a row, then the accent colour, the text size and the layout changed live. | [▶ theme-studio.mp4](assets/video/theme-studio.mp4) |
+| **Theme Studio** (35 s): six of the built-in looks in a row, then the accent color, the text size and the layout changed live. | [▶ theme-studio.mp4](assets/video/theme-studio.mp4) |
 | **Recorded in OBS 33.0.1** (32 s): the four widgets running in a real OBS scene. | [▶ obs-recording.mp4](assets/video/obs-recording.mp4) |
 
 <p align="center"><img src="assets/video/theme-studio.webp" alt="The Theme Studio cycling through the built-in themes on a stream-sized preview" width="100%"></p>
@@ -238,7 +238,7 @@ There is a Mac download too. It was checked with **OBS Studio 33.0.1** (installe
 | OBS starts the hub with CrossChat's own Python; the hub follows the stream starting and stopping, sees a stream to this Mac as a test, and leaves when OBS closes | ✅ | ✅ | ✅ |
 | The four widgets in OBS's browser sources; the chat docked in OBS (Custom Browser Dock) showing chat; featuring a message | ✅ | ✅ | ✅ |
 | The sign-in key in the login Keychain: stored, read back, removed | ✅ | | ✅ |
-| The extension in Chrome 156: the chat window recognises it, and the hub takes that window as the one that posts replies | ✅ | | |
+| The extension in Chrome 156: the chat window recognizes it, and the hub takes that window as the one that posts replies | ✅ | | |
 | **Read-aloud** in the chat window (Chrome 156): the Mac's voices are listed (191 on this Mac), the hub sends the line to the chat window that reads aloud and to no other, and the line is spoken from start to end, in the voice picked in Settings | ✅ | | |
 | **The phone companion**: pairing started from Settings; a Windows PC pairs over the home network with the code (with OBS starting the hub), gets the chat, sends a test reply (nothing posted) through the Mac's chat window and its extension, and has a line read aloud on the Mac; the MacBook's Chrome pairs through the pairing page and shows the chat. Refused before pairing, with a wrong code, from another website, and once removed in Settings | ✅ | ✅ as the paired browser | |
 | The uninstaller removes CrossChat, its Applications folder and its Keychain key | | ✅ | ✅ the folders |
@@ -277,7 +277,7 @@ There is a Linux download too: `CrossChat-<version>-linux.tar.gz`. It was checke
 | The four widgets in OBS's browser sources | this OBS has no Browser Source | ✅ |
 | **The chat docked in OBS** (Custom Browser Dock): on screen in OBS's window, showing chat; when the dock opened before CrossChat answered (most starts), its **Click here to retry** brings the chat | this OBS has no Browser Source | ✅ |
 | The installer from the built download (in a stand-in home folder): packages checked against their checksums, the folder readable by your account only, app-menu entries, OBS's WebSocket server switched on; the uninstaller removes it all and keeps your settings | ✅ | |
-| **The extension** in Chrome 153: the chat window the hub opens (Open chat) recognises it, and the hub takes that window as the one that posts replies: a test reply goes from the hub through the window and the extension, which answers for X and YouTube (nothing posted) | ✅ OBS started the hub | |
+| **The extension** in Chrome 153: the chat window the hub opens (Open chat) recognizes it, and the hub takes that window as the one that posts replies: a test reply goes from the hub through the window and the extension, which answers for X and YouTube (nothing posted) | ✅ OBS started the hub | |
 | **Read-aloud** in that window: with speech-dispatcher (Ubuntu's, with the espeak-ng voices) and Chrome started with `--enable-speech-dispatcher`, the computer's voices are listed (14,824), the hub sends the line to the chat window that reads aloud and to no other, Chrome wants one click in the window first (as on a Mac), then the line is spoken from start to end (with no voice picked in Settings, in the first English one, "English (America) espeak-ng") | ✅ | |
 | **The phone companion** (`"remote": {"bind"}` set to the computer's address): a Windows PC on the home network is refused before pairing, with a wrong code and from another website; it pairs with the code, gets the chat, sends a test reply (nothing posted) through the Linux chat window and its extension, and has a line read aloud on the Linux computer; Chrome 156 on that PC (headless) pairs through the pairing page and shows the chat. Once removed in Settings, the PC is refused; with nothing paired, the companion port closes | ✅ | |
 
@@ -565,7 +565,7 @@ More detail, and how to report a problem privately: [SECURITY.md](SECURITY.md).
 - **CrossChat's windows on Windows** are placed Windows' own way, as before, whenever it can see them: the browser's window API counts Windows' invisible resize borders in (asked for a place, a browser window's visible edges were 7 px in at the left, right and bottom, on GitHub's Windows machines). The extension's part on Windows (closing the windows, and placing one Windows can't see) hasn't been run on a real Windows desktop: `scripts/window_e2e.py` runs on macOS and Linux.
 - **Kick** replies and moderation use Kick's documented API. On 31 October 2026, with a second Kick account in the chat, **delete, timeout, ban and unban** worked from the CrossChat window, and timeout also from the CrossChat dock inside OBS; each showed on Kick, in the viewer's chat and the streamer's. Unban also lifts a timeout. Kick chat is read from Kick's public feed, whose key Kick changes now and then; CrossChat asks Kick for the current one. Kick alerts come from that feed and haven't been checked against a real Kick stream yet.
 - **Facebook Live** (new in 1.6) is read from Live Producer, so a redesign by Facebook can break it until CrossChat is updated. It was built and tested on a real "Only me" Facebook live.
-- **Instagram Live** (new) is read from Instagram's Live producer, so a redesign by Instagram can break it until CrossChat is updated. Reading comments was built against a real "Practice" Instagram live; replies are typed into the same comment box and were tested on a copy of that page, not yet on a real live. The extension recognises the live, the viewer count and your own comments by Instagram's English labels.
+- **Instagram Live** (new) is read from Instagram's Live producer, so a redesign by Instagram can break it until CrossChat is updated. Reading comments was built against a real "Practice" Instagram live; replies are typed into the same comment box and were tested on a copy of that page, not yet on a real live. The extension recognizes the live, the viewer count and your own comments by Instagram's English labels.
 - **Rumble** is read through Rumble's official API, which gives the latest 50 messages; CrossChat asks every 5 seconds, so a very busy Rumble chat can miss lines. Replies and **Delete** were tested on a real (unlisted) Rumble live, on the streamer's own message; the mutes reached Rumble's server, which refused the only test possible (muting yourself). Deleting or muting someone else hasn't been seen working yet: a second Rumble account for the test couldn't be made (on 31 October 2026 Rumble's sign-up stopped at Cloudflare's "Verify you are human" check, which answered "Verification failed"). Rumble's chat window has to stay open while you're live.
 - **Facebook comment delete** works on someone else's comment: on 31 October 2026 a comment posted by a Facebook Page on a short public test live was deleted from the CrossChat window, and was gone both in Live Producer and for the Page.
 - **TikTok LIVE** is read from TikTok's own LIVE page, so a redesign by TikTok can break it until CrossChat is updated. Gift, follow, share and join rows were checked against a real public TikTok LIVE; the whole path hasn't run on a streamer's own TikTok LIVE yet (TikTok lets accounts go LIVE from 1,000 followers).

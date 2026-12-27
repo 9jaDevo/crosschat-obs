@@ -2112,7 +2112,7 @@ def signed_out(platform, revoked, page):
     """The answer to Disconnect: the token is gone from this PC either way; say so when the platform didn't confirm."""
     if revoked:
         return {"ok": True}
-    why = ("CrossChat deleted its %s sign-in from this PC, but %s didn't confirm it was cancelled. To be sure, remove "
+    why = ("CrossChat deleted its %s sign-in from this PC, but %s didn't confirm it was canceled. To be sure, remove "
            "CrossChat at %s." % (platform, platform, page))
     note(why)
     return {"ok": True, "why": why}

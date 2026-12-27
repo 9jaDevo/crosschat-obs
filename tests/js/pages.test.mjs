@@ -158,7 +158,7 @@ test('an alert deleted or hidden by a filter is neither shown later nor left up'
 // ---- the chat window -------------------------------------------------------------------------------------------------
 const CHAT_SCRIPTS = ['hub/web/vendor/qrcode.js', 'hub/web/feed.js', 'hub/web/theme.js', 'hub/web/app.js'];
 const THIS_PC = { remote: false, device: null, version: '1.9.0', lan_url: null, app: 'obs' };
-const WITH_EXTENSION = { crosschat: '1.8.0', crosschatWindows: '1' };   // what bridge.js puts on the page
+const WITH_EXTENSION = { crosschat: '1.9.2', crosschatWindows: '1' };   // what bridge.js puts on the page
 
 async function chatWindow({ whoami = ok(THIS_PC), platform = 'Win32', address = CHAT, dataset = {}, routes = {} } = {}) {
   const page = await openPage('hub/web/window.html', CHAT_SCRIPTS, {

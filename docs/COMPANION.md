@@ -58,7 +58,7 @@ The companion talks to the CrossChat hub on the streaming PC, so that PC must be
 | **Read aloud** | The CrossChat window open on the streaming PC, in Chrome or Edge (the copy docked inside OBS doesn't speak). It reads through that PC's speakers. |
 | Text-to-speech settings, filters, chat history | Only on the streaming PC (Settings there) |
 
-When something isn't available, the companion says why: in the bar under the header, next to the action (greyed out with a reason), or in the chat list after you try.
+When something isn't available, the companion says why: in the bar under the header, next to the action (grayed out with a reason), or in the chat list after you try.
 
 ## Using it
 
