@@ -1,0 +1,61 @@
+name: Something doesn't work
+description: A bug, or a platform that changed its page.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please never paste your `config.json`, a pairing code, your Rumble API address or a Discord webhook address.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead. A screenshot helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - Chat window
+        - On-stream widgets
+        - Theme Studio
+        - Phone companion
+        - Browser extension
+        - OBS script
+        - Installing or updating
+        - Twitch
+        - YouTube
+        - Kick
+        - X
+        - TikTok
+        - Facebook
+        - Instagram
+        - Rumble
+        - Discord
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CrossChat version
+      description: Settings → About.
+      placeholder: "1.9.3"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      description: Windows, macOS or Linux and its version, your streaming app and its version, and your browser.
+      placeholder: Windows 11 25H2, OBS 33.0.3, Chrome 159
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: The last lines of the log
+      description: "Windows: %LOCALAPPDATA%\\CrossChat\\crosschat.log. Mac: ~/Library/Application Support/CrossChat. Linux: ~/.local/share/CrossChat."
+      render: text
