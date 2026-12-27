@@ -144,13 +144,14 @@ def test_the_companion_port_goes_by_pairing_instead(home, monkeypatch):
 def test_a_real_other_account_is_turned_away(home):
     home()
 
-    async def ask(port, *command):
-        done = await asyncio.create_subprocess_exec(*command, "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
-                                                    "http://127.0.0.1:%d/version" % port, stdout=subprocess.PIPE)
+    async def ask(port, *command, way="127.0.0.1"):
+        done = await asyncio.create_subprocess_exec(*command, "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--connect-to",
+                                                    "::%s:" % way, "http://127.0.0.1:%d/version" % port, stdout=subprocess.PIPE)
         return (await done.communicate())[0].decode()
 
     async def test(port):
-        assert await ask(port) == "200"
-        assert await ask(port, "sudo", "-n", "-u", "nobody") == "403"
+        for way in ("127.0.0.1", "[::ffff:127.0.0.1]"):
+            assert await ask(port, way=way) == "200", way
+            assert await ask(port, "sudo", "-n", "-u", "nobody", way=way) == "403", way
     run(serving(test))
     assert hub.PORT                                                  # (the hub's own port, not the companion's)
