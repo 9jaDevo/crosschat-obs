@@ -65,10 +65,10 @@ def build(folder, dist):
         raise ValueError("; ".join(wrong))
     os.makedirs(dist, exist_ok=True)
     target = os.path.join(dist, "CrossChat-extension-%s.zip" % manifest["version"])
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+    with zipfile.ZipFile(target, "w") as z:                # not compressed, as in package_common.write_zip
         for inside, path in common.sources(folder):
             info = zipfile.ZipInfo(inside, STAMP)
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3                         # said the same on every system
             info.external_attr = 0o644 << 16
             with open(path, "rb") as f:
                 z.writestr(info, f.read())

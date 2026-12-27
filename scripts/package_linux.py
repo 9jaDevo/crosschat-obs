@@ -8,13 +8,15 @@ Standard library only, so it runs on the release job (which installs nothing) on
 file modes (scripts/install.sh runnable), and every entry has the same owner and time, so the same sources make the
 same archive, byte for byte.
 """
-import gzip
 import io
+import struct
 import tarfile
+import zlib
 
 from package_common import DOCUMENTS, entries, finish, stamp, start, version
 
 FILES = ("config.example.json", "scripts/install.sh", "scripts/uninstall.sh") + DOCUMENTS
+BLOCK = 0xffff              # the most a block of a .gz that is not packed can hold
 
 
 def entry(name, size, mode, when, kind=tarfile.REGTYPE):
@@ -23,6 +25,16 @@ def entry(name, size, mode, when, kind=tarfile.REGTYPE):
     info.uid = info.gid = 0
     info.uname = info.gname = ""
     return info
+
+
+def gzipped(data, when):
+    """data as a .gz (RFC 1952) that packs nothing: every zlib packs the same bytes in its own way, and the same
+    sources must make the same download on every computer."""
+    out = [b"\x1f\x8b\x08\x00", struct.pack("<L", when), b"\x00\xff"]
+    for at in range(0, len(data), BLOCK):
+        block = data[at:at + BLOCK]
+        out += [struct.pack("<BHH", at + BLOCK >= len(data), len(block), len(block) ^ 0xffff), block]
+    return b"".join(out + [struct.pack("<LL", zlib.crc32(data), len(data) & 0xffffffff)])
 
 
 def main():
@@ -38,8 +50,7 @@ def main():
         for inside, data, script in files:
             tar.addfile(entry(name + "/" + inside, len(data), 0o755 if script else 0o644, when), io.BytesIO(data))
     with open(target, "wb") as out:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=out, mtime=when, compresslevel=9) as z:
-            z.write(raw.getvalue())
+        out.write(gzipped(raw.getvalue(), when))
     finish(target)
 
 

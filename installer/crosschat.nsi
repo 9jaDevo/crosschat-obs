@@ -1,7 +1,7 @@
 ; SPDX-FileCopyrightText: 2026 Randy Northrup
 ; SPDX-License-Identifier: MIT
 ; CrossChat setup: installs CrossChat for the current Windows user, without administrator rights, with its own Python.
-; installer\build.ps1 builds it and passes VERSION (x.y.z), STAGE (the folder laid out as installed) and OUTFILE.
+; installer\build.ps1 builds it and passes VERSION (x.y.z), STAGE (the folder laid out as installed), FILES (what is in it) and OUTFILE.
 ;
 ;   setup.exe /S         installs silently (says yes to switching on OBS's WebSocket server when it's off)
 ;   uninstall.exe /S     removes CrossChat silently (keeps settings and themes in Documents\CrossChat backup, not chat history)
@@ -10,9 +10,13 @@ Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+SetDateSave off                 ; the same sources make the same setup program, whenever and wherever they were checked out
 
 !ifndef VERSION
   !error "VERSION is passed by installer\build.ps1"
+!endif
+!ifndef FILES
+  !error "FILES is passed by installer\build.ps1"
 !endif
 !ifndef STAGE
   !error "STAGE is passed by installer\build.ps1"
@@ -111,7 +115,7 @@ Section "CrossChat" SecMain
   ClearErrors
   ${If} $0 == 0
     StrCpy $1 "A file of the new version could not be written."
-    File /r "${STAGE}\*.*"
+    !include "${FILES}"                    ; every file of the new version, by name
     WriteUninstaller "$INSTDIR\uninstall.exe"
   ${Else}
     SetErrors

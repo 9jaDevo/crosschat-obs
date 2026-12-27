@@ -119,12 +119,11 @@ def entries(files, runnable=()):
 def write_zip(name, files, folder="", runnable=()):
     """dist/<name>.zip and its .sha256. folder: the folder everything is in, inside the zip."""
     target, when = start(name + ".zip"), time.gmtime(stamp())[:6]
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(target, "w") as z:                # not compressed: every zlib packs the same bytes in its own way
         for inside, data, script in entries(files, runnable):
             entry = zipfile.ZipInfo(folder + inside, when)
             entry.create_system = 3                        # Unix, so the modes below count
             entry.external_attr = (0o100755 if script else 0o100644) << 16
-            entry.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(entry, data)
     return finish(target)
 

@@ -79,6 +79,7 @@ jobs:
           if [ "${{ matrix.python }}" = 3.14 ]; then
             mkdir "$temp/work" && cp -r "$(cygpath -u "$TEMP")/crosschat-installer/downloads" "$temp/work/"
             pwsh installer/build.ps1 -Work "$(cygpath -w "$temp/work")" > /dev/null
+            diff -r "$(cygpath -u "$TEMP")/crosschat-installer/stage" "$temp/work/stage"      # says which file, if one differs
           fi
           test "$(ls dist/*.sha256 | wc -l)" = "$(ls "$first"/dist/*.sha256 | wc -l)"
           for sum in dist/*.sha256; do cmp "$sum" "$first/$sum"; done

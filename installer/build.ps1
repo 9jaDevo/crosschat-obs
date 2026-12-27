@@ -80,16 +80,10 @@ foreach ($record in Get-ChildItem $Packages -Recurse -Filter 'RECORD') {      # 
 }
 & (Join-Path $Py 'python.exe') -B -c 'import sys, ssl, ctypes, asyncio, sqlite3, requests, websockets, hub, devices; print(sys.version.split()[0])'
 if ($LASTEXITCODE -ne 0) { throw 'the bundled Python cannot run CrossChat' }
-# The same sources make the same setup program: no file's time of day goes in, not into Python's compiled files either.
-$Seconds = & python (Join-Path $Root 'scripts\package_common.py')
-if ($LASTEXITCODE -ne 0) { throw 'the time for the files is not known' }
-$Stamp = [DateTimeOffset]::FromUnixTimeSeconds([long]$Seconds).UtcDateTime
-function Set-Stamp { Get-ChildItem $Stage -Recurse -Force | ForEach-Object { $_.LastWriteTimeUtc = $Stamp } }
-Set-Stamp
-# (-s: nor the folder this was built in. Python puts in the place it finds a file at when it runs it.)
+# The same sources make the same setup program: no file's time goes in (crosschat.nsi: SetDateSave off), not into
+# Python's compiled files either, nor the folder this was built in (-s: Python puts in the place it finds a file at).
 & (Join-Path $Py 'python.exe') -m compileall -q -s $Stage --invalidation-mode checked-hash $Packages (Join-Path $Stage 'hub') | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'compiling the Python files failed' }
-Set-Stamp
 
 # ---- the setup program ----------------------------------------------------------------------------------------
 $NsisDir = Join-Path $Work "nsis-$NsisVersion"
@@ -98,8 +92,20 @@ $Dist = Join-Path $Root 'dist'
 New-Item -ItemType Directory -Force $Dist | Out-Null
 $Name = "CrossChat-Setup-$Version.exe"
 $Out = Join-Path $Dist $Name
-$env:SOURCE_DATE_EPOCH = $Seconds                    # for the time NSIS writes in the program's header
-& (Join-Path $NsisDir 'makensis.exe') /V2 /INPUTCHARSET UTF8 "/DVERSION=$Version" "/DSTAGE=$Stage" "/DOUTFILE=$Out" (Join-Path $PSScriptRoot 'crosschat.nsi')
+# Every file by name, in one order: "File /r" takes them as the drive lists them, and not every drive sorts.
+$Paths = [string[]]@(Get-ChildItem $Stage -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($Stage.Length + 1) })
+[Array]::Sort($Paths, [StringComparer]::Ordinal)
+$In = ''
+$Lines = foreach ($path in $Paths) {
+    $folder = Split-Path $path
+    if ($folder -ne $In) { 'SetOutPath "$INSTDIR\{0}"' -f $folder.Replace('$', '$$'); $In = $folder }
+    'File "${{STAGE}}\{0}"' -f $path.Replace('$', '$$')
+}
+$List = Join-Path $Work 'files.nsh'
+[IO.File]::WriteAllLines($List, [string[]]@($Lines) + 'SetOutPath "$INSTDIR"')       # (the shortcuts start in the folder set last)
+$env:SOURCE_DATE_EPOCH = & python (Join-Path $Root 'scripts\package_common.py')      # the time in the program's header
+if ($LASTEXITCODE -ne 0) { throw 'the time of the commit is not known' }
+& (Join-Path $NsisDir 'makensis.exe') /V2 /INPUTCHARSET UTF8 "/DVERSION=$Version" "/DSTAGE=$Stage" "/DFILES=$List" "/DOUTFILE=$Out" (Join-Path $PSScriptRoot 'crosschat.nsi')
 $made = $LASTEXITCODE
 Remove-Item Env:SOURCE_DATE_EPOCH
 if ($made -ne 0) { throw 'makensis failed' }

@@ -38,6 +38,7 @@ def test_the_real_extension_is_ready_and_its_zip_has_the_manifest_at_the_top(tmp
     with zipfile.ZipFile(target) as z:
         names = z.namelist()
         assert z.testzip() is None
+        assert {(entry.compress_type, entry.create_system) for entry in z.infolist()} == {(zipfile.ZIP_STORED, 3)}
         assert json.loads(z.read("manifest.json")) == manifest
     assert "background.js" in names and "icons/icon-128.png" in names
     for name in package.referenced(manifest):

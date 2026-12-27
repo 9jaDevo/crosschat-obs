@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """The downloads: links in their documents work without the repository, the same sources make the same files, and the
 list of parts and the notices name what is really in them."""
+import gzip
 import importlib
 import json
 import os
@@ -70,6 +71,8 @@ def test_the_zips_are_the_same_each_time_and_scripts_stay_runnable(dist):
         assert z.getinfo("CrossChat/Install.command").external_attr >> 16 == 0o100755
         assert z.getinfo("CrossChat/README.md").external_attr >> 16 == 0o100644
         assert b"\r\n" not in z.read("CrossChat/scripts/install.sh")
+        # What depends on the computer that made it stays out: how its zlib packs, and which system it runs.
+        assert {(entry.compress_type, entry.create_system) for entry in z.infolist()} == {(zipfile.ZIP_STORED, 3)}
     assert "CrossChat/hub/hub.py" in names and not [n for n in names if "__pycache__" in n]
     digest = (dist / "a.zip.sha256").read_text("ascii").split()
     assert digest[1] == "a.zip" and len(digest[0]) == 64
@@ -116,6 +119,7 @@ def test_the_linux_archive_is_the_same_each_time(dist):
     first = path.read_bytes()
     package_linux.main()
     assert path.read_bytes() == first
+    assert len(gzip.decompress(first)) < len(first)                        # whole (it checks the sum), and not packed
     with tarfile.open(path) as tar:
         for member in tar.getmembers():
             assert (member.uid, member.gid, member.mtime) == (0, 0, common.stamp())
