@@ -19,3 +19,13 @@ ignore = ["E731"]          # the hub names small one-line lookups with lambda on
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
 markers = ["keyring: keeps a secret through hub/vault.py (on Linux that needs a desktop keyring; skipped where none answers)"]
+
+[tool.coverage.run]
+branch = true
+source = ["hub"]
+parallel = true
+relative_files = true
+patch = ["subprocess"]     # the hub and its helpers also run as programs of their own in the tests
+
+[tool.coverage.report]
+exclude_also = ["if __name__ == .__main__.:"]
