@@ -4,6 +4,17 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Security
+
+- **Another account signed in to the same computer can no longer use your CrossChat** (Windows and Linux). Before, any program on the computer could read the chat and reply through it.
+- **The streamer's mark on TikTok and Facebook can't be copied with a name.** CrossChat now goes by the profile on Facebook. TikTok shows display names only, so there it marks the replies you send from CrossChat.
+- File names that Windows keeps for devices are never opened.
+
+### Fixed
+
+- **Only CrossChat's own windows are moved or closed.** An ordinary browser window with the chat in a tab, or another program built on Chrome's code with the same title, could be taken for the chat window on Windows without the extension.
+- **Saving a setting no longer holds up the chat** when the disk is busy, and CrossChat says so when a setting could not be saved.
+
 ## [1.9.3] - 2026-12-27
 
 A security release: please update. It fixes what a review of the whole hub found.

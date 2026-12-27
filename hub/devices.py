@@ -28,6 +28,7 @@ class Devices:
         self.path = path
         self.code = None                     # {"code", "expires", "tries"} while a pairing is open
         self.devices = []
+        self.unsaved = False
         try:
             with open(path, encoding="utf-8-sig") as f:
                 self.devices = [d for d in json.load(f)["devices"] if isinstance(d, dict) and isinstance(d.get("hash"), str)]
@@ -40,6 +41,7 @@ class Devices:
                     error, " The damaged file is kept as %s.bad." % os.path.basename(path) if kept else ""))
 
     def save(self):
+        self.unsaved = False
         config_file.replace_file(self.path, json.dumps({"devices": self.devices}, indent=1))
 
     def listing(self):
@@ -80,7 +82,7 @@ class Devices:
                 now = int(time.time())
                 if now - d.get("last_seen", 0) > SEEN_EVERY:
                     d["last_seen"] = now
-                    self.save()
+                    self.unsaved = True          # (the hub saves it, away from the chat)
                 return d
         return None
 

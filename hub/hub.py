@@ -42,6 +42,7 @@ import requests
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, InvalidHandshake
 
+import caller
 import config_file
 import emotes as emote_sources
 import settings_ui
@@ -1986,7 +1987,6 @@ def theme_change(body, what):
     elif os.path.isfile(mine):
         os.remove(mine)
     log.info("theme %s: %s", what, name)
-    send({"type": "theme", "name": name, "default": default_theme()})
     return {"ok": True}
 
 
@@ -2114,6 +2114,16 @@ def live_notice():
     return "\n".join(["🔴 **Live now!**"] + ["%s: %s" % (name, url) for name, url in links if url])
 
 
+saving = asyncio.Lock()
+
+
+async def away_from_chat(job, *args):
+    """Run something that writes to the disk away from the chat: a busy disk can take a second over it. One at a time, so
+    of two changes to one file neither is lost."""
+    async with saving:
+        return await asyncio.to_thread(job, *args)
+
+
 def save_setting(key, value):
     """A switch flipped in the window, written to config.json (the demo keeps it in memory only)."""
     if not DEMO:
@@ -2160,7 +2170,8 @@ async def update_watch():
             except updates.UpdateError as error:
                 log.info("update check: %s", error)
             try:
-                config_file.replace_file(settings_path("update-check.json"), json.dumps({"checked": update_state["checked"], "found": update_state["found"]}))
+                known = json.dumps({"checked": update_state["checked"], "found": update_state["found"]})
+                await away_from_chat(config_file.replace_file, settings_path("update-check.json"), known)
             except OSError:
                 pass
             send(update_event(), only=local_clients)
@@ -3058,12 +3069,12 @@ async def next_event(queue, gone, seconds):
 
 
 async def serve(reader, writer, remote=False):
-    caller = (writer.get_extra_info("peername") or ("",))[0] if remote else ""
+    address = (writer.get_extra_info("peername") or ("",))[0] if remote else ""
     if remote:
-        remote_open[caller] += 1
+        remote_open[address] += 1
         companion_lines[writer] = ((writer.get_extra_info("sockname") or ("",))[0], None)
     try:
-        if remote and (remote_open[caller] > REMOTE_EACH or remote_open.total() > REMOTE_CONNECTIONS):
+        if remote and (remote_open[address] > REMOTE_EACH or remote_open.total() > REMOTE_CONNECTIONS):
             return
         try:
             head = await asyncio.wait_for(read_head(reader), REMOTE_HEAD_SECONDS if remote else HEAD_SECONDS)
@@ -3077,9 +3088,14 @@ async def serve(reader, writer, remote=False):
         method = request[0]
         url = urllib.parse.urlsplit(request[1])
         query = urllib.parse.parse_qs(url.query)
+        if not remote and await asyncio.to_thread(caller.someone_else, writer.get_extra_info("sockname"), writer.get_extra_info("peername")):
+            await reply(writer, "403 Forbidden", "text/plain", b"not from another account on this computer")
+            return
         if ready and url.path != "/version":       # (still reading the sign-ins: nothing but "who are you" works yet)
             await ready.wait()
         device = DEV.check(cookie_token(headers)) if remote and DEV else None
+        if device and DEV.unsaved:                 # (when it was last seen)
+            spawn(away_from_chat(DEV.save))
         if device:
             companion_lines[writer] = (companion_lines[writer][0], device.get("id"))
             if sum(who == device.get("id") for _, who in companion_lines.values()) > REMOTE_EACH:     # (from several addresses)
@@ -3267,13 +3283,17 @@ async def serve(reader, writer, remote=False):
     finally:
         if remote:
             companion_lines.pop(writer, None)
-            remote_open[caller] -= 1
-            if remote_open[caller] <= 0:
-                del remote_open[caller]
+            remote_open[address] -= 1
+            if remote_open[address] <= 0:
+                del remote_open[address]
         try:
             writer.close()
         except OSError:
             pass
+
+
+def only_for_now(error):
+    return {"ok": False, "why": "It works until CrossChat closes, but it could not be saved (%s)." % (error.strerror or error)}
 
 
 async def serve_post(reader, writer, headers, path, remote=False):
@@ -3312,9 +3332,12 @@ async def serve_post(reader, writer, headers, path, remote=False):
         if not isinstance(replies, list) or len(replies) > 30 or any(not isinstance(r, str) or not r.strip() or len(r) > 100 for r in replies):
             result = {"ok": False, "why": "Quick replies are up to 30 lines of up to 100 characters."}
         else:
-            config_file.replace_file(quick_path(), json.dumps([" ".join(r.split()) for r in replies], ensure_ascii=False, indent=1))
+            try:
+                await away_from_chat(config_file.replace_file, quick_path(), json.dumps([" ".join(r.split()) for r in replies], ensure_ascii=False, indent=1))
+                result = {"ok": True}
+            except OSError as error:
+                result = {"ok": False, "why": "Could not save your quick replies (%s)." % (error.strerror or error)}
             send({"type": "quick", "replies": quick_replies()})
-            result = {"ok": True}
     elif path == "/outbox/result" and not remote:          # the executor's answer to a job
         future = jobs.get(str(body.get("job_id") or ""))
         if future and not future.done():
@@ -3329,7 +3352,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
     elif path == "/config" and DEMO:
         result = {"ok": False, "why": "The demo doesn't change your settings."}
     elif path == "/config" and not remote:              # Settings → Channels & options: checked, saved, applied
-        result, changes = settings_ui.save(CONFIG_PATH, body, CFG, channel, PORT)
+        result, changes = await away_from_chat(settings_ui.save, CONFIG_PATH, body, CFG, channel, PORT)
         if changes:
             settings_ui.apply_live(sys.modules[__name__], changes)
             send({"type": "config", **settings_ui.editable(CFG)}, only=local_clients)
@@ -3359,9 +3382,11 @@ async def serve_post(reader, writer, headers, path, remote=False):
     elif path == "/tts" and not remote:
         try:
             TTS = clean_tts(body.get("settings") if isinstance(body.get("settings"), dict) else body)
-            config_file.replace_file(settings_path("tts.json"), json.dumps(TTS, indent=1))
             send({"type": "tts", "settings": TTS})
+            await away_from_chat(config_file.replace_file, settings_path("tts.json"), json.dumps(TTS, indent=1))
             result = {"ok": True}
+        except OSError as error:
+            result = only_for_now(error)
         except (TypeError, ValueError) as error:
             result = {"ok": False, "why": "Those text-to-speech settings don't work: %s" % error}
     elif path == "/tts/say":
@@ -3381,10 +3406,12 @@ async def serve_post(reader, writer, headers, path, remote=False):
     elif path == "/filters" and not remote:
         try:
             FILTERS = clean_filters(body.get("settings") if isinstance(body.get("settings"), dict) else body)
-            config_file.replace_file(settings_path("filters.json"), json.dumps(FILTERS, indent=1, ensure_ascii=False))
             send({"type": "filters", "settings": FILTERS})
             hide_earlier()
+            await away_from_chat(config_file.replace_file, settings_path("filters.json"), json.dumps(FILTERS, indent=1, ensure_ascii=False))
             result = {"ok": True}
+        except OSError as error:
+            result = only_for_now(error)
         except ValueError as error:
             result = {"ok": False, "why": str(error)}
     elif path == "/rumble/connect" and not remote:
@@ -3434,7 +3461,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
         result = {"ok": True}
     elif path == "/companion/tailscale" and not remote:
         try:
-            save_setting("remote.tailscale", body.get("on") is True)
+            await away_from_chat(save_setting, "remote.tailscale", body.get("on") is True)
             result = {"ok": True}
         except (OSError, ValueError) as error:
             result = {"ok": False, "why": str(error) if isinstance(error, ValueError) else "Could not write config.json."}
@@ -3445,7 +3472,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
         send(companion_event(), only=local_clients)
     elif path == "/updates" and not remote:
         try:
-            save_setting("updates.check", body.get("check") is True)
+            await away_from_chat(save_setting, "updates.check", body.get("check") is True)
             result = {"ok": True}
         except (OSError, ValueError) as error:
             result = {"ok": False, "why": str(error) if isinstance(error, ValueError) else "Could not write config.json."}
@@ -3467,7 +3494,9 @@ async def serve_post(reader, writer, headers, path, remote=False):
         send(twitch_event())
     elif path in ("/themes/save", "/themes/delete", "/themes/default"):
         try:
-            result = theme_change(body, path[8:])
+            result = await away_from_chat(theme_change, body, path[8:])
+            if result["ok"]:
+                send({"type": "theme", "name": str(body.get("name")), "default": default_theme()})
         except OSError as error:
             result = {"ok": False, "why": "Could not write the theme file: %s" % error.strerror}
     elif path == "/test":

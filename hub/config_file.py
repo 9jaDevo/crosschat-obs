@@ -7,17 +7,21 @@ import re
 import threading
 
 
+one_at_a_time = threading.Lock()              # two saves of one file at the same moment would share its .tmp
+
+
 def replace_file(path, data):
     """Replace a file in one step: a crash or a full disk leaves the old one, never half a new one. `data` is bytes, or
     text to keep as UTF-8."""
     if isinstance(data, str):
         data = data.encode("utf-8")
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path + ".tmp", "wb") as f:
-        f.write(data)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(path + ".tmp", path)
+    with one_at_a_time:
+        with open(path + ".tmp", "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(path + ".tmp", path)
 
 
 def set_aside(path):

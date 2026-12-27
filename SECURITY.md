@@ -45,7 +45,9 @@ Viewers' names and messages are public chat. CrossChat keeps them only on your P
 - One exception lets the CrossChat window itself open: **Click here to retry** in OBS's dock. When the CrossChat dock in OBS loaded before CrossChat answered, OBS shows its own error page, which counts as another site. So the hub opens the chat window for a click on a link to it, as a whole page, in OBS's own browser (its User-Agent says `OBS/`, which no website can make a browser say). That only opens the window, as you'd open it yourself; nothing is read or done for the page that had the link.
 - Changes are accepted only as JSON from the hub's own pages, or from a program on this PC. A page elsewhere can't send that without the browser checking first, and the hub refuses those checks.
 - What does something is refused when a page's markup or style sheet asks for it rather than its code, so a shared theme's CSS can't operate CrossChat.
-- **Programs on this PC are trusted**, those of another account signed in to the same PC included: they can read chat and reply through the hub. On a PC you share with someone you don't trust, close CrossChat when you're done.
+- **Another person signed in to the same computer gets nothing** (fast user switching on Windows, a second account on Linux). The hub asks the system whose program is calling and answers only yours, and the system's own services.
+  - macOS doesn't tell a program that without special rights. On a Mac you share with someone you don't trust, close CrossChat when you're done.
+- **Your own programs are trusted.** Anything you run on this PC can read chat and reply through the hub, as it could read your files.
 - If a second CrossChat window takes over posting replies or reading aloud and then closes, the job goes back to the window that had it.
 - Requests are limited: headers to 16 KB, bodies to 256 KB, theme files to 224 KB.
 - Theme and history names are restricted to letters, digits, dashes and, for history, underscores, so a request can't reach other files.
