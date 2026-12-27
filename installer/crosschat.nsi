@@ -89,8 +89,9 @@ Section "CrossChat" SecMain
   SetShellVarContext current
   InitPluginsDir
 
-  ; CrossChat may be running (for OBS, or the demo): stop it before its files are replaced, and keep a copy of the version
-  ; that is there. When another program holds a file, the old version goes on: "Retry" or "Cancel", and Cancel when silent.
+  ; CrossChat may be running (for OBS, or the demo): it is stopped, and the version that is there goes to "old version".
+  ; When another program holds a file, the old version goes on: "Retry" or "Cancel", and Cancel when silent. Your files
+  ; (config.json, themes, sign-ins, chat history) lie beside the program's and are left alone.
   File "/oname=$PLUGINSDIR\steps.ps1" "${STAGE}\installer\steps.ps1"
   DetailPrint "Stopping CrossChat if it's running"
   again:
@@ -101,44 +102,39 @@ Section "CrossChat" SecMain
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Another program is using one of CrossChat's files:$\r$\n$INSTDIR\$1$\r$\n$\r$\nClose that program and press Retry. Cancel leaves the CrossChat you have as it is." /SD IDCANCEL IDRETRY again
     SetErrorLevel 2
     Abort "Nothing was changed: another program is using $INSTDIR\$1"
-  ${ElseIf} $0 != 0
-    MessageBox MB_OK|MB_ICONSTOP "Setup could not get ready, so it has changed nothing:$\r$\n$\r$\n$1" /SD IDOK
-    SetErrorLevel 2
-    Abort "Nothing was changed: $1"
   ${EndIf}
 
-  ; The program folders are replaced whole. Your files (config.json, themes, sign-ins, chat history) live beside them
-  ; and are left alone.
-  RMDir /r "$INSTDIR\hub"
-  RMDir /r "$INSTDIR\extension"
-  RMDir /r "$INSTDIR\obs"
-  RMDir /r "$INSTDIR\python"
-  RMDir /r "$INSTDIR\docs"
-  RMDir /r "$INSTDIR\installer"
-  RMDir /r "$INSTDIR\scripts"              ; from a zip install: setup's uninstaller replaces Uninstall.cmd
-  Delete "$INSTDIR\Uninstall.cmd"
-  Delete "$INSTDIR\Install.cmd"
-
   ; Half of a new version beside half of an old one must never be called installed, nor left behind: when a file can't be
-  ; written after all, the old version comes back. (Setup cut off in the middle: the next one brings it back first.)
+  ; written, the old version comes back. (Setup cut off in the middle: the next one brings it back first.)
   SetOverwrite try                         ; (sets the error flag for such a file instead of asking)
   SetOutPath "$INSTDIR"
   ClearErrors
-  File /r "${STAGE}\*.*"
+  ${If} $0 == 0
+    StrCpy $1 "A file of the new version could not be written."
+    File /r "${STAGE}\*.*"
+    WriteUninstaller "$INSTDIR\uninstall.exe"
+  ${Else}
+    SetErrors
+  ${EndIf}
   ${If} ${Errors}
+    StrCpy $3 $1
+    back:
     nsExec::ExecToStack '${PS} "$PLUGINSDIR\steps.ps1" -Step put-back -App "$INSTDIR"'
     Pop $0
     Pop $1
-    StrCpy $2 "Everything is as it was before."
     ${If} $0 != 0
-      StrCpy $2 "What was there before could not be put back yet either: the next setup does that first."
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Setup could not finish, and what was there before could not be put back yet:$\r$\n$3$\r$\n$\r$\nClose OBS and every program that uses CrossChat's folder, then press Retry. With Cancel, the next setup does it first." /SD IDCANCEL IDRETRY back
+      SetErrorLevel 2
+      Abort "Setup could not finish: $3 Run it again: it puts back what was there first."
     ${EndIf}
-    MessageBox MB_OK|MB_ICONSTOP "CrossChat's files could not all be written. $2$\r$\n$\r$\nClose OBS and every program that uses CrossChat's folder, then run setup again." /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "Setup could not finish, so everything is as it was before:$\r$\n$3$\r$\n$\r$\nClose OBS and every program that uses CrossChat's folder, then run setup again." /SD IDOK
     SetErrorLevel 2
-    Abort "CrossChat's files could not all be written. $2"
+    Abort "Setup could not finish, so everything is as it was before: $3"
   ${EndIf}
   Delete "$INSTDIR\old version\whole"      ; from here on the new version is the one that counts
-  RMDir /r "$INSTDIR\old version"
+  ${IfNot} ${FileExists} "$INSTDIR\old version\whole"
+    RMDir /r "$INSTDIR\old version"
+  ${EndIf}
 
   ; Start menu
   Delete "$SMPROGRAMS\CrossChat\*.lnk"
@@ -156,7 +152,6 @@ Section "CrossChat" SecMain
   CreateShortCut "$SMPROGRAMS\CrossChat\Uninstall CrossChat.lnk" "$INSTDIR\uninstall.exe" "" "${ICON}" 0 SW_SHOWNORMAL "" "Remove CrossChat"
 
   ; Apps & features
-  WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APP}"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTKEY}" "Publisher" "${PUBLISHER}"

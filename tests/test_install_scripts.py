@@ -194,10 +194,10 @@ def test_setup_names_a_file_in_use_and_leaves_the_old_version_whole(windows, nam
 
 
 def new_version(app):
-    """What setup does next, cut off halfway: some of the old files gone, some new ones there."""
-    shutil.rmtree(app / "scripts")
-    (app / "hub" / "control.py").unlink()
+    """What setup does next, cut off halfway: some of the new files are there."""
+    (app / "hub").mkdir(exist_ok=True)
     (app / "hub" / "hub.py").write_text("new", encoding="utf-8")
+    (app / "LICENSE").write_text("only in the new one", encoding="utf-8")
     (app / "README.md").write_text("new and longer", encoding="utf-8")
     (app / "python").mkdir()
     (app / "python" / "python.exe").write_text("new", encoding="utf-8")
@@ -212,6 +212,7 @@ def test_the_old_version_comes_back_when_the_new_one_is_not_whole(windows, next_
     code, said, wrong = setup_step(windows)
     assert (code, said) == (0, "") and (windows.app / "old version" / "hub" / "hub.py").read_text("utf-8") == "old", wrong
     assert not (windows.app / "old version" / "config.json").exists()                     # your own files stay where they are
+    assert [name for name in contents(windows.app) if name.split("\\")[0] in ("hub", "scripts", "README.md", "Uninstall.cmd")] == []
     new_version(windows.app)
     (windows.app / "config.json").write_text('{"mine": "since"}', encoding="utf-8")
     before["config.json"] = b'{"mine": "since"}'
@@ -239,8 +240,8 @@ def test_setup_keeps_and_checks_every_file_it_replaces():
     lists = [re.findall(r"'([^']+)'", re.search(r"^\$%s = ((?:.+\n)(?: {9}.+\n)?)" % name, steps, re.M).group(1)) for name in ("Folders", "Files")]
     written = re.findall(r"'([^']+)'", re.search(r"foreach \(\$file in ((?:'[^']+'(?:, )?)+)\)", build).group(1))
     assert written and set(written) <= set(lists[1])
-    replaced = re.findall(r'^  (?:RMDir /r|Delete) "\$INSTDIR\\([\w.]+)"', read("installer/crosschat.nsi"), re.M)
-    assert set(replaced) == {*lists[0], "Uninstall.cmd", "Install.cmd"}
+    folders = re.findall(r"Join-Path \$Stage '(\w+)'", build)
+    assert {"hub", "extension", "obs", "python", "docs", "installer"} <= set(lists[0]) and set(folders) <= set(lists[0])
 
 
 @windows_only

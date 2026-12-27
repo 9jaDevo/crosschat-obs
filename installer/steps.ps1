@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: MIT
 # What CrossChat's setup program does besides copying files. Setup runs it hidden (no console window) through NSIS's
 # nsExec, with Windows PowerShell 5.1:
-#   -Step stop-hub     stop CrossChat (and the demo) before its files are replaced, note an OBS-started hub to restart, and
-#                      keep a copy of the version that is there in "old version". Any exit code but 0 means nothing was
-#                      changed: 3 when another program holds a file (printed: which), else printed: what went wrong
-#   -Step put-back     the version in "old version" again, after files of the new one could not be written
+#   -Step stop-hub     stop CrossChat (and the demo), note an OBS-started hub to restart, and move the version that is there
+#                      to "old version", so that setup copies the new one to an empty place. Exit code 3 when another program
+#                      holds a file (printed: which): the version is still there. Any other but 0 (printed: what went
+#                      wrong) needs put-back
+#   -Step put-back     the version that was there again, after it could not be moved or the new one not be written
 #   -Step obs-status   print on | running | off: OBS's WebSocket server is on; or it's off and OBS is open; or both off
 #   -Step finish       a first config.json, OBS's WebSocket server (with -EnableWebSocket), the hub again for an open
 #                      OBS, and the OBS script's path on the clipboard
@@ -68,23 +69,35 @@ function Held {
 
 # CrossChat's program files, and nothing else, from one folder to another, which then has just these.
 function Copy-Program($from, $to) {
+    foreach ($name in $Folders + $Files) { if (-not (Test-Path (Join-Path $from $name))) { Remove-Program $to $name } }
     foreach ($name in $Folders) {
         if (Test-Path (Join-Path $from $name)) {
             & robocopy (Join-Path $from $name) (Join-Path $to $name) /MIR /R:10 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
             if ($LASTEXITCODE -ge 8) { throw "$name could not be copied (robocopy $LASTEXITCODE)" }
         }
-        elseif (Test-Path (Join-Path $to $name)) { Remove-Item (Join-Path $to $name) -Recurse -Force }
     }
     & robocopy $from $to $Files /R:10 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "the documents could not be copied (robocopy $LASTEXITCODE)" }
 }
 
+# One of CrossChat's folders or files away. (An empty folder may stay: a window open in it holds it, and it harms nothing.)
+function Remove-Program($from, $name) {
+    $path = Join-Path $from $name
+    for ($i = 0; Test-Path $path; $i++) {
+        Remove-Item $path -Recurse -Force -ErrorAction SilentlyContinue
+        $left = @(Get-ChildItem $path -Recurse -File -Force -ErrorAction SilentlyContinue)
+        if (-not $left.Count) { return }
+        if ($i -ge 20) { throw "$($left[0].FullName) could not be removed" }
+        Start-Sleep -Milliseconds 250
+    }
+}
+
 # hub.py, which Stop-Hubs put aside, in its place again.
 function Restore-Hub($folder) {
-    $aside = Join-Path $folder 'hub\hub.py.old'
+    $aside = Join-Path $folder 'hub\hub.py.old'; $hub = Join-Path $folder 'hub\hub.py'
     for ($i = 0; Test-Path $aside; $i++) {
-        try { Move-Item $aside (Join-Path $folder 'hub\hub.py') -Force }
-        catch { if ($i -ge 20) { throw }; Start-Sleep -Milliseconds 250 }
+        try { Move-Item $aside $hub -Force; return }
+        catch { if ($i -ge 20) { Copy-Item $aside $hub -Force; return }; Start-Sleep -Milliseconds 250 }
     }
 }
 
@@ -125,18 +138,22 @@ switch ($Step) {
                 Copy-Program $App $OldVersion
                 Restore-Hub $OldVersion
                 Set-Content $Whole ''
+                foreach ($name in $Folders + $Files) { Remove-Program $App $name }
             }
         }
         catch { $code = 4; $why = $_.Exception.Message }
-        if ($code) {
+        if ($code -eq 3) {
             Restore-Hub $App
             Start-HubAgain
+        }
+        if ($code) {
             [Console]::Out.Write($why)
             exit $code
         }
     }
     'put-back' {
         Restore-OldVersion
+        Restore-Hub $App
         Start-HubAgain
     }
     'obs-status' {
