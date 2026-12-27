@@ -81,7 +81,7 @@ When something isn't available, the companion says why: in the bar under the hea
 - **Mouse:** hovering a message shows **reply**, **show**, **☆** and **⋯**.
 - **Keyboard:**
   - **↑ ↓** move between messages, and **Enter** opens the actions;
-  - **r** replies, and **s** stars;
+  - **r** replies, **s** stars, and **f** shows the message on stream (or hides it if it is already featured);
   - **Esc** cancels a reply.
 - **The box** sends to every live chat that takes replies. Use **only:** to send to one platform. The counter warns when a message is too long for a platform: X takes 140 characters, TikTok 150, YouTube and Rumble 200, Twitch and Kick 500, Instagram 2200, Facebook 8000.
 
