@@ -20,7 +20,7 @@ Nothing is installed on the other device: it's a web page, and you can add it to
 
 1. On the streaming PC, open the CrossChat window and press the **gear** (Settings) → **Pair a device**.
 2. A QR code, a 6-digit code and an address appear. The code works for **5 minutes**.
-3. On the phone, scan the QR code with the camera. On another PC, type the address into its browser. Either way the device is paired and opens the chat.
+3. On the phone, scan the QR code with the camera. On another PC, type the address into its browser. Press **Pair this device**: the code is already filled in. The chat opens.
 4. The first time, Windows asks whether CrossChat may use the network. Choose **Allow** for **private networks**. On a Mac or Linux, pairing stays off until you set `"remote": {"bind": "<your computer's address>"}` in `config.json`.
 
 <p align="center"><img src="../assets/screenshots/companion-pair.png" alt="Settings on the streaming PC: paired devices and the pairing QR code" width="360"></p>
@@ -36,7 +36,7 @@ Each paired device is listed under **Settings → Paired devices** on the stream
 A second PC works the same way as a phone, in any modern browser. It's handy for a moderator's PC, a laptop beside you, or the PC you game on while another one streams.
 
 1. On the streaming PC: **Settings → Pair a device**. Note the address, for example `http://192.168.1.20:4467/pair?code=123456`.
-2. On the other PC, open that address in Chrome, Edge or Firefox. If you typed only the address without `?code=…`, enter the 6-digit code when asked. The page then becomes the full chat app, and the browser remembers the pairing.
+2. On the other PC, open that address in Chrome, Edge or Firefox. The 6-digit code is already filled in (if you typed the address without `?code=…`, enter it), so press **Pair this device**. The page then becomes the full chat app, and the browser remembers the pairing.
 3. Later, just open `http://<streaming PC address>:4467/` again. Bookmark it.
 4. For a window of its own with a taskbar icon:
    - **Chrome**: **⋮ → Cast, save and share → Create shortcut… →** tick **Open as window**.
