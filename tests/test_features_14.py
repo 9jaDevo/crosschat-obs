@@ -393,7 +393,7 @@ def test_companion_stays_off_on_public_networks(fresh, monkeypatch):
         started.append(address)
         return "server"
 
-    monkeypatch.setattr(hub.asyncio, "start_server", fake_server)
+    monkeypatch.setattr(hub.listener, "start_server", fake_server)
     run(hub.remote_on())
     assert started == ["192.168.50.7"] and hub.remote_why == ""        # this network only, never 0.0.0.0
     hub.remote_server = None

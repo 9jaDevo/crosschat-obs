@@ -17,7 +17,7 @@ def run(job):
 
 async def serving(test, remote=False):
     """The hub on a free port of this PC; remote=True serves it the way the companion port does."""
-    server = await asyncio.start_server(lambda r, w: hub.serve(r, w, remote=remote), "127.0.0.1", 0)
+    server = await hub.listener.start_server(lambda r, w: hub.serve(r, w, remote=remote), "127.0.0.1", 0)
     port = server.sockets[0].getsockname()[1]
     if not remote:
         hub.PORT = port
