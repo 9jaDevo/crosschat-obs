@@ -2952,7 +2952,10 @@ def refused(method, headers, path):
     # your overlay pages.
     readable = method == "GET" and (path.startswith(("/overlay/", "/web/", "/custom/")) or (
         from_overlay_page(headers) and (path in READ_ONLY or path.startswith("/themes/")))) or obs_retry(method, headers, path)
-    if outsider and not readable and not (method == "GET" and origin.startswith("chrome-extension://")):
+    # A browser extension that was given this PC's address (CrossChat's is) counts as nobody's page: the browser says
+    # "none". Any other extension is told apart like a website ("cross-site"; measured in Chrome 159).
+    extension = method == "GET" and origin.startswith("chrome-extension://") and headers.get("sec-fetch-site", "none") == "none"
+    if outsider and not readable and not extension:
         return "not from another website"
     if method == "POST" and (outsider or headers.get("content-type", "").split(";")[0].strip() != "application/json"):
         return "not from another website"

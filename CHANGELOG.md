@@ -11,6 +11,7 @@ A security release: please update. It fixes what a review of the whole hub found
 ### Security
 
 - **A shared theme's custom CSS could operate CrossChat**: open its window, end a stream started with **Start stream**, close CrossChat, or, with X livestreams switched on and your stream running, go live on X. Opening such a theme in the Theme Studio was enough. A theme can now only change how things look.
+- **Browser extensions that were never allowed to reach this PC are turned away.** Before, any extension could start what CrossChat starts by an address, such as going live on X.
 - **A removed device stops reading chat at once.** Before, a chat page it already had open went on, and so did one on a network switched to Public.
 - **Deleted messages stay off the stream.** A widget that reloaded showed them again, and so did the featured message. An alert that is deleted, or that a new filter hides, also goes: from the screen and from the queue, a deleted Twitch cheer included.
 - **Your filters now hold for Super Chats, resubs, Rants and other events**, on stream, read aloud and in Discord.

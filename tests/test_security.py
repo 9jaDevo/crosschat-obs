@@ -49,6 +49,20 @@ def test_a_link_cannot_operate_crosschat_but_opens_its_pages(home):
     run(serving(test))
 
 
+def test_only_an_extension_allowed_to_reach_this_pc_operates_crosschat(home):
+    """What Chrome 159 says about a request of an extension with "host_permissions" for 127.0.0.1, and of one without."""
+    home()
+
+    async def test(port):
+        allowed, foreign = {"Sec-Fetch-Site": "none"}, {"Sec-Fetch-Site": "cross-site"}
+        for path in ("/targets", "/x/state"):
+            assert (await http(port, "GET", path, {**allowed, "Sec-Fetch-Mode": "cors", "Sec-Fetch-Dest": "empty"}))[0] == 200
+            assert (await http(port, "GET", path, {**allowed, "Origin": "chrome-extension://abc"}))[0] == 200     # (older browsers name it)
+            for extra in ({"Origin": "chrome-extension://abc"}, {}):                                               # (no-cors: no Origin)
+                assert (await http(port, "GET", path, {**foreign, **extra, "Sec-Fetch-Dest": "empty"}))[0] == 403
+    run(serving(test))
+
+
 def test_a_deleted_message_stays_off_the_stream(home):
     home()
     hub.publish("twitch", "ann", "regrettable", mid="tw-1")
