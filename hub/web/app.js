@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // The CrossChat app: the chat window on the streaming PC (http://127.0.0.1:4466/) and the companion on a phone, tablet
 // or another PC on the home network (http://<this PC>:4467/). One page for both; GET /whoami says which it is.
 //
@@ -133,15 +135,24 @@
     return Math.max(0, Math.round(((at < 1e12 ? at * 1000 : at) - (now || Date.now())) / 1000));
   }
 
-  // A viewer's own name colour, kept legible on this theme.
+  // How strongly two colors ([r, g, b]) stand out from each other, 1 to 21, as WCAG 2 measures it.
+  function contrast(a, b) {
+    const [x, y] = [a, b].map((c) => {
+      const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }).sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  }
+
+  // A viewer's own name color, moved toward white or black until it reads well on this theme (4.5:1).
+  const GROUND = { dark: [24, 37, 51], light: [246, 241, 233] };             // app.css: the background hardest to read on
   function readable(color, light) {
     const m = /^#([0-9a-f]{6})$/i.exec(color || '');
     if (!m) return '';
-    let [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
-    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-    if (!light && lum < 110) { const k = (110 - lum) / 255; [r, g, b] = [r, g, b].map((v) => Math.round(v + (255 - v) * (k + 0.25))); }
-    if (light && lum > 140) { const k = (lum - 140) / 255 + 0.25; [r, g, b] = [r, g, b].map((v) => Math.round(v * (1 - k))); }
-    return 'rgb(' + r + ',' + g + ',' + b + ')';
+    const own = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)), end = light ? 0 : 255;
+    let shown = own;
+    for (let k = 0.05; k <= 1 && contrast(shown, light ? GROUND.light : GROUND.dark) < 4.5; k += 0.05) shown = own.map((v) => Math.round(v + (end - v) * k));
+    return 'rgb(' + shown.join(',') + ')';
   }
 
   // A custom timeout typed in minutes, as the seconds platform p takes: Twitch 1 minute to 14 days, Kick whole minutes
@@ -362,8 +373,9 @@
   // until it is reloaded in chrome://extensions.
   const versionParts = (v) => (/^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(typeof v === 'string' ? v : '') || []).slice(1).map(Number);
   // The oldest extension this CrossChat works with. An installed extension can stay behind CrossChat for a while, so only
-  // one older than this needs the reminder. Raise it when a release changes the extension in a way the hub depends on.
-  const EXTENSION_NEEDED = '1.8.0';
+  // one older than this needs the reminder. Raise it when a release changes the extension in a way the hub depends on, or
+  // mends a platform's page: before 1.9.2 it can't read X chat.
+  const EXTENSION_NEEDED = '1.9.2';
   const extensionBehind = (ext, hub) => {
     const a = versionParts(ext), b = versionParts(hub);
     if (a.length !== 3 || b.length !== 3) return false;
@@ -384,7 +396,7 @@
     : JOB_MS + (job && job.kind === 'window' ? Math.min(Math.max(Number(job.wait) || 0, 0), 60) * 1000 : 0));
 
   return { NAMES, LIMIT, PAGE_PLATFORMS, QUICK_MAX, QUICK_LENGTH, LIST_MAX, LIST_LENGTH, TTS_READ, TTS_PLATFORMS, name, takesReplies, openPlatforms, targetsFor,
-           tooLong, clean, route, canReply, modMenu, duration, describe, cleanQuick, inView, mention, secondsLeft, readable, timeoutSeconds,
+           tooLong, clean, route, canReply, modMenu, duration, describe, cleanQuick, inView, mention, secondsLeft, contrast, readable, timeoutSeconds,
            ttsSettings, onlineVoice, voiceMaker, voiceGroups, pickVoice, speech, cleanList, filterSettings, span, health, validLog, bytes, logFilter,
            CONFIG_FIELDS, CONFIG_KEYS, configValue, configChanges, viewerPath, viewerFacts, viewerLatest, alertWord, releaseLink, extensionBehind, EXTENSION_NEEDED,
            discordWebhook, onMac, openChatHow, patience, THROUGH_EXTENSION };
@@ -517,7 +529,7 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { showTheme(); repaint(); });
 
   const nameColor = (c) => A.readable(c, lightNow()) || 'var(--text)';
-  function repaint() {                            // after a theme change: platform colours and name colours
+  function repaint() {                            // after a theme change: platform colors and name colors
     drawPlatforms();
     document.querySelectorAll('.tag').forEach((t) => t.style.setProperty('--c', css(t.dataset.p)));
     list.querySelectorAll('.name').forEach((n) => { n.style.color = nameColor(n.dataset.color); });
@@ -568,6 +580,12 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
       only.append(b, ' ');
     });
     drawEntry();
+    scrollable();
+  }
+  // On a phone the platforms are one row to swipe through: then the keyboard reaches it too.
+  function scrollable() {
+    const bar = $('platforms');
+    if (bar.scrollWidth > bar.clientWidth + 1) bar.tabIndex = 0; else bar.removeAttribute('tabindex');
   }
   // "last message 8 s ago" goes stale: keep the tooltips and Settings → Connections current.
   setInterval(() => {
@@ -805,10 +823,13 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     } catch (e) { /* no sound on this device */ }
   }
 
+  // The bars above and below grow after the chat is there (platforms, quick replies), and so does a phone's keyboard.
+  new ResizeObserver(() => { if (pinned) list.scrollTop = list.scrollHeight; }).observe(list);
+  new ResizeObserver(scrollable).observe($('platforms'));
   list.addEventListener('scroll', () => { pinned = list.scrollHeight - list.scrollTop - list.clientHeight < 60; if (pinned) jump.style.display = 'none'; });
   jump.onclick = () => { list.scrollTop = list.scrollHeight; };
 
-  // Keyboard: arrows move between messages, Enter opens a message's actions, r replies, s stars.
+  // Keyboard: arrows move between messages, Enter opens a message's actions, r replies, s stars, f shows on stream.
   list.tabIndex = 0;
   list.addEventListener('keydown', (e) => {
     const rows = [...list.querySelectorAll('.m[tabindex]')].filter((r) => r.offsetParent);
@@ -819,12 +840,16 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     else if (e.key === 'ArrowUp') { e.preventDefault(); go(at < 0 ? rows.length - 1 : at - 1); }
     else if (e.key === 'Home') { e.preventDefault(); go(0); }
     else if (e.key === 'End') { e.preventDefault(); go(rows.length - 1); }
-    else if (at >= 0) {
+    else if (at >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {          // (Ctrl+R reloads the page, as anywhere)
       const m = msgs.get(rows[at].dataset.id);
       if (!m) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet(m); }
       else if (e.key === 'r' && A.canReply(m, ctxNow()).ok) { e.preventDefault(); setReply(m); }
       else if (e.key === 's') { e.preventDefault(); toggleStar(m.id); }
+      else if (e.key === 'f' && !e.repeat && !e.isComposing) {
+        const show = rows[at].querySelector('.acts .show');
+        if (show && !show.disabled) { e.preventDefault(); show.click(); }
+      }
     }
   });
 
@@ -998,7 +1023,7 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => note('Copied.', 'good'), fallback); else fallback();
   }
 
-  // A small confirm (or number) dialog: resolves true / the number, or null when cancelled.
+  // A small confirm (or number) dialog: resolves true / the number, or null when canceled.
   function ask(o) {
     return new Promise((resolve) => {
       const d = $('confirm');
@@ -1202,7 +1227,11 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
       const li = el('li'), info = el('div');
       info.append(d.name || 'Device', el('small', '', 'paired ' + day(d.created) + ' · last seen ' + day(d.last_seen)));
       const b = el('button', 'btn', 'Remove'); b.type = 'button'; b.setAttribute('aria-label', 'Remove ' + (d.name || 'device'));
-      b.onclick = async () => { if (await ask({ title: 'Remove ' + (d.name || 'this device') + '?', text: 'It stops reading and answering chat until it is paired again.', ok: 'Remove' })) api('/devices/revoke', { id: d.id }); };
+      b.onclick = async () => {
+        if (!await ask({ title: 'Remove ' + (d.name || 'this device') + '?', text: 'It stops reading and answering chat until it is paired again.', ok: 'Remove' })) return;
+        const a = await api('/devices/revoke', { id: d.id });
+        if (!a.ok) note((d.name || 'Device') + ': ' + (a.why || 'could not be removed') + '.', 'bad');
+      };
       li.append(info, b); ul.append(li);
     });
   }
@@ -1647,7 +1676,7 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     $('channels-first').hidden = true; savedSay('');
     if (!ctx.remote) { drawChannels(); loadConfig().then(drawChannels); }
     $('devices-section').hidden = ctx.remote;
-    $('firewall-hint').hidden = A.onMac(navigator.platform);       // (a Mac: the Pair button says what it needs)
+    $('firewall-hint').hidden = !/^Win/.test(navigator.platform);  // (a Mac or Linux: the Pair button says what it needs)
     $('tailscale-row').hidden = $('tailscale-hint').hidden = A.onMac(navigator.platform);    // (no Tailscale on a Mac yet: tailscale.py)
     $('update-row').hidden = ctx.remote;
     $('filters-section').hidden = ctx.remote;
@@ -1665,7 +1694,8 @@ if (typeof document !== 'undefined' && document.getElementById('list')) (functio
     else if (blocked) say_ = 'Click anywhere in this window once so it can read chat aloud (the browser asks for that).';
     else if (!ctx.remote && A.extensionBehind(document.documentElement.dataset.crosschat, A.EXTENSION_NEEDED)) {
       say_ = 'The CrossChat extension in this browser is still ' + document.documentElement.dataset.crosschat + ' (CrossChat needs ' + A.EXTENSION_NEEDED
-        + ' or newer). Open chrome://extensions (edge://extensions in Edge) and press the reload arrow on CrossChat, then reload this window (F5).';
+        + ' or newer). The Chrome Web Store updates it by itself. To do it now: open chrome://extensions (edge://extensions in Edge), switch on Developer mode and press Update'
+        + ' (or the reload arrow on CrossChat, if you loaded it from a folder), then reload this window (F5).';
     } else if (ctx.executorKnown && !ctx.executor) {
       say_ = ctx.remote ? 'Replies to ' + A.THROUGH_EXTENSION + ' need the CrossChat window open on the streaming PC (Chrome or Edge with the extension).'
         : ctx.bridge ? '' : 'Replies to ' + A.THROUGH_EXTENSION + ' go out through the CrossChat window in Chrome or Edge with the extension: '

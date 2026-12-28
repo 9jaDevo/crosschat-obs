@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Settings → Channels & options: GET /config/editable and POST /config. Only this PC's CrossChat window may read or
 change them, every value is checked, config.json is replaced in one step (with a .bak), and no secret ever leaves."""
 import json

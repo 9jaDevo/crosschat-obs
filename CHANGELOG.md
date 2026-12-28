@@ -4,6 +4,49 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-27
+
+A security release: please update. It closes what a second look found after 1.9.3, and makes CrossChat easier to read, to update and to check.
+
+### Security
+
+- **Another account signed in to the same computer can no longer use your CrossChat** (Windows and Linux). Before, any program on the computer could read the chat and reply through it.
+- **The streamer's mark on TikTok and Facebook can't be copied with a name.** CrossChat now goes by the profile on Facebook. TikTok shows display names only, so there it marks the replies you send from CrossChat.
+- **The browser runs nothing but CrossChat's own scripts** in the chat window, the Theme Studio and the pairing page, and lets them talk only to CrossChat. That is a second lock, behind the escaping that keeps chat from becoming part of the page.
+- File names that Windows keeps for devices are never opened.
+
+### Added
+
+- **A key for Show on stream:** with a message selected in the chat window, **f** puts it on stream, or takes it off again. Thanks to [@9jaDevo](https://github.com/9jaDevo) ([#11](https://github.com/RandyNorthrup/crosschat-obs/pull/11)).
+
+### Fixed
+
+- **Updating on a Mac or on Linux replaces every file.** Until now the installer passed over a changed file as long as the old one, so the OBS script and the extension's folder could go on saying the old version number.
+- **Only CrossChat's own windows are moved or closed.** An ordinary browser window with the chat in a tab, or another program built on Chrome's code with the same title, could be taken for the chat window on Windows without the extension.
+- **A device you remove stays removed.** On a slow disk, a save that was already under way could bring it back at the next start of CrossChat. When the removal can't be saved, CrossChat says so and tries again until it can.
+- **Setup never calls a half-replaced CrossChat installed.** When another program holds one of its files open, setup now says which, and leaves the CrossChat you have as it is until the file is free. If setup can't finish, or is cut off halfway, the version you had comes back. The installer in the zip no longer waits for such a file forever.
+- The Mac, Linux and zip installers also work when they are started from the folder CrossChat is installed in.
+- **A short outage at Twitch or Kick no longer signs you out.** Only a real refusal does. Two replies sent at the moment a sign-in runs out no longer sign you out either.
+- **Connecting Twitch survives a dropped connection.** Before, a short outage while you typed the code left the code on screen for good and CrossChat never connected. One right after the code was entered no longer costs the sign-in either. A sign-in at Twitch or Kick that fails halfway now says so and can be started again.
+- **Twitch chat comes back at once after a connection that broke in the middle of a line.** It could stay silent for up to 400 seconds before CrossChat connected again.
+- **One chat line CrossChat can't read no longer costs the others.** On YouTube and Rumble, a line in a new form stopped that platform's whole chat for up to a minute, again and again while it was there; Rumble's then showed its last messages twice. The odd line is now left out and noted in the log.
+- **Saving a setting no longer holds up the chat** when the disk is busy, and CrossChat says so when a setting could not be saved.
+- **The Linux installer no longer says that OBS has no Browser Source when it has one.** It said so whichever OBS was installed, and didn't know where OBS 33 keeps it.
+- **The chat window on a phone** opens at the newest message, keeps it in view when a bar above or below appears, and shows a viewer's card in full width. The update notice is no longer cut off.
+- **Ctrl+R** reloads the chat window also while a message is selected. It opened a reply instead, and **Ctrl+S** starred the message.
+- The chat window says so when the browser extension is older than 1.9.2, the first that reads X chat as X builds it now. Before, X chat stayed empty without a word.
+- The Theme Studio and the documents use US spelling throughout ("color").
+
+### Changed
+
+- **Text is easier to read, in dark and in light.** All text, names in the colors viewers picked included, now has a contrast of at least 4.5:1 (WCAG 2.2, level AA). On a phone, the keyboard also reaches the row of platforms. When your system asks for less motion, nothing moves.
+- The setup program's welcome page shows CrossChat instead of a stock picture.
+- **A new README, and three new documents:** [every setting](docs/SETTINGS.md), [what is tested, on which versions](docs/TESTED.md), and [what is planned](docs/ROADMAP.md). The other documents and the wiki were checked line by line against the program, and the comparison with other tools against their own pages. Every picture and video of CrossChat's own pages is new.
+- **You can check that a download is what the sources make.** The same sources make the same zip, archive and setup program (before it is signed), byte for byte, in whatever folder and at whatever time, and GitHub checks that for every change. The zips and the archive also come out the same on Windows, macOS and Linux. Only files that belong to the sources go in.
+- A release needs every check to have passed for that very commit, the coverage gate and a real OBS on Windows, macOS and Linux included.
+- Every release comes with a list of the packages in it (an SBOM, in CycloneDX form).
+- The downloads carry the security and privacy documents too, and their links work without the repository.
+
 ## [1.9.3] - 2026-12-27
 
 A security release: please update. It fixes what a review of the whole hub found.
@@ -18,7 +61,7 @@ A security release: please update. It fixes what a review of the whole hub found
 - **Kick:** **Disconnect** cancels the sign-in at Kick again (Kick changed how on December 17, 2026), and an overlay page of yours can no longer read a sign-in code from Kick's way back or see which account is connected.
 - **CrossChat on Windows keeps answering after a connection is cut off at the wrong moment.** One was enough, a port scan for instance, and nothing could reach CrossChat until it was started again: not its windows, not the widgets on stream, and not your phone. Anyone on your network could do that to the phone companion while it was on.
 - **The phone companion:** one device can no longer take every connection, opening a link never uses up a pairing try (after scanning the QR code, press **Pair this device**), and paired devices no longer see a Twitch or Kick sign-in that is under way.
-- Links in Discord posts can't be cut so that they become clickable. CSV exports also neutralize formulas after a semicolon. Rumble's and Discord's secret addresses can't reach the log through a library's warning. Chat history past its keeping time also goes when no new stream is kept or CrossChat stays open for days.
+- Links in Discord posts can't be cut so that they become clickable, and `steam://` addresses and invites without `https://` can't be clicked either. CSV exports also neutralize formulas after a semicolon. Rumble's and Discord's secret addresses can't reach the log through a library's warning. Chat history past its keeping time also goes when no new stream is kept or CrossChat stays open for days.
 - **Updated parts:** urllib3 2.8.1 and websockets 17.4 (16.1.1 on Python 3.10) fix memory exhaustion by a hostile server; the Windows setup program brings Python 3.14.11.
 
 ### Fixed
@@ -30,7 +73,7 @@ A security release: please update. It fixes what a review of the whole hub found
 
 ### Fixed
 
-- **X chat shows up again.** X changed how its Live Studio page builds a chat line, and the extension read none of them: X said "connected" in **Settings → Connections** and stayed at "no messages yet" ([#4](https://github.com/RandyNorthrup/crosschat-obs/issues/4)). The extension now finds a line by where the name and the words sit, not by what X builds them from, so a change like this one no longer stops it. An emoji that X draws as a picture is kept too. Checked on X's own page of a running livestream, as it was on 18 December 2026: its chat lines, viewer count, message box and End button (`tests/browser/x_page.cjs` runs the extension on that page in a real browser). The fix is in the extension: the Chrome Web Store updates it by itself, and with **Load unpacked**, reload it in `chrome://extensions`.
+- **X chat shows up again.** X changed how its Live Studio page builds a chat line, and the extension read none of them: X said "connected" in **Settings → Connections** and stayed at "no messages yet" ([#4](https://github.com/RandyNorthrup/crosschat-obs/issues/4)). The extension now finds a line by where the name and the words sit, not by what X builds them from, so a change like this one no longer stops it. An emoji that X draws as a picture is kept too. Checked on X's own page of a running livestream, as it was on December 18, 2026: its chat lines, viewer count, message box and End button (`tests/browser/x_page.cjs` runs the extension on that page in a real browser). The fix is in the extension: the Chrome Web Store updates it by itself, and with **Load unpacked**, reload it in `chrome://extensions`.
 - **Settings → Connections** no longer says "connected 23 m" beside a chat that has gone off or is waiting for the stream (a TikTok page that was closed, say): only a chat that is on is connected.
 
 ## [1.9.1] - 2026-11-11
@@ -49,7 +92,7 @@ A security release: please update. It fixes what a review of the whole hub found
 
 ### Added
 
-- **Your own platform logos and names on the on-stream widgets.** In the Theme Studio: one logo or name for every platform, one per platform (which wins), the plain bubble, or no name. **Hide every platform** removes the logos, names and platform colours; alert wording such as "sent a Super Chat" stays until you change it. Logos are kept inside the theme, so they export with it. See [docs/THEMES.md](docs/THEMES.md#your-own-logos-and-names).
+- **Your own platform logos and names on the on-stream widgets.** In the Theme Studio: one logo or name for every platform, one per platform (which wins), the plain bubble, or no name. **Hide every platform** removes the logos, names and platform colors; alert wording such as "sent a Super Chat" stays until you change it. Logos are kept inside the theme, so they export with it. See [docs/THEMES.md](docs/THEMES.md#your-own-logos-and-names).
 - **Streamlabs Desktop.** CrossChat follows its stream with no token and nothing to set up there, and closes when it closes. Tested on Windows with Streamlabs Desktop 1.21.9, signed out: a real stream to a private receiver from start to stop, with all four widgets and custom logos in the video it sent. See [Known limits](README.md#known-limits).
 - **Any other streaming app.** A **Start stream** / **End stream** button in the chat window, or `control.py stream-start` and `stream-end`. See [Other streaming apps](README.md#other-streaming-apps). Tested on Windows with vMix 29, XSplit Broadcaster 4.6 and Meld Studio 0.10: the widgets in each app, and the button in the chat window of an installed CrossChat.
 - **Settings → Streaming app** (`"broadcaster"` in `config.json`), and **Close CrossChat** (or `control.py leave`) when it follows Streamlabs or nothing.
@@ -417,7 +460,8 @@ First public release.
 - Overlays are served by the hub over `http://127.0.0.1`. OBS 33 blocks local-file overlays from reaching the hub.
 - Fonts are Windows' own: Segoe UI Variable and Cascadia Mono.
 
-[Unreleased]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.3...HEAD
+[Unreleased]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.3...v1.10.0
 [1.9.3]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.0...v1.9.1

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The OBS script (obs/crosschat.lua) run in LuaJIT, the Lua OBS uses, with a stand-in for OBS's own functions.
 
 It starts a stand-in hub.py through the script's real code (ShellExecuteExW on Windows, posix_spawn on a Mac or Linux) and

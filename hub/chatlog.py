@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Chat history: every stream's chat kept on this PC, one file per stream, to search and export afterwards.
 
 Each stream gets logs/<YYYY-MM-DD_HHMM>.jsonl in your CrossChat folder: one JSON object per line (the chat messages

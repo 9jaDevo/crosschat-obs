@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Tests for extension/windows.js: which windows the extension may place, move and close for the hub, and how.
 // A stand-in for chrome.windows behaves as the real one showed on macOS and Linux (scripts/window_e2e.py runs the
 // real one): windows opened with --app are type "app"; a tab's address is there only on the extension's own sites.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // On the streamer's own TikTok LIVE page (CrossChat opens it when OBS goes live), this script:
 //   - passes new chat lines, gifts, follows, shares, likes (and joins, when the streamer wants them) and the viewer
 //     count to the CrossChat hub on this PC, which shows them in the CrossChat window and as alerts;
@@ -5,12 +7,13 @@
 // It first asks the hub which TikTok account is the streamer's. On every other TikTok page, someone else's LIVE
 // included, it reads nothing and sends nothing. It never touches the TikTok login.
 (() => {
-  const { sleep, clean, ask, hash, waitFor, sendLines } = globalThis.CrossChatCommon;
+  const { sleep, clean, ask, hash, waitFor, sendLines, ownLines } = globalThis.CrossChatCommon;
   const { classify, giftStreaks } = globalThis.CrossChatTikTokRows;
 
   const pageName = () => ((/^\/@([^/?#]+)\/live/.exec(location.pathname) || [])[1] || '').toLowerCase();
   // TikTok reuses a row's element for a later line, so a row counts as new whenever what it shows has changed.
   const told = new WeakMap();                  // row -> what it showed when passed on
+  const own = ownLines();                      // TikTok shows display names only, and a viewer can take the streamer's
   const outbox = [];                           // gifts, follows, shares, likes and joins not yet taken by the hub
   const visit = Date.now().toString(36);       // keeps this page's ids apart from those of an earlier visit
   let streamer = '', joins = false, checkedAt = 0, wasMine = false, busy = false, made = 0;
@@ -52,7 +55,7 @@
     return row;
   }
 
-  // The streamer's own name as the page shows it, so their own lines can be marked as theirs.
+  // The streamer's display name as the page shows it.
   const hostName = () => clean((document.querySelector('[data-e2e="room-header-anchor-name"]') || {}).textContent);
 
   // "Viewers · 1.2K" at the top of the chat, as a number, or ''.
@@ -84,7 +87,7 @@
       if (r.kind === 'chat') {
         const key = r.name + '\n' + r.text;
         times[key] = (times[key] || 0) + 1;
-        if (told.get(node) !== key) out.push({ node, sig: key, id: hash(key) + 'n' + times[key], name: r.name, text: r.text, host: !!host && r.name === host });
+        if (told.get(node) !== key) out.push({ node, sig: key, id: hash(key) + 'n' + times[key], name: r.name, text: r.text, host: !!host && r.name === host && own.has(node, r.text) });
         continue;
       }
       const sig = JSON.stringify(r);
@@ -124,12 +127,16 @@
   async function say(text) {
     const box = document.querySelector('[data-e2e="room-chat-input-field"]');
     if (!(await mine()) || !box) return { ok: false, why: 'the TikTok LIVE page is not open' };
+    own.typed(text);
     box.focus();
     document.execCommand('selectAll', false);
     document.execCommand('insertText', false, text);
     await sleep(200);
     const send = document.querySelector('[data-e2e="room-chat-send-btn"]');
-    if (!send || send.disabled || send.getAttribute('aria-disabled') === 'true') return { ok: false, why: 'TikTok would not take the message' };
+    if (!send || send.disabled || send.getAttribute('aria-disabled') === 'true') {
+      own.failed(text);
+      return { ok: false, why: 'TikTok would not take the message' };
+    }
     send.click();
     return (await waitFor(() => !box.isConnected || clean(box.textContent) === '', 5000, 200)) ? { ok: true } : { ok: false, why: 'TikTok did not send it' };
   }

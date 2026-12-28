@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Staying up: a message CrossChat can't read is skipped, a job that fails on something unexpected starts again, and
 what goes wrong is told instead of passing in silence."""
 import asyncio
@@ -27,16 +29,6 @@ import vault
 from test_companion import http, post, run, serving
 
 
-class FakeReader:
-    def __init__(self, lines):
-        self.lines = [line.encode() + b"\r\n" for line in lines]
-
-    async def readline(self):
-        if self.lines:
-            return self.lines.pop(0)
-        await asyncio.sleep(3600)                  # then quiet, like a chat with nobody talking
-
-
 class FakeWriter:
     def write(self, data):
         pass
@@ -55,7 +47,9 @@ def test_one_unreadable_twitch_line_is_skipped(home, monkeypatch):
              "@badges=;display-name=Good;id=g1 :good!good@good.tmi.twitch.tv PRIVMSG #chan :still here"]
 
     async def connection(*args, **kwargs):
-        return FakeReader(lines), FakeWriter()
+        reader = asyncio.StreamReader()             # these lines, then quiet, like a chat with nobody talking
+        reader.feed_data("".join(line + "\r\n" for line in lines).encode())
+        return reader, FakeWriter()
 
     real_tags = hub.irc_tags
 
@@ -66,7 +60,7 @@ def test_one_unreadable_twitch_line_is_skipped(home, monkeypatch):
 
     monkeypatch.setattr(hub.asyncio, "open_connection", connection)
     monkeypatch.setattr(hub, "irc_tags", tags)
-    hub.skipped.seen.clear()
+    hub.skipped_already.clear()
 
     async def run():
         task = asyncio.create_task(hub.twitch("chan"))
@@ -454,7 +448,7 @@ def quick_waits(monkeypatch):
         await real_sleep(0)
     monkeypatch.setattr(hub.asyncio, "sleep", sleep)
     monkeypatch.setattr(hub, "streaming", asyncio.Event())
-    hub.skipped.seen.clear()
+    hub.skipped_already.clear()
     hub.streaming.set()
 
 
@@ -769,3 +763,46 @@ def test_the_real_count_comes_back_after_the_viewer_test(home, monkeypatch):
     hub.viewers["twitch"] = 5
     asyncio.run(hub.test_event("viewers"))
     assert sent[-1]["total"] == 5 and "test" not in sent[-1]
+
+
+def test_a_slow_disk_never_holds_up_the_chat(home, monkeypatch):
+    """A save can take a second on a busy disk (measured: 988 ms). Meanwhile, chat goes on."""
+    home()
+    real, waits = hub.config_file.replace_file, []
+
+    def slow(path, data):
+        time.sleep(0.6)
+        real(path, data)
+    monkeypatch.setattr(hub.config_file, "replace_file", slow)
+    monkeypatch.setattr(hub.settings_ui, "replace_file", slow)
+
+    async def heartbeat():
+        while True:
+            before = time.perf_counter()
+            await asyncio.sleep(0.01)
+            waits.append(time.perf_counter() - before)
+
+    async def test(port):
+        beating = asyncio.create_task(heartbeat())
+        for path, body in (("/filters", {"words": ["x"]}), ("/tts", {"enabled": True}), ("/quick", {"replies": ["hi"]}),
+                           ("/config", {"settings": {"logs.keep_days": 30}}), ("/themes/save", {"name": "mine", "theme": {}}),
+                           ("/updates", {"check": False})):
+            assert json.loads((await post(port, path, body))[2])["ok"] is True, path
+        beating.cancel()
+    run(serving(test))
+    assert len(waits) > 50 and max(waits) < 0.4
+
+
+def test_a_save_that_fails_says_so(home, monkeypatch):
+    home()
+
+    def full(path, data):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(hub.config_file, "replace_file", full)
+
+    async def test(port):
+        for path, body in (("/filters", {"words": ["x"]}), ("/tts", {"enabled": True}), ("/quick", {"replies": ["hi"]})):
+            answer = json.loads((await post(port, path, body))[2])
+            assert answer["ok"] is False and "No space left on device" in answer["why"], path
+    run(serving(test))
+    assert hub.FILTERS["words"] == ["x"] and hub.TTS["enabled"] is True          # (they work until CrossChat closes)

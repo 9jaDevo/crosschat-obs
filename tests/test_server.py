@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The hub's web server: its pages, the Theme API, and who may ask it for what."""
 import asyncio
 import json

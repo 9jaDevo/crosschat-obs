@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """End-to-end check of CrossChat against a real OBS, without touching your own OBS or going live anywhere.
 
 It sets up an OBS with its own settings: the CrossChat script loaded, obs-websocket on port 4456, the chat window
@@ -149,7 +151,7 @@ def saved_dock(config, since, name=DOCK):
 
 
 def obs_settings(config, version, backdrop=None, script=SCRIPT):
-    """A fresh OBS profile and scene collection: a background (colour, or the picture `backdrop`), the four CrossChat
+    """A fresh OBS profile and scene collection: a background (color, or the picture `backdrop`), the four CrossChat
     widgets, the script (`script`), and the chat window docked in OBS."""
     major, minor, patch = (int(p) for p in version.split(".")[:3])
     ini = ("[General]\nFirstRun=true\nLastVersion=%d\nEnableAutoUpdates=false\n\n[Basic]\nProfile=CrossChat\nProfileDir=CrossChat\n"
@@ -417,8 +419,9 @@ def linux_obs(program):
 
 def linux_has_browser(flatpak):
     """Whether this OBS has its Browser Source (Ubuntu's and Debian's own obs-studio package leaves it out)."""
-    return flatpak or bool(glob.glob("/usr/lib*/obs-plugins/obs-browser.so") + glob.glob("/usr/lib/*/obs-plugins/obs-browser.so")
-                           + glob.glob("/usr/local/lib*/obs-plugins/obs-browser.so"))
+    folders = [lib + plugins for lib in ("/usr/lib*/", "/usr/lib/*/", "/usr/local/lib*/", "/usr/local/lib/*/")
+               for plugins in ("obs-plugins", "obs-modules/core")]               # (the second since OBS 33)
+    return flatpak or any(glob.glob(folder + "/obs-browser.so") for folder in folders)
 
 
 def linux_settings(home, flatpak, crosschat):

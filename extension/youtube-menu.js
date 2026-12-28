@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // How CrossChat tells apart the buttons, menu entries and dialogs of YouTube's live chat. youtube.js does the clicking.
 globalThis.CrossChatYouTubeMenu = (() => {
   const text = (el) => (el.innerText || el.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();

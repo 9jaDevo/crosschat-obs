@@ -1,4 +1,6 @@
-"""The installers' and uninstallers' behaviour, run for real on folders of the test's own: never this computer's CrossChat,
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
+"""The installers' and uninstallers' behavior, run for real on folders of the test's own: never this computer's CrossChat,
 Start menu, Documents or keyring. uninstall.ps1 and steps.ps1 are told where to work; uninstall.sh has stand-ins for its
 keyring tools first on the PATH and a home folder of its own. (On Windows, install.sh and uninstall.sh run in Git's bash,
 which they take for a Mac.)
@@ -30,9 +32,10 @@ def find_bash():
     if not WINDOWS:
         return shutil.which("bash")
     # bash on PATH may be WSL's, a different computer; Git's bin\bash.exe puts its own tools before the test's stand-ins
-    git = shutil.which("git")
-    bash = os.path.join(os.path.dirname(os.path.dirname(git)), "usr", "bin", "bash.exe") if git else ""
-    return bash if os.path.exists(bash) else None
+    # (git is in its cmd folder, or in mingw64\bin when the tests are started from Git's own bash).
+    parts = os.path.dirname(shutil.which("git") or "").split(os.sep)
+    places = [os.sep.join([*parts[:-up], "usr", "bin", "bash.exe"]) for up in (1, 2)]
+    return next((bash for bash in places if os.path.exists(bash)), None)
 
 
 BASH = find_bash()
@@ -167,6 +170,95 @@ def test_setups_uninstall_step_keeps_what_it_is_told_to(windows, flags, kept):
         assert sorted(os.listdir(windows.keep)) == sorted(kept)
 
 
+def setup_step(windows, step="stop-hub", timeout=120):
+    done = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(ROOT, "installer", "steps.ps1"),
+                           "-Step", step, "-App", str(windows.app)], capture_output=True, timeout=timeout,
+                          env={**os.environ, "TEMP": str(windows.menu)})             # (where it notes what to start again)
+    return done.returncode, done.stdout.decode(errors="replace"), done.stderr.decode(errors="replace")
+
+
+def contents(folder):
+    return {str(path.relative_to(folder)): path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+
+
+@windows_only
+@pytest.mark.parametrize("name", ["hub\\control.py", "hub\\hub.py", "README.md"])
+def test_setup_names_a_file_in_use_and_leaves_the_old_version_whole(windows, name):
+    (windows.app / "hub" / "hub.py").write_text("old", encoding="utf-8")
+    (windows.app / "README.md").write_text("old", encoding="utf-8")
+    before = contents(windows.app)
+    with open(windows.app / name, "rb"):
+        code, said, wrong = setup_step(windows)
+    assert (code, said) == (3, name), wrong
+    assert contents(windows.app) == before
+
+
+def new_version(app):
+    """What setup does next, cut off halfway: some of the new files are there."""
+    (app / "hub").mkdir(exist_ok=True)
+    (app / "hub" / "hub.py").write_text("new", encoding="utf-8")
+    (app / "LICENSE").write_text("only in the new one", encoding="utf-8")
+    (app / "README.md").write_text("new and longer", encoding="utf-8")
+    (app / "python").mkdir()
+    (app / "python" / "python.exe").write_text("new", encoding="utf-8")
+
+
+@windows_only
+@pytest.mark.parametrize("next_step", ["put-back", "stop-hub"])       # setup could not write a file; or it was cut off, and runs again
+def test_the_old_version_comes_back_when_the_new_one_is_not_whole(windows, next_step):
+    (windows.app / "hub" / "hub.py").write_text("old", encoding="utf-8")
+    (windows.app / "README.md").write_text("old", encoding="utf-8")
+    before = contents(windows.app)
+    code, said, wrong = setup_step(windows)
+    assert (code, said) == (0, "") and (windows.app / "old version" / "hub" / "hub.py").read_text("utf-8") == "old", wrong
+    assert not (windows.app / "old version" / "config.json").exists()                     # your own files stay where they are
+    assert [name for name in contents(windows.app) if name.split("\\")[0] in ("hub", "scripts", "README.md", "Uninstall.cmd")] == []
+    new_version(windows.app)
+    (windows.app / "config.json").write_text('{"mine": "since"}', encoding="utf-8")
+    before["config.json"] = b'{"mine": "since"}'
+    code, said, wrong = setup_step(windows, next_step)
+    assert (code, said) == (0, ""), wrong
+    if next_step == "put-back":
+        assert contents(windows.app) == before
+    else:                                                                 # ready for the new version again, with the old one kept
+        assert {name[12:]: data for name, data in contents(windows.app).items() if name.startswith("old version") and name[12:] != "whole"} \
+            == {name: data for name, data in before.items() if name.split("\\")[0] in ("hub", "scripts", "README.md", "Uninstall.cmd")}
+
+
+@windows_only
+def test_what_is_left_of_a_replaced_version_never_comes_back(windows):
+    (windows.app / "hub" / "hub.py").write_text("new", encoding="utf-8")
+    (windows.app / "old version" / "hub").mkdir(parents=True)              # (setup deletes it last, and was cut off)
+    (windows.app / "old version" / "hub" / "hub.py").write_text("old", encoding="utf-8")
+    code, said, wrong = setup_step(windows, "put-back")
+    assert (code, said) == (0, ""), wrong
+    assert (windows.app / "hub" / "hub.py").read_text("utf-8") == "new" and not (windows.app / "old version").exists()
+
+
+def test_setup_keeps_and_checks_every_file_it_replaces():
+    steps, build = read("installer/steps.ps1"), read("installer/build.ps1")
+    lists = [re.findall(r"'([^']+)'", re.search(r"^\$%s = ((?:.+\n)(?: {9}.+\n)?)" % name, steps, re.M).group(1)) for name in ("Folders", "Files")]
+    written = re.findall(r"'([^']+)'", re.search(r"foreach \(\$file in ((?:'[^']+'(?:, )?)+)\)", build).group(1))
+    assert written and set(written) <= set(lists[1])
+    folders = re.findall(r"Join-Path \$Stage '(\w+)'", build)
+    assert {"hub", "extension", "obs", "python", "docs", "installer"} <= set(lists[0]) and set(folders) <= set(lists[0])
+
+
+@windows_only
+def test_setup_waits_for_a_file_in_use_for_a_moment(windows):
+    held = open(windows.app / "hub" / "control.py", "rb")
+
+    def let_go():
+        while (windows.app / "hub" / "hub.py").exists():      # (put aside, so OBS's script can't start the hub again)
+            time.sleep(0.02)
+        time.sleep(1)
+        held.close()
+
+    threading.Thread(target=let_go, daemon=True).start()
+    code, said, wrong = setup_step(windows)
+    assert (code, said) == (0, ""), wrong
+
+
 # ---- macOS and Linux: scripts/uninstall.sh ---------------------------------------------------------------------------
 class Shell:
     def __init__(self, tmp_path):
@@ -288,6 +380,46 @@ def test_the_mac_and_linux_installer_says_what_windows_says_about_privacy():
         return [line.replace("''", "'").replace("$MACHINE", "PC") for line in re.findall(r"(?im)^say ['\"](.*)['\"]\s*$", text)]
 
     assert sentences(posix) == sentences(windows)
+
+
+@needs_bash
+def test_an_upgrade_replaces_a_changed_file_that_has_the_old_ones_time_and_size(tmp_path):
+    # 1.9.2 and 1.9.3 for Mac and Linux gave every file one and the same time, and their OBS script differs in one digit.
+    source, app = tmp_path / "source", tmp_path / "app"
+    for top, version in ((source, "1.9.3"), (app, "1.9.2")):
+        for folder in ("extension", "hub", "obs"):
+            (top / folder).mkdir(parents=True)
+            (top / folder / "file").write_text(version, encoding="utf-8")
+            os.utime(top / folder / "file", (1767225600, 1767225600))
+        for name in ("README.md", "docs/API.md", "scripts/uninstall.sh"):
+            (top / name).parent.mkdir(exist_ok=True)
+            (top / name).write_text(version, encoding="utf-8")
+    (app / "hub" / "gone.py").write_text("", encoding="utf-8")
+    run = tmp_path / "copy.sh"
+    run.write_text('set -eo pipefail\nfail() { echo "$1"; exit 1; }\nSOURCE="$1"; APP="$2"; LINUX=1\n#'
+                   + section(read("scripts/install.sh"), "# Every file, ", "# ---- all there"), encoding="utf-8", newline="\n")
+    done = subprocess.run([BASH, str(run), source.as_posix(), app.as_posix()], capture_output=True, timeout=60)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert [(app / folder / "file").read_text("utf-8") for folder in ("extension", "hub", "obs")] == ["1.9.3"] * 3
+    assert not (app / "hub" / "gone.py").exists()
+    assert [(app / name).read_text("utf-8") for name in ("README.md", "docs/API.md", "scripts/uninstall.sh")] == ["1.9.3"] * 3
+    # Unpacked right over the installed one, it must not remove what it would copy.
+    done = subprocess.run([BASH, str(run), app.as_posix(), app.as_posix()], capture_output=True, timeout=60)
+    assert done.returncode == 0 and (app / "hub" / "file").read_text("utf-8") == "1.9.3", done.stdout + done.stderr
+
+
+@needs_bash
+@pytest.mark.parametrize("folder, has", [
+    ("usr/lib/x86_64-linux-gnu/obs-plugins", True), ("usr/lib/x86_64-linux-gnu/obs-modules/core", True),     # the PPA's OBS 32 and 33
+    ("usr/lib/obs-plugins", True), ("usr/lib64/obs-modules/core", True), ("usr/local/lib/obs-plugins", True), ("usr/lib/other", False)])
+def test_the_linux_installer_knows_whether_obs_has_its_browser_source(tmp_path, folder, has):
+    (tmp_path / "root" / folder).mkdir(parents=True)
+    (tmp_path / "root" / folder / "obs-browser.so").write_text("", encoding="utf-8")
+    run = tmp_path / "browser.sh"
+    run.write_text('set -eo pipefail\nhas_browser_source() {' + section(read("scripts/install.sh"), "\nhas_browser_source() {", "\nwebsocket_step() {")
+                   + '\nif has_browser_source "$1"; then echo yes; else echo no; fi\n', encoding="utf-8", newline="\n")
+    done = subprocess.run([BASH, str(run), (tmp_path / "root").as_posix()], capture_output=True, text=True, timeout=60)
+    assert done.stdout.strip() == ("yes" if has else "no"), done.stderr
 
 
 @needs_bash

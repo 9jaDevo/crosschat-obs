@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Every page script of extension/manifest.json, loaded the way Chrome loads it: only the files its entry lists, in that
 // order. A script that used a helper from a file its entry doesn't list would stop right here.
 // Run: node --test "tests/js/*.test.mjs"

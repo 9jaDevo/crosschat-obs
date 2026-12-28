@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Paired devices for the CrossChat companion (a phone, tablet or other PC on the home network).
 
 Pairing: the chat window on the streaming PC asks for a 6-digit code (it lasts five minutes and allows five wrong
@@ -10,6 +12,7 @@ import json
 import os
 import secrets
 import time
+from typing import Any
 
 import config_file
 
@@ -26,8 +29,9 @@ class Devices:
     def __init__(self, path, trouble=None):
         """trouble: told, in words for the streamer, when the saved list can't be used."""
         self.path = path
-        self.code = None                     # {"code", "expires", "tries"} while a pairing is open
+        self.code: dict[str, Any] | None = None     # {"code", "expires", "tries"} while a pairing is open
         self.devices = []
+        self.unsaved = False
         try:
             with open(path, encoding="utf-8-sig") as f:
                 self.devices = [d for d in json.load(f)["devices"] if isinstance(d, dict) and isinstance(d.get("hash"), str)]
@@ -40,7 +44,14 @@ class Devices:
                     error, " The damaged file is kept as %s.bad." % os.path.basename(path) if kept else ""))
 
     def save(self):
-        config_file.replace_file(self.path, json.dumps({"devices": self.devices}, indent=1))
+        """Write the list, when something in it has changed. The hub does it away from the chat, one save at a time: a save
+        begun before a device was removed must not end after the removal's own, or the device would be back at the next start."""
+        self.unsaved = False
+        try:
+            config_file.replace_file(self.path, json.dumps({"devices": self.devices}, indent=1))
+        except OSError:
+            self.unsaved = True
+            raise
 
     def listing(self):
         return [{k: d.get(k) for k in ("id", "name", "created", "last_seen")} for d in self.devices]
@@ -50,16 +61,17 @@ class Devices:
         return self.code["code"], self.code["expires"]
 
     def pairing_open(self):
-        return bool(self.code) and time.time() < self.code["expires"]
+        return self.code is not None and time.time() < self.code["expires"]
 
     def pair(self, code, name):
         """A new device token for the right code, or None. The code works once."""
-        if not self.pairing_open():
+        wanted = self.code
+        if wanted is None or not self.pairing_open():
             self.code = None
             return None
-        if not hmac.compare_digest(str(code).strip().encode(), self.code["code"].encode()):
-            self.code["tries"] += 1
-            if self.code["tries"] >= CODE_TRIES:
+        if not hmac.compare_digest(str(code).strip().encode(), wanted["code"].encode()):
+            wanted["tries"] += 1
+            if wanted["tries"] >= CODE_TRIES:
                 self.code = None             # too many wrong guesses: start again from the chat window
             return None
         self.code = None
@@ -67,7 +79,7 @@ class Devices:
         now = int(time.time())
         name = " ".join(str(name or "").split())[:40] or "Device"
         self.devices.append({"id": secrets.token_hex(6), "name": name, "hash": digest(token), "created": now, "last_seen": now})
-        self.save()
+        self.unsaved = True
         return token
 
     def check(self, token):
@@ -80,17 +92,17 @@ class Devices:
                 now = int(time.time())
                 if now - d.get("last_seen", 0) > SEEN_EVERY:
                     d["last_seen"] = now
-                    self.save()
+                    self.unsaved = True
                 return d
         return None
 
     def revoke(self, device_id):
         before = len(self.devices)
         self.devices = [d for d in self.devices if d.get("id") != device_id]
-        if len(self.devices) != before:
-            self.save()
-            return True
-        return False
+        if len(self.devices) == before:
+            return False
+        self.unsaved = True
+        return True
 
 
 def device_name(user_agent):

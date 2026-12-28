@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // While a livestream is running on this page (X's Live Studio), this script:
 //   - passes its viewer count and new chat lines to the CrossChat hub on this PC, which shows them in the
 //     CrossChat window;

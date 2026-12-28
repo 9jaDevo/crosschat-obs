@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // The on-stream widgets and the chat window as whole pages (tests/js/fake-page.mjs stands in for the browser).
 // Run: node --test "tests/js/*.test.mjs"
 import { test } from 'node:test';
@@ -156,7 +158,7 @@ test('an alert deleted or hidden by a filter is neither shown later nor left up'
 // ---- the chat window -------------------------------------------------------------------------------------------------
 const CHAT_SCRIPTS = ['hub/web/vendor/qrcode.js', 'hub/web/feed.js', 'hub/web/theme.js', 'hub/web/app.js'];
 const THIS_PC = { remote: false, device: null, version: '1.9.0', lan_url: null, app: 'obs' };
-const WITH_EXTENSION = { crosschat: '1.8.0', crosschatWindows: '1' };   // what bridge.js puts on the page
+const WITH_EXTENSION = { crosschat: '1.9.2', crosschatWindows: '1' };   // what bridge.js puts on the page
 
 async function chatWindow({ whoami = ok(THIS_PC), platform = 'Win32', address = CHAT, dataset = {}, routes = {} } = {}) {
   const page = await openPage('hub/web/window.html', CHAT_SCRIPTS, {
@@ -167,11 +169,64 @@ async function chatWindow({ whoami = ok(THIS_PC), platform = 'Win32', address = 
   return page;
 }
 
+test('f shows and hides the focused message using the show button, when available', async () => {
+  const page = await chatWindow({ routes: { '/feature': ok({ ok: true }) } });
+  const list = page.$('list');
+  const shown = message(page, 'feat', 'twitch');
+  [shown, message(page, 'hidden', 'twitch', { hidden: 'word' }), message(page, 'unnamed', 'twitch', { name: '' })].forEach((m) => page.said(m));
+  const row = (id) => list.querySelector('.m[data-id="' + id + '"]');
+  // The fake page has no layout or tabIndex reflection.
+  list.querySelectorAll('.m').forEach((r) => { r.offsetParent = list; r.setAttribute('tabindex', '-1'); });
+  const calls = () => page.fetched.filter((f) => f.path === '/feature').map((f) => JSON.parse(f.init.body));
+  const press = async (id, init = {}) => {
+    row(id).focus();
+    list.dispatch('keydown', { key: 'f', ...init });
+    await page.settle();
+  };
+  await press('hidden');
+  await press('unnamed');
+  await press('feat', { ctrlKey: true });
+  await press('feat', { metaKey: true });
+  await press('feat', { altKey: true });
+  await press('feat', { repeat: true });
+  assert.deepEqual(calls(), []);
+  await press('feat');
+  assert.deepEqual(calls(), [{ id: 'feat' }]);
+  page.said({ type: 'feature', msg: shown });
+  await page.settle();
+  await press('feat');
+  assert.deepEqual(calls(), [{ id: 'feat' }, { id: null }]);
+});
+
+test('r and s leave the browser its own keys: Ctrl+R reloads, Ctrl+S saves', async () => {
+  const page = await chatWindow();
+  const list = page.$('list');
+  page.said(message(page, 'one', 'twitch'));
+  const row = list.querySelector('.m[data-id="one"]');
+  row.offsetParent = list; row.setAttribute('tabindex', '-1'); row.focus();
+  const press = async (init) => { let kept = true; list.dispatch('keydown', { ...init, preventDefault: () => { kept = false; } }); await page.settle(); return kept; };
+  for (const key of ['r', 's']) for (const held of ['ctrlKey', 'metaKey', 'altKey']) assert.equal(await press({ key, [held]: true }), true, held + ' ' + key);
+  assert.equal(await press({ key: 's' }), false);
+});
+
 test('a bug while drawing a message is not swallowed; only a line that is not JSON is', async () => {
   const page = await chatWindow();
   assert.doesNotThrow(() => page.feed().onmessage({ data: 'not json' }));
   page.$('total').replaceChildren();                           // the next viewer count finds nothing to write in: a bug
   assert.throws(() => page.said({ type: 'viewers', counts: {}, total: 3 }), (e) => e.name === 'TypeError');
+});
+
+test('the newest message stays in view when the bars around the chat grow, unless you scrolled up', async () => {
+  const page = await chatWindow(), list = page.$('list');
+  list.scrollHeight = 900; list.clientHeight = 500; list.scrollTop = 400;
+  list.dispatch('scroll');
+  list.clientHeight = 350;                                     // eight platforms and the quick replies came after the chat
+  page.resized.forEach((fn) => fn());
+  assert.equal(list.scrollTop, 900);                           // (a browser stops at the end)
+  list.scrollTop = 100;
+  list.dispatch('scroll');
+  page.resized.forEach((fn) => fn());
+  assert.equal(list.scrollTop, 100);
 });
 
 test('Settings on a Mac has no Tailscale switch (the hub has no Tailscale there)', async () => {

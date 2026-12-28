@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # CrossChat installer for macOS. In Terminal: type "bash ", drag this file into the window, press Return (macOS won't
 # open a download that Apple hasn't signed with a double-click). It runs scripts/install.sh.
 cd "$(dirname "$0")" || exit 1

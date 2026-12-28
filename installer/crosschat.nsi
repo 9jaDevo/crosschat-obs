@@ -1,5 +1,7 @@
+; SPDX-FileCopyrightText: 2026 Randy Northrup
+; SPDX-License-Identifier: MIT
 ; CrossChat setup: installs CrossChat for the current Windows user, without administrator rights, with its own Python.
-; installer\build.ps1 builds it and passes VERSION (x.y.z), STAGE (the folder laid out as installed) and OUTFILE.
+; installer\build.ps1 builds it and passes VERSION (x.y.z), STAGE (the folder laid out as installed), FILES (what is in it) and OUTFILE.
 ;
 ;   setup.exe /S         installs silently (says yes to switching on OBS's WebSocket server when it's off)
 ;   uninstall.exe /S     removes CrossChat silently (keeps settings and themes in Documents\CrossChat backup, not chat history)
@@ -8,9 +10,13 @@ Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+SetDateSave off                 ; the same sources make the same setup program, whenever and wherever they were checked out
 
 !ifndef VERSION
   !error "VERSION is passed by installer\build.ps1"
+!endif
+!ifndef FILES
+  !error "FILES is passed by installer\build.ps1"
 !endif
 !ifndef STAGE
   !error "STAGE is passed by installer\build.ps1"
@@ -49,9 +55,10 @@ VIAddVersionKey "LegalCopyright" "MIT License, ${PUBLISHER}"
 !define MUI_ICON "${STAGE}\hub\web\crosschat.ico"
 !define MUI_UNICON "${STAGE}\hub\web\crosschat.ico"
 !define MUI_ABORTWARNING
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}\side.bmp"
 
 !define MUI_WELCOMEPAGE_TITLE "CrossChat ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "Every stream chat in one window for OBS Studio: read and reply to Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram and Rumble, moderate Twitch, YouTube and Kick, and put chat, featured messages, viewer counts and alerts on your stream.$\r$\n$\r$\nCrossChat installs for your Windows account only, brings its own Python, and needs no administrator rights.$\r$\n$\r$\nUpdating? Your settings, themes, sign-ins and chat history are kept. Close nothing: setup restarts CrossChat for an open OBS."
+!define MUI_WELCOMEPAGE_TEXT "Every stream chat in one window for OBS Studio: read and reply to Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram and Rumble, moderate Twitch, YouTube, Kick and Rumble, delete Facebook comments, and put chat, featured messages, viewer counts and alerts on your stream.$\r$\n$\r$\nCrossChat installs for your Windows account only, brings its own Python, and needs no administrator rights.$\r$\n$\r$\nUpdating? Your settings, themes, sign-ins and chat history are kept. Close nothing: setup restarts CrossChat for an open OBS."
 !insertmacro MUI_PAGE_WELCOME
 
 !define MUI_PAGE_HEADER_TEXT "Privacy"
@@ -64,7 +71,7 @@ VIAddVersionKey "LegalCopyright" "MIT License, ${PUBLISHER}"
 !insertmacro MUI_PAGE_INSTFILES
 
 !define MUI_FINISHPAGE_TITLE "CrossChat is installed"
-!define MUI_FINISHPAGE_TEXT "Set your channels in CrossChat's Settings.$\r$\n$\r$\nThen add the script to OBS: Tools > Scripts > +, and pick $INSTDIR\obs\crosschat.lua (its path is on your clipboard)."
+!define MUI_FINISHPAGE_TEXT "Set your channels in CrossChat's Settings.$\r$\n$\r$\nThen add the script to OBS: Tools > Scripts > +, press Ctrl+V and Open. Setup has put the script's path on your clipboard."
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION OpenCrossChat
 !define MUI_FINISHPAGE_RUN_TEXT "Open CrossChat"
@@ -86,26 +93,52 @@ Section "CrossChat" SecMain
   SetShellVarContext current
   InitPluginsDir
 
-  ; CrossChat may be running (for OBS, or the demo): stop it before its files are replaced
+  ; CrossChat may be running (for OBS, or the demo): it is stopped, and the version that is there goes to "old version".
+  ; When another program holds a file, the old version goes on: "Retry" or "Cancel", and Cancel when silent. Your files
+  ; (config.json, themes, sign-ins, chat history) lie beside the program's and are left alone.
   File "/oname=$PLUGINSDIR\steps.ps1" "${STAGE}\installer\steps.ps1"
   DetailPrint "Stopping CrossChat if it's running"
-  nsExec::ExecToLog '${PS} "$PLUGINSDIR\steps.ps1" -Step stop-hub -App "$INSTDIR"'
+  again:
+  nsExec::ExecToStack '${PS} "$PLUGINSDIR\steps.ps1" -Step stop-hub -App "$INSTDIR"'
   Pop $0
+  Pop $1
+  ${If} $0 == 3
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Another program is using one of CrossChat's files:$\r$\n$INSTDIR\$1$\r$\n$\r$\nClose that program and press Retry. Cancel leaves the CrossChat you have as it is." /SD IDCANCEL IDRETRY again
+    SetErrorLevel 2
+    Abort "Nothing was changed: another program is using $INSTDIR\$1"
+  ${EndIf}
 
-  ; The program folders are replaced whole. Your files (config.json, themes, sign-ins, chat history) live beside them
-  ; and are left alone.
-  RMDir /r "$INSTDIR\hub"
-  RMDir /r "$INSTDIR\extension"
-  RMDir /r "$INSTDIR\obs"
-  RMDir /r "$INSTDIR\python"
-  RMDir /r "$INSTDIR\docs"
-  RMDir /r "$INSTDIR\installer"
-  RMDir /r "$INSTDIR\scripts"              ; from a zip install: setup's uninstaller replaces Uninstall.cmd
-  Delete "$INSTDIR\Uninstall.cmd"
-  Delete "$INSTDIR\Install.cmd"
-
+  ; Half of a new version beside half of an old one must never be called installed, nor left behind: when a file can't be
+  ; written, the old version comes back. (Setup cut off in the middle: the next one brings it back first.)
+  SetOverwrite try                         ; (sets the error flag for such a file instead of asking)
   SetOutPath "$INSTDIR"
-  File /r "${STAGE}\*.*"
+  ClearErrors
+  ${If} $0 == 0
+    StrCpy $1 "A file of the new version could not be written."
+    !include "${FILES}"                    ; every file of the new version, by name
+    WriteUninstaller "$INSTDIR\uninstall.exe"
+  ${Else}
+    SetErrors
+  ${EndIf}
+  ${If} ${Errors}
+    StrCpy $3 $1
+    back:
+    nsExec::ExecToStack '${PS} "$PLUGINSDIR\steps.ps1" -Step put-back -App "$INSTDIR"'
+    Pop $0
+    Pop $1
+    ${If} $0 != 0
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Setup could not finish, and what was there before could not be put back yet:$\r$\n$3$\r$\n$\r$\nClose OBS and every program that uses CrossChat's folder, then press Retry. With Cancel, the next setup does it first." /SD IDCANCEL IDRETRY back
+      SetErrorLevel 2
+      Abort "Setup could not finish: $3 Run it again: it puts back what was there first."
+    ${EndIf}
+    MessageBox MB_OK|MB_ICONSTOP "Setup could not finish, so everything is as it was before:$\r$\n$3$\r$\n$\r$\nClose OBS and every program that uses CrossChat's folder, then run setup again." /SD IDOK
+    SetErrorLevel 2
+    Abort "Setup could not finish, so everything is as it was before: $3"
+  ${EndIf}
+  Delete "$INSTDIR\old version\whole"      ; from here on the new version is the one that counts
+  ${IfNot} ${FileExists} "$INSTDIR\old version\whole"
+    RMDir /r "$INSTDIR\old version"
+  ${EndIf}
 
   ; Start menu
   Delete "$SMPROGRAMS\CrossChat\*.lnk"
@@ -123,7 +156,6 @@ Section "CrossChat" SecMain
   CreateShortCut "$SMPROGRAMS\CrossChat\Uninstall CrossChat.lnk" "$INSTDIR\uninstall.exe" "" "${ICON}" 0 SW_SHOWNORMAL "" "Remove CrossChat"
 
   ; Apps & features
-  WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APP}"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTKEY}" "Publisher" "${PUBLISHER}"

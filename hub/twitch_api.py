@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Twitch's official API for CrossChat: sending chat messages and moderating, as the signed-in streamer.
 
 Sign-in uses Twitch's device code flow for public apps: CrossChat shows a short code, the streamer enters it at
@@ -8,6 +10,7 @@ can't be encrypted (Linux without a keyring), the sign-in isn't kept at all.
 """
 import json
 import os
+import threading
 import time
 
 import requests
@@ -18,6 +21,7 @@ from vault import protect, refusal, unprotect, unreadable
 ID = "https://id.twitch.tv/oauth2"
 API = "https://api.twitch.tv/helix"
 SCOPES = "user:write:chat moderator:manage:banned_users moderator:manage:chat_messages"
+WHO_PAUSES = (1, 3)                          # seconds before asking again whose a new sign-in is
 
 
 class TwitchError(Exception):
@@ -33,6 +37,7 @@ class Twitch:
         self.user = {}                           # id, login
         self.pending = None                      # the device code flow in progress
         self.why = ""
+        self.renewing = threading.Lock()
         self.broadcasters = {}                   # channel login -> user id
         try:
             with open(path, "rb") as f:
@@ -104,29 +109,53 @@ class Twitch:
             raise TwitchError("The code ran out. Press Connect again.")
         r = requests.post(ID + "/token", timeout=15, data={"client_id": self.client_id, "scopes": SCOPES, "device_code": p["device_code"],
                                                            "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
-        if r.status_code == 400 and "authorization_pending" in r.text:
-            return False
+        if (r.status_code == 400 and "authorization_pending" in r.text) or r.status_code == 429 or r.status_code >= 500:
+            return False                         # not entered yet, or Twitch can't say right now: ask again
         if r.status_code != 200:
             self.pending = None
             raise TwitchError("Twitch did not sign in (%s)." % (r.json().get("message", r.status_code) if r.text.startswith("{") else r.status_code))
         d = r.json()
         self.pending = None
         self.tokens = {"access_token": d["access_token"], "refresh_token": d.get("refresh_token", "")}
-        me = self.call("GET", "/users")["data"][0]
-        self.user = {"id": me["id"], "login": me["login"]}
+        user = self._who()
+        if not user:
+            self.tokens = {}                     # nothing works without knowing who it is: not half signed in
+            raise TwitchError("Twitch didn't say which account this is. Press Connect again.")
+        self.user = user
         self.save()
         return True
 
-    def refresh(self):
+    def _who(self):
+        """The account the new tokens are for, or None. Asked a few times: a short outage mustn't cost a sign-in just made."""
+        for pause in (*WHO_PAUSES, None):
+            try:
+                me = self.call("GET", "/users")["data"][0]
+                return {"id": me["id"], "login": me["login"]}
+            except (TwitchError, requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+                if pause:
+                    time.sleep(pause)
+        return None
+
+    def refresh(self, used):
+        """New tokens in place of `used`, the access token Twitch no longer takes. A refresh token may work only once, so when
+        two calls find out at the same moment, the second goes on with what the first has got."""
+        with self.renewing:
+            if self.tokens.get("access_token") != used:
+                return
+            self._refresh()
+
+    def _refresh(self):
         r = requests.post(ID + "/token", timeout=15, data={"client_id": self.client_id, "grant_type": "refresh_token",
                                                            "refresh_token": self.tokens.get("refresh_token", "")})
-        if r.status_code != 200:
+        if r.status_code in (400, 401, 403):     # refused: the sign-in is over
             self.tokens, self.why = {}, "Twitch signed CrossChat out. Connect Twitch again."
             try:
                 os.remove(self.path)
             except OSError:
                 pass
             raise TwitchError(self.why)
+        if r.status_code != 200:                 # an outage or a limit: the sign-in is still good
+            raise TwitchError("Twitch can't renew the sign-in right now (%s). Try again in a moment." % r.status_code)
         d = r.json()
         self.tokens = {"access_token": d["access_token"], "refresh_token": d.get("refresh_token", self.tokens.get("refresh_token", ""))}
         self.save()
@@ -135,10 +164,11 @@ class Twitch:
     def call(self, method, path, params=None, body=None, retry=True):
         if not self.tokens.get("access_token"):
             raise TwitchError("Twitch is not connected.")
+        used = self.tokens["access_token"]
         r = requests.request(method, API + path, params=params, json=body, timeout=15,
-                             headers={"Client-Id": self.client_id, "Authorization": "Bearer " + self.tokens["access_token"]})
+                             headers={"Client-Id": self.client_id, "Authorization": "Bearer " + used})
         if r.status_code == 401 and retry:
-            self.refresh()
+            self.refresh(used)
             return self.call(method, path, params, body, retry=False)
         if r.status_code >= 400:
             try:

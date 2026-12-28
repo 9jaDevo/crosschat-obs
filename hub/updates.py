@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The update notice, off unless the streamer switches it on: once a day CrossChat asks GitHub which CrossChat release is
 the newest, and when it is newer than this one the window shows a line with a link to that release's page.
 

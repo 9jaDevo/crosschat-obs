@@ -1,13 +1,18 @@
 CrossChat runs only on this PC. It has no server, no account and no telemetry.
 
 It connects only to:
-  - the chat platforms you set up (Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram, Rumble), and
-  - unless you turn them off in CrossChat's Settings, 7TV, BetterTTV and FrankerFaceZ for emote pictures.
-    They get your Twitch channel's public id.
-If you switch it on in CrossChat's Settings, it also asks GitHub once a day whether a newer CrossChat is out.
+  - the chat platforms you set up (Twitch, YouTube, Kick, X, TikTok, Facebook, Instagram, Rumble);
+  - decapi.me, when Twitch doesn't give the viewer count. It gets your Twitch channel's name;
+  - 7TV, BetterTTV and FrankerFaceZ for emote pictures, unless you turn them off in CrossChat's Settings.
+    They get your Twitch channel's public id;
+  - Google Fonts, only if the theme you use on stream names one of its fonts.
+And only if you switch them on in CrossChat's Settings:
+  - Discord, through a webhook you make, for the posts you choose;
+  - Microsoft or Google, for a read-aloud voice marked "Online". It gets the chat line being read;
+  - GitHub, once a day, to see whether a newer CrossChat is out. Nothing about you is sent.
 
 Your sign-ins (Twitch, Kick, Rumble, Discord) are kept on this PC, encrypted for your Windows account.
-Replies to YouTube, X, TikTok, Facebook and Instagram are typed into those sites' own pages in your browser;
+Replies to YouTube, X, TikTok, Facebook, Instagram and Rumble are typed into those sites' own pages in your browser;
 the CrossChat browser extension reads no logins.
 
 Setup installs CrossChat for your Windows account only, in your AppData folder, with its own copy of

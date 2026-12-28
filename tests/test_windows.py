@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """CrossChat's windows (the chat window and the platform pages): the hub hands closing them to the extension through
 the chat window that has it (window jobs in the outbox), and placing and moving them too on a Mac and on Linux; on
 Windows the system's own way places a window it can see. The system's way does the rest when no such window is

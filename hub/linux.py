@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Linux: the few jobs the hub does with Windows' own tools, done the Linux way.
 
   windows / place / close   X11 (libX11, through ctypes), for when the CrossChat extension isn't there to do it (it does
@@ -20,7 +22,9 @@ import shutil
 import subprocess
 import threading
 import time
+from typing import Any
 
+from config_file import bare_title
 from config_file import on_the_side as _later
 from config_file import process_running as running  # noqa: F401  (the hub asks for linux.running)
 
@@ -48,7 +52,7 @@ BROWSERS = {"chrome": ("google-chrome-stable", "google-chrome"), "edge": ("micro
 # their windows' WM_CLASS class (Google-chrome, Microsoft-edge, Chromium or Chromium-browser, Brave-browser), lowercase
 CLASSES = (b"google-chrome", b"microsoft-edge", b"chromium", b"brave-browser")
 EXTRA_PATH = "/snap/bin"
-QUIET = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+QUIET: dict[str, Any] = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
 SCREEN = (0, 0, 1920, 1080)                  # when there's no X display to ask
 CLIENT_MESSAGE = 33                          # X's ClientMessage event
 
@@ -96,7 +100,7 @@ VIEWABLE = 2                                 # map_state IsViewable
 
 _ErrorHandler = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
 _ignore_errors = _ErrorHandler(lambda display, error: 0)   # Xlib's own handler ends the program on any error, such as a
-_x = {"lib": None, "tried": False}                           # window that closed a moment ago: CrossChat just carries on
+_x: dict[str, Any] = {"lib": None, "tried": False}                           # window that closed a moment ago: CrossChat just carries on
 _one_job = threading.Lock()                                  # (each job has a connection of its own, one job at a time)
 
 
@@ -218,14 +222,14 @@ def _top_windows(lib, display):
 
 
 def windows(app, prefix=None):
-    """The browser's windows whose title starts with `prefix`, as X window ids; None when there's no X display to ask."""
+    """The browser's bare windows titled `prefix` (None: all its windows), as X window ids; None when there's no X display to ask."""
     if not app:
         return []
     with _display() as (lib, display):
         if display is None:
             return None
         return [int(w) for w in _top_windows(lib, display)
-                if _is_browser(lib, display, w) and (prefix is None or _title(lib, display, w).startswith(prefix))]
+                if _is_browser(lib, display, w) and (prefix is None or bare_title(_title(lib, display, w), prefix))]
 
 
 def _move(handle, x, y, width, height):
@@ -260,7 +264,7 @@ def close(handle):
 
 
 def close_titled(app, prefix):
-    """Close the browser's windows whose title starts with `prefix` (the chat window)."""
+    """Close the browser's bare windows titled `prefix` (the chat window)."""
     def job():
         for handle in windows(app, prefix) or []:
             _close(handle)

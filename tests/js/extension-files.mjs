@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Loads files of the extension the way the browser does: one after the other in one global scope (here, this test
 // process's), and hands back that scope.
 import { readFileSync } from 'node:fs';

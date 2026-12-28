@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Theme Studio: pick a theme, change it with live preview, save it for your stream. The preview frames are the real overlay
 // page (/overlay/<widget>?preview) showing made-up chat; the Studio sends them the theme being edited.
 (() => {
@@ -24,9 +26,9 @@
   ];
   const WEIGHTS = [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']];
   const WORDS = {
-    platform: 'Platform colour', user: "Viewer's own colour", fixed: 'One colour for everyone',
+    platform: 'Platform color', user: "Viewer's own color", fixed: 'One color for everyone',
     card: 'Card', bubble: 'Bubble', line: 'Plain text', compact: 'Compact (one line)',
-    icon: 'Platform icon', text: 'Text tag (TW, YT…)', bar: 'Coloured bar only', none: 'Nothing',
+    icon: 'Platform icon', text: 'Text tag (TW, YT…)', bar: 'Colored bar only', none: 'Nothing',
     bottom: 'Newest at the bottom', top: 'Newest at the top', left: 'Left', right: 'Right',
     slide: 'Slide', fade: 'Fade', pop: 'Pop', banner: 'Full-width banner', row: 'In a row', stack: 'Stacked', total: 'Total only',
   };
@@ -45,30 +47,30 @@
       { path: 'font.nameWeight', type: 'weight', label: 'Name weight' },
       { path: 'font.lineHeight', type: 'range', label: 'Line spacing' },
     ] },
-    { title: 'Colours', open: true, fields: [
+    { title: 'Colors', open: true, fields: [
       { path: 'colors.text', type: 'color', label: 'Text' },
       { path: 'colors.name', type: 'select', label: 'Names' },
-      { path: 'colors.nameColor', type: 'color', label: 'Name colour', when: (t) => t.colors.name === 'fixed' },
+      { path: 'colors.nameColor', type: 'color', label: 'Name color', when: (t) => t.colors.name === 'fixed' },
       { path: 'colors.background', type: 'color', label: 'Background' },
       { path: 'colors.backgroundOpacity', type: 'range', label: 'Background opacity', percent: true, help: '0% for no background: then use an outline.' },
       { path: 'colors.accent', type: 'color', label: 'Accent', help: 'Badges, highlights, alert amounts.' },
-      { path: 'colors.outline', type: 'color', label: 'Text outline colour', when: (t) => t.colors.outlineWidth > 0 },
+      { path: 'colors.outline', type: 'color', label: 'Text outline color', when: (t) => t.colors.outlineWidth > 0 },
       { path: 'colors.outlineWidth', type: 'range', label: 'Text outline width (px)' },
       { path: 'colors.shadow', type: 'range', label: 'Shadow', percent: true },
     ] },
-    { title: 'Platform colours', fields: [
+    { title: 'Platform colors', fields: [
       { path: 'colors.twitch', type: 'color', label: 'Twitch' }, { path: 'colors.youtube', type: 'color', label: 'YouTube' },
       { path: 'colors.kick', type: 'color', label: 'Kick' }, { path: 'colors.x', type: 'color', label: 'X' },
       { path: 'colors.tiktok', type: 'color', label: 'TikTok' }, { path: 'colors.facebook', type: 'color', label: 'Facebook' },
       { path: 'colors.instagram', type: 'color', label: 'Instagram' }, { path: 'colors.rumble', type: 'color', label: 'Rumble' },
-      { type: 'button', label: 'Use the brand colours', run: () => { Object.assign(work.colors, BRAND); changed(); fill(); } },
+      { type: 'button', label: 'Use the brand colors', run: () => { Object.assign(work.colors, BRAND); changed(); fill(); } },
     ] },
     { title: 'Messages', fields: [
       { path: 'message.layout', type: 'select', label: 'Layout' },
       { path: 'message.radius', type: 'range', label: 'Corner rounding (px)' },
       { path: 'message.padding', type: 'range', label: 'Padding (px)' },
       { path: 'message.gap', type: 'range', label: 'Space between messages (px)' },
-      { path: 'message.accentBar', type: 'toggle', label: 'Platform colour bar' },
+      { path: 'message.accentBar', type: 'toggle', label: 'Platform color bar' },
       { path: 'message.accentWidth', type: 'range', label: 'Bar width (px)', when: (t) => t.message.accentBar || t.message.platform === 'bar' },
       { path: 'message.badges', type: 'toggle', label: 'Badges (mod, sub, member…)' },
       { path: 'message.emoteSize', type: 'range', label: 'Emote size (px)' },
@@ -238,7 +240,7 @@
       wrap.append(el('p', { class: 'help', text: 'A logo or name set for one platform beats the one for every platform. A name of - shows no name. “Choose…” takes PNG, JPEG, WebP or SVG. Applies to the on-stream widgets.' }));
       T.LOGO_KEYS.forEach((key) => wrap.append(logoRow(key)));
       wrap.append(el('div', { class: 'logo-actions' },
-        el('button', { class: 'btn small', type: 'button', text: 'Hide every platform', onclick: hidePlatforms, title: 'Plain bubble, no names, and platform colours set to the accent colour' }),
+        el('button', { class: 'btn small', type: 'button', text: 'Hide every platform', onclick: hidePlatforms, title: 'Plain bubble, no names, and platform colors set to the accent color' }),
         el('button', { class: 'btn small', type: 'button', text: 'Back to built-in logos and names', onclick: builtInLogos })));
     } else if (f.type === 'labels') {
       wrap.append(el('span', { class: 'legend', text: f.label }));
@@ -332,7 +334,7 @@
   }
 
   function changed() {
-    work = T.merge(work);                          // keep it valid: clamps numbers, drops bad colours
+    work = T.merge(work);                          // keep it valid: clamps numbers, drops bad colors
     whens();
     setDirty(JSON.stringify(work) !== saved);
     clearTimeout(pushTimer);

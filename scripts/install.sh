@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # CrossChat installer for macOS and Linux. On a Mac, run Install.command (it starts this), or:
 # bash scripts/install.sh. On Linux, open a terminal in the unpacked folder and run: bash scripts/install.sh
 # Safe to run again: it updates CrossChat and keeps your settings and themes.
@@ -110,19 +112,23 @@ mkdir -p "$APP"
 if [ "$LINUX" = 1 ]; then
     chmod 700 "$APP"            # your settings, chat history and encrypted sign-ins: for your account only
 fi
-for folder in extension hub obs; do
-    if command -v rsync >/dev/null 2>&1; then
-        rsync -a --delete --exclude '__pycache__' "$SOURCE/$folder/" "$APP/$folder/" || fail "Copying $folder failed."
-    else                        # (some Linux systems come without rsync)
-        rm -rf "${APP:?}/$folder" && cp -R "$SOURCE/$folder" "$APP/$folder" && rm -rf "$APP/$folder/__pycache__" || fail "Copying $folder failed."
-    fi
+# Every file, whatever its time and size: rsync leaves a changed file alone when both are what they were.
+folders='extension hub obs'
+files='config.example.json README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md SECURITY.md PRIVACY.md'
+if [ "$LINUX" != 1 ]; then files="$files Uninstall.command"; fi
+if [ "$SOURCE" -ef "$APP" ]; then folders='' files=''; fi         # unpacked right over the installed one: it is all there
+for folder in $folders; do
+    { rm -rf "${APP:?}/$folder" && cp -R "$SOURCE/$folder" "$APP/$folder" && rm -rf "$APP/$folder/__pycache__"; } || fail "Copying $folder failed."
 done
-for file in config.example.json README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md Uninstall.command; do
-    if [ "$LINUX" = 1 ] && [ "$file" = Uninstall.command ]; then continue; fi
+for file in $files; do
     if [ -f "$SOURCE/$file" ]; then cp -f "$SOURCE/$file" "$APP/"; fi
 done
-mkdir -p "$APP/scripts"
-cp -f "$SOURCE/scripts/uninstall.sh" "$APP/scripts/"
+mkdir -p "$APP/scripts" "$APP/docs"
+if [ -n "$folders" ]; then
+    cp -f "$SOURCE/docs/"*.md "$APP/docs/"
+    cp -f "$SOURCE/scripts/uninstall.sh" "$APP/scripts/"
+fi
+# ---- all there
 chmod +x "$APP/Uninstall.command" "$APP/scripts/uninstall.sh" 2>/dev/null || true
 if [ "$LINUX" != 1 ]; then
     xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true      # the download's "from the internet" mark
@@ -212,6 +218,13 @@ fi
 
 # ---- OBS ----------------------------------------------------------------------------------------------------
 step 'OBS Studio'
+has_browser_source() {     # has_browser_source ROOT: that the OBS under ROOT has one (obs-plugins until OBS 32, obs-modules since 33)
+    local file
+    for file in "$1"/usr/{lib,lib64,lib/*,local/lib,local/lib64,local/lib/*}/{obs-plugins,obs-modules/core}/obs-browser.so; do
+        if [ -e "$file" ]; then return 0; fi
+    done
+    return 1
+}
 websocket_step() {     # websocket_step CONFIG.JSON: that OBS's WebSocket server is on, or how to switch it on
     local ws="$1" ws_on=0
     if [ -f "$ws" ] && "$VENV_PY" -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1], encoding="utf-8-sig")).get("server_enabled") else 1)' \
@@ -236,8 +249,7 @@ if [ "$LINUX" = 1 ]; then
     if command -v obs >/dev/null 2>&1; then
         obs_found=1
         say "OBS Studio $(obs --version 2>/dev/null | sed -n 's/^OBS Studio - \([0-9][0-9.]*\).*/\1/p' | head -1) found ($(command -v obs))."
-        if ! ls /usr/lib/obs-plugins/obs-browser.so /usr/lib/*/obs-plugins/obs-browser.so /usr/lib64/obs-plugins/obs-browser.so \
-                /usr/local/lib/obs-plugins/obs-browser.so >/dev/null 2>&1; then
+        if ! has_browser_source ''; then
             note "This OBS has no Browser Source (Ubuntu's and Debian's own OBS package leaves it out), so the on-stream widgets"
             note "can't show in it. OBS from Flathub, or from the OBS Project's PPA on Ubuntu, has it."
         fi

@@ -1,6 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The macOS helpers in hub/macos.py. The path handling and the rules run everywhere; the rest needs a Mac."""
 import asyncio
 import os
+import subprocess
 import sys
 
 import hub
@@ -66,3 +69,81 @@ def test_obs_settings_default_to_obs_own_folder_on_a_mac(home, tmp_path, monkeyp
     monkeypatch.setattr(macos, "OBS_SETTINGS", str(tmp_path / "obs-studio"))
     home(None)
     assert hub.obs_settings() == {"host": "127.0.0.1", "port": 4999, "password": "pw", "enabled": True}
+
+
+class Browser:
+    """The answers of a Mac's browser to CrossChat's window script, and what it was asked."""
+
+    def __init__(self, monkeypatch, answers):
+        self.asked, self.answers = [], answers
+        monkeypatch.setattr(macos, "_refused", {"until": 0.0})
+        monkeypatch.setattr(macos, "_later", lambda job, *a: job(*a))
+        monkeypatch.setattr(macos, "_script", self.script)
+        monkeypatch.setattr(macos.subprocess, "run", lambda command, **kw: self.asked.append(tuple(command[:4])))
+
+    def script(self, source, *argv, timeout=10):
+        self.asked.append(argv)
+        if argv and argv[1] == "list":
+            return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+        return "ok"
+
+
+APP = "/Applications/Google Chrome.app"
+
+
+def test_the_new_window_is_found_placed_and_closed_by_its_number(monkeypatch):
+    mac = Browser(monkeypatch, ["[1, 2]", "[1, 2]", "[1, 2, 7]"])
+    assert asyncio.run(macos.open_app(APP, "http://127.0.0.1:4466/", (10, 20, 300, 400))) == (APP, 7)
+    assert mac.asked[1] == ("open", "-n", "-a", APP) and mac.asked[-1] == (APP, "place", 7, 10, 20, 300, 400)
+    macos.close((APP, 7))
+    macos.close_titled(APP, "CrossChat")
+    assert mac.asked[-2:] == [(APP, "close", 7), (APP, "close-titled", "CrossChat")]
+    before = len(mac.asked)
+    macos.close(None)
+    macos.place(None, 1, 2, 3, 4)
+    macos.close_titled(None, "CrossChat")
+    assert len(mac.asked) == before                                                      # nothing to do: macOS isn't asked
+
+
+def test_a_window_that_never_shows_or_a_refusal_halfway_ends_the_search(monkeypatch):
+    Browser(monkeypatch, ["[1]"])
+    assert asyncio.run(macos.open_app(APP, "http://a", (1, 2, 3, 4), wait=0.3)) is None
+    Browser(monkeypatch, ["[1]", None])
+    assert asyncio.run(macos.open_app(APP, "http://a", (1, 2, 3, 4), wait=5)) is None
+
+    def broken(*a, **k):
+        raise OSError("no open")
+    monkeypatch.setattr(macos.subprocess, "run", broken)
+    assert asyncio.run(macos.open_app(APP, "http://a", (1, 2, 3, 4))) is None
+
+
+def test_an_odd_window_list_counts_as_none(monkeypatch):
+    Browser(monkeypatch, ["not json"])
+    assert macos.windows(APP) == []
+
+
+def test_the_screens_size_is_asked_now_and_then_and_checked(monkeypatch):
+    monkeypatch.setattr(macos, "_screen", {"at": 0.0, "area": (0, 25, 1440, 900)})
+    answers = ["[0, 38, 1728.4, 1080]", "[0, 0, 0, 0]", None]
+    monkeypatch.setattr(macos, "_script", lambda *a, **k: answers.pop(0))
+    assert macos.work_area() == macos.work_area() == (0, 38, 1728, 1080) and len(answers) == 2      # (asked once)
+    for _ in range(2):
+        macos._screen["at"] = 0.0
+        assert macos.work_area() == (0, 38, 1728, 1080)                                  # nonsense or no answer: the last one known
+
+
+def test_apples_script_runner_is_asked_without_a_shell(monkeypatch):
+    ran = []
+
+    def run(command, **kw):
+        ran.append((command, kw))
+        if len(ran) == 3:
+            raise subprocess.TimeoutExpired("osascript", 10)
+        return subprocess.CompletedProcess(command, 0 if len(ran) == 1 else 1, " [1] \n", "")
+    monkeypatch.setattr(macos.subprocess, "run", run)
+    assert macos._script("code", "a; rm -rf /", 5) == "[1]"
+    assert ran[0][0] == ["osascript", "-l", "JavaScript", "-e", "code", "a; rm -rf /", "5"] and not ran[0][1].get("shell")
+    assert macos._script("code") is None and macos._script("code") is None               # refused; no answer
+    ran.clear()
+    macos.message_box('say "hi"')
+    assert ran[0][0][-1] == 'say "hi"'                                                   # (an argument, never part of the script)

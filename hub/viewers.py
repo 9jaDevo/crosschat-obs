@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Viewer cards: one viewer's messages this stream and in earlier streams' chat history, for the CrossChat window and
 paired devices.
 
@@ -8,6 +10,7 @@ history folder can't keep the hub busy or send a phone megabytes of chat.
 import json
 import os
 import re
+from typing import Any
 
 from chatlog import NAME
 
@@ -74,7 +77,10 @@ def shown(m, stream=None):
 def read(path, match, budget):
     """(this viewer's messages in the file, oldest first, with deleted ones marked; bytes read; whether the budget ran
     out first)."""
-    rows, gone, purged, used = [], set(), set(), 0
+    rows: list[dict[str, Any]] = []
+    gone: set[str] = set()
+    purged: set[Any] = set()
+    used = 0
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             for line in f:
@@ -86,8 +92,8 @@ def read(path, match, budget):
                         e = json.loads(line)
                     except ValueError:
                         continue
-                    if e.get("type") == "delete":
-                        gone.add(e.get("id"))
+                    if isinstance(e, dict) and e.get("type") == "delete":
+                        gone.add(str(e.get("id")))
                         continue
                 if not match.maybe(line):
                     continue
@@ -131,7 +137,8 @@ def lookup(platform, name, uid="", q="", recent=(), folder=None, current=None, p
     found = [m for m in reversed(mine) if not q or q in str(m.get("text", "")).casefold()]
     card["stream"] = [shown(m) for m in found[:STREAM_LIMIT]]
     card["truncated"] = cut or len(found) > STREAM_LIMIT
-    past, streams, used = [], 0, 0
+    past: list[dict[str, Any]] = []
+    streams, used = 0, 0
     try:
         files = sorted((f[:-6] for f in os.listdir(folder) if f.endswith(".jsonl") and NAME.fullmatch(f[:-6]) and f[:-6] != current),
                        reverse=True) if folder else []

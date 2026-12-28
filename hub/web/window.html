@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Randy Northrup
+     SPDX-License-Identifier: MIT -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -38,7 +40,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
     </button>
   </div>
-  <div id="platforms" aria-label="Platforms"></div>
+  <div id="platforms" role="group" aria-label="Platforms"></div>
 </header>
 <div id="featured" class="bar" aria-live="polite" hidden><b>ON STREAM</b><span></span><button id="unfeature" type="button" title="Take it off the stream">Hide</button></div>
 <div id="notice" class="bar" role="status" hidden><b>!</b><span></span></div>
@@ -239,7 +241,7 @@
           <div class="left" id="pair-left" aria-live="polite"></div>
         </div>
       </div>
-      <p class="hint" id="firewall-hint">The first time, Windows asks whether CrossChat may use the network: allow it on <b>private networks</b>.</p>
+      <p class="hint" id="firewall-hint">The first time, Windows asks whether Python, which runs CrossChat, may use the network: allow it on <b>private networks</b>.</p>
       <label class="switch" id="tailscale-row">Away from home too, with Tailscale <input id="tailscale-switch" type="checkbox"></label>
       <p class="hint" id="tailscale-hint"></p>
     </section>

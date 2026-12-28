@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Rumble's official Live Stream API for CrossChat: chat, Rants, subs and the viewer count of the streamer's live.
 
 Rumble gives each streamer a private URL (rumble.com/account/livestream-api) that answers with that data as JSON. The

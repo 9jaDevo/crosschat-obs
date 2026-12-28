@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // The four on-stream widgets: chat feed, featured message, viewer counter and alerts. overlay.html loads this and
 // the address picks the widget (/overlay/chat, /overlay/featured, /overlay/viewers, /overlay/alerts).
 // Data comes from the hub's /events feed; ?demo shows made-up data instead (?demo=still holds it still, for

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // On Facebook's Live Producer (where a Facebook live is started and ended; CrossChat opens it when OBS goes live), this
 // script, while a live is running and CrossChat says Facebook is on:
 //   - passes new comments and the viewer count to the CrossChat hub on this PC, which shows them in the CrossChat
@@ -7,9 +9,10 @@
 // Live Producer only ever shows the signed-in streamer's own broadcasts. The extension may touch no other part of
 // Facebook, and it never touches the Facebook login.
 (() => {
-  const { sleep, clean, ask, waitFor, sendLines } = globalThis.CrossChatCommon;
-  const { nameLink, words } = globalThis.CrossChatFacebookComments;
+  const { sleep, clean, ask, waitFor, sendLines, ownLines } = globalThis.CrossChatCommon;
+  const { nameLink, profile, words } = globalThis.CrossChatFacebookComments;
   const told = new WeakSet();                 // comments already passed on
+  const own = ownLines();
   let on = false, checkedAt = 0, wasLive = false, busy = false;
 
   // A live is running: Live Producer then shows its "End live video" button.
@@ -24,7 +27,7 @@
     return on && live();
   }
 
-  // One comment: its id (from the name link), the commenter's name and the words.
+  // One comment: its id and whose profile it is (from the name link), the commenter's name and the words.
   function comment(article) {
     const link = nameLink(article);
     if (!link) return null;                   // still posting: it gets its id in a moment
@@ -40,19 +43,25 @@
       if (!n.parentElement.closest('a, [role="button"], button')) text += n.nodeValue;
     }
     text = words(text);
-    return id && name && text ? { id, name, text } : null;
+    return id && name && text ? { id, name, text, profile: profile(link.href) } : null;
   }
 
-  // The streamer's own name, from the "<name> is live now." line, so their own comments can be marked.
-  function hostName() {
+  // The streamer, from the "<name> is live now." line: their name, and whose profile it links to ('' without a link).
+  function streamer() {
     for (const el of document.querySelectorAll('span, div')) {
       if (el.children.length < 4 && /^is live now\.?$/i.test(clean(el.textContent))) {
         const prev = el.previousElementSibling || (el.parentElement && el.parentElement.querySelector('a'));
-        if (prev) return clean(prev.textContent);
+        if (!prev) continue;
+        const link = prev.closest('a') || prev.querySelector('a');
+        return { name: clean(prev.textContent), profile: link ? profile(link.href) : '' };
       }
     }
-    return '';
+    return { name: '', profile: '' };
   }
+
+  // Whether a comment is the streamer's own: the same profile, or their name on what CrossChat has just typed. The name
+  // alone proves nothing, a viewer can have the same one.
+  const theirs = (c, node, host) => (!!host.profile && c.profile === host.profile) || (!!host.name && c.name === host.name && own.has(node, c.text));
 
   // The number under "Current viewers", or ''.
   function viewers() {
@@ -68,11 +77,11 @@
   }
 
   function fresh() {
-    const out = [], host = hostName();
+    const out = [], host = streamer();
     for (const article of document.querySelectorAll('[role="article"]')) {
       if (told.has(article)) continue;
       const c = comment(article);
-      if (c) out.push({ node: article, id: c.id, name: c.name.slice(0, 60), text: c.text.slice(0, 1000), host: !!host && c.name === host });
+      if (c) out.push({ node: article, id: c.id, name: c.name.slice(0, 60), text: c.text.slice(0, 1000), host: theirs(c, article, host) });
     }
     return out;
   }
@@ -96,6 +105,7 @@
     const boxes = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')];
     const box = boxes.find((b) => /comment/i.test(b.getAttribute('aria-label') || '')) || boxes.pop();
     if (!(await wanted()) || !box) return { ok: false, why: 'no Facebook live is running in Live Producer' };
+    own.typed(text);
     box.focus();
     document.execCommand('selectAll', false);
     document.execCommand('insertText', false, text);

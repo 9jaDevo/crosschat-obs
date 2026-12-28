@@ -1,14 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """scripts/package_extension.py: the zip for the Chrome Web Store, and what the store would refuse."""
 import importlib.util
 import json
 import os
 import shutil
+import sys
 import zipfile
 
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXTENSION = os.path.join(ROOT, "extension")
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 spec = importlib.util.spec_from_file_location("package_extension", os.path.join(ROOT, "scripts", "package_extension.py"))
 package = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(package)
@@ -34,6 +38,7 @@ def test_the_real_extension_is_ready_and_its_zip_has_the_manifest_at_the_top(tmp
     with zipfile.ZipFile(target) as z:
         names = z.namelist()
         assert z.testzip() is None
+        assert {(entry.compress_type, entry.create_system) for entry in z.infolist()} == {(zipfile.ZIP_STORED, 3)}
         assert json.loads(z.read("manifest.json")) == manifest
     assert "background.js" in names and "icons/icon-128.png" in names
     for name in package.referenced(manifest):

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Tests for extension/x-chat.js on a stand-in for X Live Studio's page of a running livestream: which chat lines and
 // viewer count it passes to the hub. tests/fixtures/x_studio_chat.html is X's own markup, copied from that page on
 // 18 December 2026 with a livestream running and three lines in its chat.

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """What the hub, its web pages and the extension must agree on, read from the source files.
 
 The hub is the authority. The copies in JavaScript have drifted apart from it before (a reply's voice name, the default
@@ -135,6 +137,17 @@ def test_the_overlay_may_load_every_emote_picture_it_can_be_given():
     assert hosts and all("https://" + host in allowed for host in hosts)
 
 
+def test_the_apps_pages_may_run_what_is_written_in_them_and_nothing_else():
+    """Their policy names every script in the page by its checksum, so an inline handler or a new one from elsewhere stays dead."""
+    for html in (hub.PAIR_PAGE, *(open(os.path.join(hub.WEB, name), "rb").read() for name in ("window.html", "studio.html"))):
+        rules = dict(part.strip().split(" ", 1) for part in hub.app_rules(html).split("Content-Security-Policy: ")[1].split(";"))
+        assert rules["script-src"].count("'sha256-") == html.count(b"<script>") > 0 and "unsafe" not in rules["script-src"]
+        assert not re.search(rb"<[^>]+\son[a-z]+=", html)
+        assert re.findall(rb'<script src="([^"]*)"', html) == [src for src in re.findall(rb'<script src="([^"]*)"', html) if src.startswith(b"/web/")]
+        assert rules["connect-src"] == "'self'" and rules["frame-ancestors"] == rules["form-action"] == "'none'"
+    assert "sha256" not in hub.app_rules(b"<p>no script</p>")
+
+
 def test_a_feed_request_holds_no_more_lines_than_the_hub_reads():
     reads = re.findall(r"for line in lines\[:(\d+)\]", HUB)
     assert reads and {int(n) for n in reads} == {number(COMMON, "BATCH_MOST")}     # every page feed reads through PageChat
@@ -151,3 +164,21 @@ def test_the_widgets_may_read_settings_at_either_address():
     for address in ("127.0.0.1:%d" % hub.PORT, "localhost:%d" % hub.PORT):
         assert hub.refused("GET", {"host": address, "sec-fetch-site": "same-origin"}, "/settings") == ""
     assert "connect-src 'self'" in hub.OVERLAY_CSP
+
+
+SOURCES = (".py", ".js", ".mjs", ".cjs", ".lua", ".sh", ".command", ".ps1", ".nsi", ".cmd", ".css", ".html", ".yml")
+NOT_OURS = ("hub/web/vendor/", "tests/fixtures/")               # another project's file, a copy of X's page
+
+
+def test_every_source_file_says_its_license():
+    missing = []
+    for folder in ("hub", "extension", "obs", "scripts", "installer", "tests", ".github", "."):
+        for where, folders, names in os.walk(os.path.join(ROOT, folder)):
+            folders[:] = [] if folder == "." else [f for f in folders if f != "__pycache__"]
+            for name in names:
+                path = os.path.relpath(os.path.join(where, name), ROOT).replace(os.sep, "/")
+                if os.path.splitext(name)[1] in SOURCES and not path.startswith(NOT_OURS):
+                    head = source(path)[:400]
+                    if "SPDX-License-Identifier: MIT" not in head or "SPDX-FileCopyrightText: " not in head:
+                        missing.append(path)
+    assert missing == []

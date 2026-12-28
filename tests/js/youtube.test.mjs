@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Tests for extension/youtube-menu.js and youtube.js: which button opens a chat message's own menu, and telling the
 // extension when YouTube's chat has come. Run: node --test "tests/js/*.test.mjs"
 import { test } from 'node:test';
@@ -29,8 +31,8 @@ test('the menu button is found even when a top-fan rank button comes first', () 
 });
 
 test('the menu is found by its label when YouTube drops the ids', () => {
-  const labelled = { name: 'menu', selectors: ['button[aria-label]', 'button[aria-label="Chat actions"]'] };
-  assert.equal(YT.menuButton(row([rank, labelled])).name, 'menu');
+  const labeled = { name: 'menu', selectors: ['button[aria-label]', 'button[aria-label="Chat actions"]'] };
+  assert.equal(YT.menuButton(row([rank, labeled])).name, 'menu');
 });
 
 test('a row without a menu (not the owner or a moderator) clicks nothing', () => {

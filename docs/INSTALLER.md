@@ -2,6 +2,11 @@
 
 `CrossChat-Setup-<version>.exe` is the normal way to install CrossChat. The zip with `Install.cmd` is still published for anyone who prefers it.
 
+<p align="center">
+  <img src="../assets/screenshots/setup-welcome.png" alt="The first page of setup: what CrossChat is, and that it installs for your Windows account only" width="400">
+  <img src="../assets/screenshots/setup-done.png" alt="The last page of setup: open CrossChat, and show how to add it to OBS" width="400">
+</p>
+
 ## What it does
 
 - Installs CrossChat for **your Windows account only**, in `%LOCALAPPDATA%\CrossChat`. It needs no administrator rights.
@@ -24,7 +29,7 @@ The extension from the Chrome Web Store updates by itself. One loaded unpacked n
 
 ## Uninstalling
 
-Start menu → CrossChat → **Uninstall CrossChat**, or Settings → Apps → CrossChat → Uninstall. It stops CrossChat, offers to keep your settings and themes in `Documents\CrossChat backup`, and removes the folder, the Start-menu entries and the Apps entry.
+Start menu → CrossChat → **Uninstall CrossChat**, or Settings → Apps → CrossChat → Uninstall. It stops CrossChat, offers to keep your settings, themes, quick replies, filters and read-aloud settings in `Documents\CrossChat backup`, asks separately about your chat history, and removes the folder, the Start-menu entries and the Apps entry. Sign-ins are always removed.
 
 Two things only you can remove: the script in OBS (*Tools → Scripts*, select it, **−**), and the extension in your browser.
 
@@ -35,6 +40,10 @@ Two things only you can remove: the script in OBS (*Tools → Scripts*, select i
 & "$env:LOCALAPPDATA\CrossChat\uninstall.exe" /S       # removes; keeps settings and themes in Documents\CrossChat backup
 ```
 
+Setup ends with exit code 0 when CrossChat is installed. It ends with 2 when another program is using one of CrossChat's files. The CrossChat you had is still there then: close that program and run setup again.
+
+While setup copies the new version, it keeps the one you had in `old version` in CrossChat's folder. If a file can't be written, that one comes back. If setup is cut off, by a power cut for example, the next setup brings it back first.
+
 ## Checking a download
 
 Each setup program comes with a `.sha256` file and a signed build provenance attestation:
@@ -43,7 +52,7 @@ Each setup program comes with a `.sha256` file and a signed build provenance att
 gh attestation verify CrossChat-Setup-<version>.exe --repo RandyNorthrup/crosschat-obs
 ```
 
-From 1.7.2 the setup program is code-signed by Randy Northrup through Azure Artifact Signing (see the README's code signing policy). A newly signed program can still get a "Windows protected your PC" notice until Windows has seen enough downloads of it: choose **More info**, check the publisher says Randy Northrup, then **Run anyway**. Earlier setup programs (1.7.1 and before) aren't signed. The bundled `python.exe` and `pythonw.exe` are signed by the Python Software Foundation.
+The setup program is code-signed by Randy Northrup through Azure Artifact Signing (see the README's [code signing policy](../README.md#code-signing-policy)). A newly signed program can still get a "Windows protected your PC" notice until Windows has seen enough downloads of it: choose **More info**, check the publisher says Randy Northrup, then **Run anyway**. The bundled `python.exe` and `pythonw.exe` are signed by the Python Software Foundation.
 
 ## How it's built
 
@@ -56,3 +65,5 @@ From 1.7.2 the setup program is code-signed by Randy Northrup through Azure Arti
 5. Downloads NSIS 3.13 and checks it against its pinned SHA-256 and SourceForge's published MD5. Then builds `installer/crosschat.nsi`.
 
 Nothing is installed on the build machine. To build it yourself on Windows: `pwsh installer/build.ps1`. The result is `dist\CrossChat-Setup-<version>.exe`.
+
+The same commit makes the same setup program, byte for byte: its files go in by name order and without their times, Python's compiled files go by content and not by time, and the folder it was built in leaves no trace. The published one differs from yours in its signature only. The packages in it are listed in `CrossChat-<version>.cdx.json`, next to it on the release page.

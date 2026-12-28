@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Runs in the page of the streamer's Rumble chat pop-out itself (not in the extension's own copy of it), because only
 // there can the browser's question box be answered. When rumble.js is about to press Rumble's own "Delete this
 // message", it asks for this once: the next question within 3 seconds that is Rumble's "delete this message?" is

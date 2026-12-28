@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Kick's official API for CrossChat: sending chat messages and moderating, as the signed-in streamer.
 
 Sign-in is Kick's OAuth 2.1 code flow with PKCE: CrossChat opens Kick's authorize page in the browser, Kick sends the
@@ -10,6 +12,7 @@ import hashlib
 import json
 import os
 import secrets
+import threading
 import time
 import urllib.parse
 
@@ -22,6 +25,7 @@ ID = "https://id.kick.com/oauth"
 API = "https://api.kick.com/public/v1"
 SCOPES = "user:read channel:read chat:write moderation:ban moderation:chat_message:manage"
 PENDING_SECONDS = 600
+WHO_PAUSES = (1, 3)                          # seconds before asking again whose a new sign-in is
 
 
 class KickError(Exception):
@@ -34,6 +38,7 @@ class Kick:
     def __init__(self, client_id, client_secret, path, redirect_uri):
         self.client_id, self.client_secret, self.path, self.redirect_uri = client_id, client_secret, path, redirect_uri
         self.tokens, self.user, self.pending, self.why = {}, {}, None, ""
+        self.renewing = threading.Lock()
         self.broadcasters = {}
         try:
             with open(path, "rb") as f:
@@ -91,7 +96,7 @@ class Kick:
     def finish(self, code, state):
         """Kick sent the browser back: trade the code for tokens. The state must be the one this hub started."""
         p = self.pending
-        if not self.expects(state):
+        if p is None or not self.expects(state):
             raise KickError("That Kick sign-in doesn't match one CrossChat started. Press Connect Kick again.")
         self.pending = None
         r = requests.post(ID + "/token", timeout=15, data=self._client({
@@ -101,20 +106,44 @@ class Kick:
             raise KickError(self.why)
         d = r.json()
         self.tokens = {"access_token": d["access_token"], "refresh_token": d.get("refresh_token", "")}
-        me = (self.call("GET", "/users").get("data") or [{}])[0]
-        self.user = {"id": me.get("user_id"), "login": me.get("name", "")}
+        user = self._who()
+        if not user:
+            self.tokens = {}                     # nothing works without knowing who it is: not half signed in
+            raise KickError("Kick didn't say which account this is. Press Connect Kick again.")
+        self.user = user
         self.save()
 
-    def refresh(self):
+    def _who(self):
+        """The account the new tokens are for, or None. Asked a few times: a short outage mustn't cost a sign-in just made."""
+        for pause in (*WHO_PAUSES, None):
+            try:
+                me = self.call("GET", "/users")["data"][0]
+                return {"id": me["user_id"], "login": me["name"]}
+            except (KickError, requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+                if pause:
+                    time.sleep(pause)
+        return None
+
+    def refresh(self, used):
+        """New tokens in place of `used`, the access token Kick no longer takes. A refresh token may work only once, so when
+        two calls find out at the same moment, the second goes on with what the first has got."""
+        with self.renewing:
+            if self.tokens.get("access_token") != used:
+                return
+            self._refresh()
+
+    def _refresh(self):
         r = requests.post(ID + "/token", timeout=15, data=self._client({"grant_type": "refresh_token",
                                                                          "refresh_token": self.tokens.get("refresh_token", "")}))
-        if r.status_code != 200:
+        if r.status_code in (400, 401, 403):     # refused: the sign-in is over
             self.tokens, self.why = {}, "Kick signed CrossChat out. Connect Kick again."
             try:
                 os.remove(self.path)
             except OSError:
                 pass
             raise KickError(self.why)
+        if r.status_code != 200:                 # an outage or a limit: the sign-in is still good
+            raise KickError("Kick can't renew the sign-in right now (%s). Try again in a moment." % r.status_code)
         d = r.json()
         self.tokens = {"access_token": d["access_token"], "refresh_token": d.get("refresh_token", self.tokens.get("refresh_token", ""))}
         self.save()
@@ -141,10 +170,11 @@ class Kick:
     def call(self, method, path, params=None, body=None, retry=True):
         if not self.tokens.get("access_token"):
             raise KickError("Kick is not connected.")
+        used = self.tokens["access_token"]
         r = requests.request(method, API + path, params=params, json=body, timeout=15,
-                             headers={"Authorization": "Bearer " + self.tokens["access_token"], "Accept": "application/json"})
+                             headers={"Authorization": "Bearer " + used, "Accept": "application/json"})
         if r.status_code == 401 and retry and self.tokens.get("refresh_token"):
-            self.refresh()
+            self.refresh(used)
             return self.call(method, path, params, body, retry=False)
         if r.status_code >= 400:
             raise KickError(_message(r))

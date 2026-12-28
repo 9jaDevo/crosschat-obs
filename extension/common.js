@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // What the page scripts share. manifest.json lists this file before them, and the scripts of one entry run in order in
 // one global scope of their own (never the page's), so each just takes what it needs from CrossChatCommon.
 globalThis.CrossChatCommon = (() => {
@@ -43,5 +45,26 @@ globalThis.CrossChatCommon = (() => {
     } while (lines.length);
   }
 
-  return { sleep, clean, ask, hash, waitFor, sendLines, BATCH_MOST };
+  // The streamer's own lines, where the page shows only a display name, which any viewer can take: a line is theirs when
+  // it bears their name and says what CrossChat has just typed for them. One line for each one typed.
+  const OWN_FOR = 60000;
+  function ownLines(now = Date.now) {
+    let typed = [];                            // { text, at } typed and not yet seen in the chat
+    const theirs = new WeakMap();              // a line's element -> the text it was recognized by
+    return {
+      typed(text) { typed.push({ text: clean(text), at: now() }); },
+      failed(text) { typed = typed.filter((t) => t.text !== clean(text)); },
+      has(node, text) {
+        if (theirs.get(node) === text) return true;      // seen already, and not yet taken by the hub
+        typed = typed.filter((t) => now() - t.at < OWN_FOR);
+        const at = typed.findIndex((t) => t.text === clean(text));
+        if (at < 0) return false;
+        typed.splice(at, 1);
+        theirs.set(node, text);
+        return true;
+      },
+    };
+  }
+
+  return { sleep, clean, ask, hash, waitFor, sendLines, ownLines, BATCH_MOST };
 })();

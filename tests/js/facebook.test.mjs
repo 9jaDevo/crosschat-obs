@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Tests for extension/facebook-comments.js: which link of a Live Producer comment gives its id and the commenter's name.
 // Run: node --test "tests/js/*.test.mjs"
 import { test } from 'node:test';

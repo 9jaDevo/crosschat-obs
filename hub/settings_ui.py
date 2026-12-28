@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Settings → Channels & options in the CrossChat window: the parts of config.json people change, so nobody has to edit
 the file by hand.
 
@@ -8,11 +10,12 @@ apply_live() puts the rest to work at once. Tokens, secrets, passwords and paths
 import json
 import os
 import re
+from typing import Any
 
 from config_file import replace_file
 
 # key -> (kind, detail, needs a restart). Dotted keys are one section deep, like config.json itself.
-FIELDS = {
+FIELDS: dict[str, tuple[str, Any, bool]] = {
     "twitch": ("channel", "twitch", True),
     "youtube": ("channel", "youtube", True),
     "kick": ("channel", "kick", True),

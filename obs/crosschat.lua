@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Randy Northrup
+-- SPDX-License-Identifier: MIT
 -- CrossChat for OBS. Add it in OBS with Tools > Scripts > +.
 -- It starts the CrossChat hub (hub\hub.py) alongside OBS. The hub follows OBS from there: it opens the chat window
 -- when the stream starts, closes it after the stream ends, and leaves when OBS closes. The buttons below and the
@@ -62,7 +64,7 @@ local shell32 = WINDOWS and ffi.load("shell32") or nil
 local user32 = WINDOWS and ffi.load("user32") or nil
 local SEP = WINDOWS and "\\" or "/"
 
-local VERSION = "1.9.3"
+local VERSION = "1.10.0"
 local DEFAULT_PORT = 4466
 local python_setting = ""
 local hotkeys = {}

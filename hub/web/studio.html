@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Randy Northrup
+     SPDX-License-Identifier: MIT -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -133,6 +135,7 @@
   dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
   .error { color: var(--danger); font-size: 12.5px; min-height: 1.2em; margin: 0; }
 
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; } }
   @media (max-width: 1280px) {
     .studio { grid-template-columns: minmax(330px, 380px) 1fr; grid-template-rows: auto 1fr; }
     #library { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; align-items: center; overflow: visible; }
@@ -171,7 +174,7 @@
     <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden>
   </nav>
 
-  <form id="controls" aria-label="Theme settings" onsubmit="return false"></form>
+  <form id="controls" aria-label="Theme settings"></form>
 
   <section id="preview" aria-label="Preview">
     <div class="tools">

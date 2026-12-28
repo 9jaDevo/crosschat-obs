@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 # Builds dist\CrossChat-Setup-<version>.exe (and its .sha256): CrossChat with its own Python, as one setup program
 # made with NSIS. Every download is pinned and checked against its published checksum before use.
 #   pwsh installer/build.ps1
@@ -50,14 +52,14 @@ if ($Manifest -ne $Version -or $Lua -ne $Version) { throw "Versions differ: hub 
 $Stage = Join-Path $Work 'stage'
 if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 New-Item -ItemType Directory -Force $Stage, (Join-Path $Stage 'docs'), (Join-Path $Stage 'installer') | Out-Null
-foreach ($folder in 'extension', 'hub', 'obs') { Copy-Item (Join-Path $Root $folder) $Stage -Recurse }
-Get-ChildItem $Stage -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
-foreach ($doc in 'THEMES.md', 'COMPANION.md', 'API.md', 'INSTALLER.md') { Copy-Item (Join-Path $Root "docs\$doc") (Join-Path $Stage 'docs') }
+foreach ($doc in 'THEMES.md', 'COMPANION.md', 'SETTINGS.md', 'API.md', 'INSTALLER.md') { Copy-Item (Join-Path $Root "docs\$doc") (Join-Path $Stage 'docs') }
 Copy-Item (Join-Path $PSScriptRoot 'first-steps.html') (Join-Path $Stage 'docs')
 Copy-Item (Join-Path $PSScriptRoot 'steps.ps1'), (Join-Path $PSScriptRoot 'privacy.txt') (Join-Path $Stage 'installer')
-foreach ($file in 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md') {
+foreach ($file in 'config.example.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'SECURITY.md', 'PRIVACY.md') {
     Copy-Item (Join-Path $Root $file) $Stage
 }
+& python (Join-Path $Root 'scripts\package_common.py') $Stage       # adds extension, hub and obs; links to what isn't installed go to GitHub
+if ($LASTEXITCODE) { throw 'The files could not be prepared' }
 
 # ---- CrossChat's own Python -----------------------------------------------------------------------------------
 $Py = Join-Path $Stage 'python'
@@ -73,9 +75,15 @@ $Packages = Join-Path $Py 'Lib\site-packages'
     --target $Packages -r (Join-Path $Root 'hub\requirements.lock')
 if ($LASTEXITCODE -ne 0) { throw 'pip could not fetch the pinned packages' }
 Get-ChildItem $Packages -Directory -Filter 'bin' | Remove-Item -Recurse -Force
-& (Join-Path $Py 'python.exe') -c 'import sys, ssl, ctypes, asyncio, sqlite3, requests, websockets, hub, devices; print(sys.version.split()[0])'
+foreach ($record in Get-ChildItem $Packages -Recurse -Filter 'RECORD') {      # no longer names the programs just removed
+    [IO.File]::WriteAllLines($record.FullName, [string[]]@(Get-Content $record.FullName | Where-Object { $_ -notmatch '^(\.\./)*bin/' }))
+}
+& (Join-Path $Py 'python.exe') -B -c 'import sys, ssl, ctypes, asyncio, sqlite3, requests, websockets, hub, devices; print(sys.version.split()[0])'
 if ($LASTEXITCODE -ne 0) { throw 'the bundled Python cannot run CrossChat' }
-& (Join-Path $Py 'python.exe') -m compileall -q $Packages | Out-Null
+# The same sources make the same setup program: no file's time goes in (crosschat.nsi: SetDateSave off), not into
+# Python's compiled files either, nor the folder this was built in (-s: Python puts in the place it finds a file at).
+& (Join-Path $Py 'python.exe') -m compileall -q -s $Stage --invalidation-mode checked-hash $Packages (Join-Path $Stage 'hub') | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'compiling the Python files failed' }
 
 # ---- the setup program ----------------------------------------------------------------------------------------
 $NsisDir = Join-Path $Work "nsis-$NsisVersion"
@@ -84,8 +92,23 @@ $Dist = Join-Path $Root 'dist'
 New-Item -ItemType Directory -Force $Dist | Out-Null
 $Name = "CrossChat-Setup-$Version.exe"
 $Out = Join-Path $Dist $Name
-& (Join-Path $NsisDir 'makensis.exe') /V2 /INPUTCHARSET UTF8 "/DVERSION=$Version" "/DSTAGE=$Stage" "/DOUTFILE=$Out" (Join-Path $PSScriptRoot 'crosschat.nsi')
-if ($LASTEXITCODE -ne 0) { throw 'makensis failed' }
+# Every file by name, in one order: "File /r" takes them as the drive lists them, and not every drive sorts.
+$Paths = [string[]]@(Get-ChildItem $Stage -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($Stage.Length + 1) })
+[Array]::Sort($Paths, [StringComparer]::Ordinal)
+$In = ''
+$Lines = foreach ($path in $Paths) {
+    $folder = Split-Path $path
+    if ($folder -ne $In) { 'SetOutPath "$INSTDIR\{0}"' -f $folder.Replace('$', '$$'); $In = $folder }
+    'File "${{STAGE}}\{0}"' -f $path.Replace('$', '$$')
+}
+$List = Join-Path $Work 'files.nsh'
+[IO.File]::WriteAllLines($List, [string[]]@($Lines) + 'SetOutPath "$INSTDIR"')       # (the shortcuts start in the folder set last)
+$env:SOURCE_DATE_EPOCH = & python (Join-Path $Root 'scripts\package_common.py')      # the time in the program's header
+if ($LASTEXITCODE -ne 0) { throw 'the time of the commit is not known' }
+& (Join-Path $NsisDir 'makensis.exe') /V2 /INPUTCHARSET UTF8 "/DVERSION=$Version" "/DSTAGE=$Stage" "/DFILES=$List" "/DOUTFILE=$Out" (Join-Path $PSScriptRoot 'crosschat.nsi')
+$made = $LASTEXITCODE
+Remove-Item Env:SOURCE_DATE_EPOCH
+if ($made -ne 0) { throw 'makensis failed' }
 $Hash = (Get-FileHash $Out -Algorithm SHA256).Hash.ToLower()
 Set-Content -Path "$Out.sha256" -Value "$Hash  $Name" -NoNewline -Encoding ascii
 Write-Host $Out

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Tests for hub/web/theme.js and the built-in presets. Run: node --test tests/js
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,12 +32,12 @@ test('numbers are clamped and stepped', () => {
   assert.match(T.problems({ font: { size: 999 } })[0], /adjusted to 72/);
 });
 
-test('colours must be hex', () => {
+test('colors must be hex', () => {
   assert.equal(T.merge({ colors: { text: '#ABC' } }).colors.text, '#aabbcc');
   assert.equal(T.merge({ colors: { text: '#A1B2C3' } }).colors.text, '#a1b2c3');
   assert.equal(T.merge({ colors: { text: 'red' } }).colors.text, T.DEFAULTS.colors.text);
   assert.equal(T.merge({ colors: { accent: 'url(x)' } }).colors.accent, T.DEFAULTS.colors.accent);
-  assert.match(T.problems({ colors: { text: 'red' } })[0], /not a colour/);
+  assert.match(T.problems({ colors: { text: 'red' } })[0], /not a color/);
 });
 
 test('unknown keys and wrong types are dropped and reported', () => {
@@ -113,12 +115,12 @@ test('alert wording', () => {
   assert.deepEqual(T.fillParts('{name} resubscribed! {amount}', { name: 'Ana', amount: '' }), [{ key: 'name', value: 'Ana' }, { text: ' resubscribed! ' }]);
 });
 
-test('viewer colours stay readable', () => {
+test('viewer colors stay readable', () => {
   const dark = T.merge({});
   const light = T.merge({ colors: { background: '#fffaf2', backgroundOpacity: 0.95 } });
   assert.ok(T.contrast(T.readable('#000080', dark), dark.colors.background) >= 3);
   assert.ok(T.contrast(T.readable('#ffff00', light), light.colors.background) >= 3);
-  assert.equal(T.readable('not a colour', dark), null);
+  assert.equal(T.readable('not a color', dark), null);
   assert.equal(T.lightSurface(light), true);
   assert.equal(T.lightSurface(dark), false);
   assert.equal(T.ink('#ffd400'), '#0b0f14');
@@ -231,7 +233,7 @@ test('the biggest rendering that fits is the one kept', () => {
   assert.equal(T.shrinkLogo(() => 'data:text/plain;base64,AAAA'), '', 'not a picture');
 });
 
-test('a picture goes whole and centred in its square', () => {
+test('a picture goes whole and centered in its square', () => {
   assert.deepEqual(T.logoBox(100, 100, 128), { x: 0, y: 0, w: 128, h: 128 });
   assert.deepEqual(T.logoBox(200, 100, 128), { x: 0, y: 32, w: 128, h: 64 });
   assert.deepEqual(T.logoBox(100, 200, 128), { x: 32, y: 0, w: 64, h: 128 });

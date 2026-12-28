@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Randy Northrup
+-- SPDX-License-Identifier: MIT
 -- Runs obs/crosschat.lua the way OBS would, with a stand-in for OBS's functions, for tests/test_obs_script.py.
 -- Under lupa the test sets the globals below; from the command line (luajit, on a Mac) they come as arguments:
 --   luajit obs_script_driver.lua SCRIPT APP_OBS PYTHON PRESS WAIT_FOR RUNS SECONDS EXTRA

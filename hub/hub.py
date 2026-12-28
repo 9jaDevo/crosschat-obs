@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """CrossChat hub: the chat of every platform the stream goes to, in one window, following your streaming app.
 
 OBS starts this (obs/crosschat.lua) and it leaves when OBS closes; for other streaming apps see follow_app. When the
@@ -22,6 +24,7 @@ import concurrent.futures
 import ctypes
 import base64
 import datetime
+import functools
 import hashlib
 import json
 import logging
@@ -37,11 +40,14 @@ import threading
 import time
 import urllib.parse
 import uuid
+from collections.abc import Callable
+from typing import Any
 
 import requests
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, InvalidHandshake
 
+import caller
 import config_file
 import emotes as emote_sources
 import listener
@@ -66,7 +72,7 @@ elif LINUX:
 else:
     from ctypes import wintypes
 
-VERSION = "1.9.3"
+VERSION = "1.10.0"
 # CrossChat's public Twitch app (Client ID only: public apps have no secret). "twitch_client_id" in config.json overrides it.
 TWITCH_CLIENT_ID = "gg5cmjfvr1l09niyes19ccclashuth"  # gitleaks:allow (a public client ID, not a secret)
 # CrossChat's Kick app. Kick requires the app's secret even with PKCE, so it ships here and is not confidential: Kick
@@ -87,7 +93,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
                     "Chrome/126.0.0.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9"}
 log = logging.getLogger("crosschat")
 
-DEFAULTS = {
+DEFAULTS: dict[str, Any] = {
     "port": 4466,
     "twitch": "",
     "youtube": "",
@@ -130,7 +136,9 @@ DEFAULTS = {
     },
 }
 
-ARGV, CFG, X = [], {}, {}
+ARGV: list[str] = []
+CFG: dict[str, Any] = {}
+X: dict[str, Any] = {}
 HOME = APP                                   # your folder: config.json, crosschat.log and themes/ (the one config.json is in)
 CONFIG_PATH = os.path.join(APP, "config.json")   # the config.json in use (Settings → Channels & options writes it)
 TEST, PORT = False, DEFAULTS["port"]
@@ -138,7 +146,7 @@ DEMO = False                                 # --demo: a made-up live stream, fo
 TWITCH = YOUTUBE = KICK = TIKTOK = ""
 FACEBOOK = INSTAGRAM = False
 KICK_ROOM = 0
-problems = []                                # what went wrong before there was anywhere to say it: start_log writes it down, main shows it
+problems: list[str] = []                     # what went wrong before there was anywhere to say it: start_log writes it down, main shows it
 
 
 def arg(name, default):
@@ -233,14 +241,14 @@ def configure(argv):
             problems.append("config.json: %r is not a %s channel CrossChat can use, so %s is left out." % (given, name, name))
 
 
-messages = collections.deque(maxlen=300)     # what a newly opened window is shown first
-clients = set()                              # one queue per open window or companion
-local_clients = set()                        # the ones on this PC (they see paired devices and pairing codes)
-status = {}                                  # platform -> "off" | "waiting" | "on" | "retry"
-viewers = {}                                 # platform -> people watching now (None when not live there)
+messages: collections.deque[dict[str, Any]] = collections.deque(maxlen=300)  # what a newly opened window is shown first
+clients: set[asyncio.Queue] = set()          # one queue per open window or companion
+local_clients: set[asyncio.Queue] = set()    # the ones on this PC (they see paired devices and pairing codes)
+status: dict[str, str] = {}                  # platform -> "off" | "waiting" | "on" | "retry"
+viewers: dict[str, int | None] = {}          # platform -> people watching now (None when not live there)
 streaming = asyncio.Event()
-state = {"youtube_video": "", "youtube_chat": None, "since": 0.0, "featured": None, "executor": None}
-starred = []                                 # message ids put aside to answer later (shared by every window and device)
+state: dict[str, Any] = {"youtube_video": "", "youtube_chat": None, "since": 0.0, "featured": None, "executor": None}
+starred: list[str] = []                      # message ids put aside to answer later (shared by every window and device)
 QUESTION = re.compile(r"\?\s*\W*$|^\s*(what|how|why|when|where|who|which|can|could|would|will|is|are|do|does|did|should|any)\b", re.I)
 
 
@@ -296,8 +304,8 @@ class CompanionFeed(asyncio.Queue):
         super().put_nowait(event)
 
 
-seen = set()                                 # (platform, viewer) that have chatted this stream
-health = {}                                  # platform -> {"since", "last", "reconnects"}
+seen: set[tuple[str, str]] = set()           # (platform, viewer) that have chatted this stream
+health: dict[str, dict[str, int]] = {}       # platform -> {"since", "last", "reconnects"}
 
 
 def hidden_reason(name, text, handle="", kind="chat"):
@@ -386,7 +394,7 @@ def not_saved(error):
     return str(error) if isinstance(error, vault.Unavailable) else "Could not save it in your CrossChat folder."
 
 
-warned = set()                               # what warn() has said already this stream
+warned: set[str] = set()                     # what warn() has said already this stream
 
 
 def warn(text, logged=False):
@@ -401,6 +409,8 @@ def warn(text, logged=False):
     note(text)
     if "--quiet" in ARGV:
         return None
+    target: Any
+    args: tuple[Any, ...]
     if MAC:
         target, args = macos.message_box, (text,)
     elif LINUX:
@@ -441,6 +451,19 @@ def gifts(count, unit):
     return ("a " + unit) if count in ("", "1") else "%s %ss" % (count, unit)
 
 
+def told_when_lost(reader):
+    """The same reader, but one that stops waiting when its connection breaks. asyncio's readline asks whether the
+    connection is lost only before it starts: one that broke just as a piece of a line came in left it waiting for the
+    rest until its time was up, 400 seconds for Twitch, with no chat."""
+    lost = reader.set_exception
+
+    def set_exception(error):
+        lost(error)
+        reader.feed_eof()
+    reader.set_exception = set_exception
+    return reader
+
+
 async def twitch(channel_name):
     wait = 2
     while True:
@@ -448,13 +471,15 @@ async def twitch(channel_name):
         try:
             set_status("twitch", "waiting")
             reader, writer = await asyncio.wait_for(asyncio.open_connection("irc.chat.twitch.tv", 6697, ssl=True), 20)
+            told_when_lost(reader)
             writer.write(("CAP REQ :twitch.tv/tags twitch.tv/commands\r\nNICK justinfan%d\r\nJOIN #%s\r\n"
                           % (random.randint(10000, 99999), channel_name)).encode())
             await writer.drain()
             while True:
-                line = (await asyncio.wait_for(reader.readline(), 400)).decode("utf-8", "replace").rstrip("\r\n")
-                if not line:
+                heard = await asyncio.wait_for(reader.readline(), 400)
+                if not heard.endswith(b"\n"):                  # it ended, maybe in the middle of a line
                     break
+                line = heard.decode("utf-8", "replace").rstrip("\r\n")
                 if line.startswith("PING"):
                     writer.write(b"PONG :tmi.twitch.tv\r\n")
                     await writer.drain()
@@ -481,7 +506,7 @@ async def twitch(channel_name):
                         name = tags.get("display-name") or parts[0][1:].split("!")[0]
                         publish("twitch", name, text, tags.get("color", ""), badges, "tw-" + tags.get("id", ""), emotes=emotes,
                                 raw=tags.get("id", ""), uid=tags.get("user-id", ""), first="ever" if tags.get("first-msg") == "1" else "")
-                        if tags.get("bits", "").isdigit():       # a cheer is a chat line and an alert
+                        if tags.get("bits", "").isdecimal():       # a cheer is a chat line and an alert
                             publish("twitch", name, text, kind="event", alert="cheer", amount=tags["bits"] + " bits",
                                     system="%s cheered %s bits" % (name, tags["bits"]), mid="tw-cheer-" + tags.get("id", ""))
                     elif command == "USERNOTICE":                # subs, raids and the like
@@ -497,9 +522,9 @@ async def twitch(channel_name):
                         send({"type": "purge", "p": "twitch", "name": parts[3][1:].lower()})
                     elif command == "RECONNECT":
                         break
-                except (ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
+                except ODD as error:
                     skipped("twitch", error)
-        except (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError) as error:
+        except (OSError, ValueError, asyncio.TimeoutError) as error:     # (ValueError: a line longer than the reader takes)
             skipped("twitch", error, "chat connection dropped")
         finally:
             if writer:
@@ -509,17 +534,21 @@ async def twitch(channel_name):
         wait = min(wait * 2, 60)
 
 
+# What reading a platform's answer can end in when the platform has changed it
+ODD = (ValueError, KeyError, IndexError, TypeError, AttributeError)
+skipped_already: set[tuple[str, str, str, str]] = set()
+
+
 def skipped(platform, error, doing="skipped a message CrossChat couldn't read"):
     """Something a platform did that CrossChat couldn't follow (the rest carries on), noted in the log once per kind of
     problem, so a platform changing its format shows up there."""
     key = (platform, doing, type(error).__name__, str(error)[:80])
-    if key not in skipped.seen:
-        skipped.seen.add(key)
+    if key not in skipped_already:
+        skipped_already.add(key)
         log.warning("%s: %s (%s: %s)", platform, doing, type(error).__name__, str(error)[:300])
 
 
-skipped.seen = set()
-background = set()                           # the jobs nobody waits for, while they run (the event loop only keeps weak references)
+background: set[asyncio.Task] = set()        # the jobs nobody waits for, while they run (the event loop only keeps weak references)
 
 
 def spawn(job):
@@ -580,6 +609,11 @@ def yt_live_video(target):
     return found.group(1) if found and live else ""
 
 
+def yt_next(continuations):
+    """Where the chat goes on: the first of YouTube's "continuations", whatever kind it is."""
+    return list(continuations[0].values())[0]
+
+
 def yt_every_message(chat):
     """The token for "Live chat" (every message) in the chat page's view menu, found by its name. '' when it isn't there:
     then YouTube shows "Top chat", which holds some messages back."""
@@ -602,7 +636,7 @@ def yt_open(video):
     if not (key and version and chat):
         return None
     every = yt_every_message(chat)
-    opened = {"key": key.group(1), "version": version.group(1), "token": every or next(iter(chat["continuations"][0].values()))["continuation"]}
+    opened = {"key": key.group(1), "version": version.group(1), "token": every or yt_next(chat["continuations"])["continuation"]}
     if not every:
         opened["top_only"] = True
     return opened
@@ -616,12 +650,48 @@ def yt_text(message):
         elif "emoji" in run:
             emoji = run["emoji"]
             out.append(emoji["emojiId"] if not emoji.get("isCustomEmoji") else (emoji.get("shortcuts") or [""])[0])
-    return "".join(out) or (message or {}).get("simpleText", "")
+    return "".join(out) or str((message or {}).get("simpleText", ""))
 
 
 # YouTube chat items that are shown, and the alert each one is ("" for a plain chat line)
 YT_KINDS = {"liveChatTextMessageRenderer": "", "liveChatPaidMessageRenderer": "superchat", "liveChatPaidStickerRenderer": "superchat",
             "liveChatMembershipItemRenderer": "member", "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer": "gift"}
+
+
+def yt_events(action):
+    """What one action of YouTube's chat comes to: a chat line or an event, a deletion, or nothing CrossChat shows."""
+    gone = action.get("removeChatItemAction") or action.get("markChatItemAsDeletedAction")
+    if gone:
+        return [{"type": "delete", "id": "yt-" + gone.get("targetItemId", "")}]
+    events = []
+    item = (action.get("addChatItemAction") or {}).get("item") or {}
+    for kind, r in item.items():
+        if kind not in YT_KINDS:
+            continue
+        if kind == "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer":     # the gifter's details sit in a header
+            r = {**r, **((r.get("header") or {}).get("liveChatSponsorshipsHeaderRenderer") or {})}
+        badges = []
+        for b in r.get("authorBadges", []):
+            b = b.get("liveChatAuthorBadgeRenderer", {})
+            badges.append((b.get("icon") or {}).get("iconType", "member").lower())
+        # text is what the viewer said; YouTube's own description of the event goes in system
+        text, amount, system = yt_text(r.get("message")), yt_text(r.get("purchaseAmountText")), ""
+        if kind == "liveChatPaidMessageRenderer":
+            system = "Super Chat " + amount
+        elif kind == "liveChatPaidStickerRenderer":
+            system = "Super Sticker " + amount
+        elif kind == "liveChatMembershipItemRenderer":
+            system = yt_text(r.get("headerPrimaryText")) or yt_text(r.get("headerSubtext")) or "New member"
+        elif kind == "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer":
+            system = yt_text(r.get("primaryText")) or "Gifted memberships"
+            amount = gifts((re.search(r"\d+", system) or [""])[0], "membership")
+        event = {"type": "msg", "id": "yt-" + r.get("id", ""), "name": yt_text(r.get("authorName")),
+                 "text": text, "badges": badges, "usec": int(r.get("timestampUsec", 0)), "kind": "event" if YT_KINDS[kind] else "chat",
+                 "uid": str(r.get("authorExternalChannelId", ""))}
+        if YT_KINDS[kind]:
+            event.update(alert=YT_KINDS[kind], amount=amount, system=system.strip())
+        events.append(event)
+    return events
 
 
 def yt_poll(chat):
@@ -632,46 +702,20 @@ def yt_poll(chat):
     body = (reply.get("continuationContents") or {}).get("liveChatContinuation")
     if not body or not body.get("continuations"):
         return None
-    nxt = next(iter(body["continuations"][0].values()))
+    nxt = yt_next(body["continuations"])
     chat["token"] = nxt["continuation"]
     events = []
-    for action in body.get("actions", []):
-        gone = action.get("removeChatItemAction") or action.get("markChatItemAsDeletedAction")
-        if gone:
-            events.append({"type": "delete", "id": "yt-" + gone.get("targetItemId", "")})
-            continue
-        item = (action.get("addChatItemAction") or {}).get("item") or {}
-        for kind, r in item.items():
-            if kind not in YT_KINDS:
-                continue
-            if kind == "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer":     # the gifter's details sit in a header
-                r = {**r, **((r.get("header") or {}).get("liveChatSponsorshipsHeaderRenderer") or {})}
-            badges = []
-            for b in r.get("authorBadges", []):
-                b = b.get("liveChatAuthorBadgeRenderer", {})
-                badges.append((b.get("icon") or {}).get("iconType", "member").lower())
-            # text is what the viewer said; YouTube's own description of the event goes in system
-            text, amount, system = yt_text(r.get("message")), yt_text(r.get("purchaseAmountText")), ""
-            if kind == "liveChatPaidMessageRenderer":
-                system = "Super Chat " + amount
-            elif kind == "liveChatPaidStickerRenderer":
-                system = "Super Sticker " + amount
-            elif kind == "liveChatMembershipItemRenderer":
-                system = yt_text(r.get("headerPrimaryText")) or yt_text(r.get("headerSubtext")) or "New member"
-            elif kind == "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer":
-                system = yt_text(r.get("primaryText")) or "Gifted memberships"
-                amount = gifts((re.search(r"\d+", system) or [""])[0], "membership")
-            event = {"type": "msg", "id": "yt-" + r.get("id", ""), "name": yt_text(r.get("authorName")),
-                     "text": text, "badges": badges, "usec": int(r.get("timestampUsec", 0)), "kind": "event" if YT_KINDS[kind] else "chat",
-                     "uid": r.get("authorExternalChannelId", "")}
-            if YT_KINDS[kind]:
-                event.update(alert=YT_KINDS[kind], amount=amount, system=system.strip())
-            events.append(event)
+    actions = body.get("actions")
+    for action in actions if isinstance(actions, list) else []:
+        try:
+            events += yt_events(action)
+        except ODD as error:                     # one line CrossChat can't read never costs the others
+            skipped("youtube", error)
     return events, min(max(nxt.get("timeoutMs", 5000) / 1000, 1.5), 8)
 
 
 async def youtube(target):
-    seen = collections.deque(maxlen=2000)
+    seen: collections.deque[str] = collections.deque(maxlen=2000)
     top_only_told = None                          # the stream the streamer was last told about Top chat
     while True:
         await streaming.wait()
@@ -680,7 +724,7 @@ async def youtube(target):
         while streaming.is_set() and not video:       # YouTube takes a little while to notice the stream
             try:
                 video = await asyncio.to_thread(yt_live_video, target)
-            except (requests.RequestException, ValueError) as error:
+            except (requests.RequestException, *ODD) as error:
                 video = ""
                 skipped("youtube", error, "couldn't look up the live video")
             if not video:
@@ -691,7 +735,7 @@ async def youtube(target):
                 chat = await asyncio.to_thread(yt_open, video)
                 if not chat:
                     skipped("youtube", LookupError("no chat on the live chat page"), "couldn't open the chat")
-            except (requests.RequestException, ValueError, KeyError) as error:
+            except (requests.RequestException, *ODD) as error:
                 chat = None
                 skipped("youtube", error, "couldn't open the chat")
             if not chat:
@@ -709,7 +753,7 @@ async def youtube(target):
         while streaming.is_set() and failures < 6:
             try:
                 result = await asyncio.to_thread(yt_poll, chat)
-            except (requests.RequestException, ValueError, KeyError) as error:
+            except (requests.RequestException, *ODD) as error:
                 skipped("youtube", error, "couldn't read the chat")
                 failures += 1
                 await asyncio.sleep(5)
@@ -738,10 +782,10 @@ def kick_alert(event, d):
         name, count = d.get("gifter_username") or "Someone", len(d.get("gifted_usernames") or [])
         return name, "%s gifted %d sub%s" % (name, count, "" if count == 1 else "s"), "gift", gifts(str(count), "sub")
     if event.endswith("StreamHostEvent"):
-        name, count = d.get("host_username") or "Someone", str(d.get("number_viewers") or 0)
-        return name, "%s is raiding with %s viewers" % (name, count), "raid", count
+        name, watching = d.get("host_username") or "Someone", str(d.get("number_viewers") or 0)
+        return name, "%s is raiding with %s viewers" % (name, watching), "raid", watching
     name, months = d.get("username") or "Someone", str(d.get("months") or 1)
-    if months.isdigit() and int(months) > 1:
+    if months.isdecimal() and int(months) > 1:
         return name, "%s subscribed for %s months" % (name, months), "resub", months
     return name, "%s subscribed" % name, "sub", ""
 
@@ -820,7 +864,7 @@ async def kick(slug, room):
                         elif event.endswith(("SubscriptionEvent", "GiftedSubscriptionsEvent", "StreamHostEvent")):
                             name, system, alert, amount = kick_alert(event, json.loads(msg["data"]))
                             publish("kick", name, "", kind="event", alert=alert, amount=amount, system=system)
-                    except (ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
+                    except ODD as error:
                         skipped("kick", error)
         except Exception as error:        # any drop: wait and reconnect (Kick's reason, such as a key it no longer uses, logged)
             log.info("kick chat dropped (%s: %s); connecting again", type(error).__name__, str(error)[:160])
@@ -839,7 +883,7 @@ def twitch_viewers(channel_name):
         return stream["viewersCount"] if stream else None
     except (requests.RequestException, ValueError, KeyError, TypeError):
         text = requests.get("https://decapi.me/twitch/viewercount/" + channel_name, timeout=10).text.strip()
-        return int(text) if text.isdigit() else None
+        return int(text) if text.isdecimal() else None
 
 
 def youtube_viewers():
@@ -852,7 +896,7 @@ def youtube_viewers():
         count = ((action.get("updateViewershipAction") or {}).get("viewCount") or {}).get("videoViewCountRenderer")
         if count:
             digits = count.get("originalViewCount") or re.sub(r"\D", "", yt_text(count.get("viewCount")))
-            return int(digits) if str(digits).isdigit() else None
+            return int(digits) if str(digits).isdecimal() else None
     return None
 
 
@@ -864,7 +908,7 @@ def kick_viewers(slug):
 
 TEST_VIEWERS = {"twitch": 128, "youtube": 342, "kick": 41, "x": 87, "tiktok": 263, "facebook": 57, "instagram": 96, "rumble": 38}
 TEST_VIEWERS_SECONDS = 8
-test_viewers_until = 0                       # while the viewer counter's test runs: the regular count updates mustn't cut it short
+test_viewers_until = 0.0                     # while the viewer counter's test runs: the regular count updates mustn't cut it short
 
 
 def viewer_event():
@@ -882,7 +926,7 @@ async def audience():
         for name, job in sources:
             try:
                 count = await asyncio.to_thread(job)
-                viewers[name] = int(count) if str(count).isdigit() else None     # whatever else an API answers: unknown
+                viewers[name] = int(count) if str(count).isdecimal() else None     # whatever else an API answers: unknown
             except Exception as error:          # a failed lookup just shows as unknown
                 viewers[name] = None
                 skipped(name, error, "couldn't read the viewer count")
@@ -892,22 +936,41 @@ async def audience():
 
 # ---- the windows: plain browser windows parked at the edge of the screen ---------------------------
 if not (MAC or LINUX):
-    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32 = ctypes.WinDLL("user32", use_last_error=True)     # type: ignore[attr-defined]
     user32.GetForegroundWindow.restype = wintypes.HWND
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)     # type: ignore[attr-defined]
     kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.QueryFullProcessImageNameW.argtypes = (wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD))
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
     try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)     # type: ignore[attr-defined]
     except (AttributeError, OSError):
         pass
 
 
+def program_of(hwnd):
+    """The file name of the program a window belongs to ("chrome.exe"), or ''. Windows only."""
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(wintypes.HWND(hwnd), ctypes.byref(pid))
+    process = kernel32.OpenProcess(0x1000, False, pid)         # PROCESS_QUERY_LIMITED_INFORMATION
+    if not process:
+        return ""
+    try:
+        path, size = ctypes.create_unicode_buffer(32768), wintypes.DWORD(32768)
+        found = kernel32.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
+        return os.path.basename(path.value).lower() if found else ""
+    finally:
+        kernel32.CloseHandle(process)
+
+
 def browser_windows(prefix=None):
+    """The windows of the browser CrossChat uses, or its bare windows titled `prefix`. Many programs (Discord, VS Code) are
+    built on the same browser and have windows of the same class, so the program is looked at too."""
     if MAC:
         return macos.windows(browser_exe(), prefix) or []
     if LINUX:
         return linux.windows(browser_exe(), prefix) or []
-    out = []
+    out, program = [], os.path.basename(browser_exe() or "").lower()
 
     def each(hwnd, _):
         cls = ctypes.create_unicode_buffer(64)
@@ -915,11 +978,11 @@ def browser_windows(prefix=None):
         if cls.value == "Chrome_WidgetWin_1" and user32.IsWindowVisible(hwnd):
             title = ctypes.create_unicode_buffer(256)
             user32.GetWindowTextW(hwnd, title, 256)
-            if prefix is None or title.value.startswith(prefix):
+            if (prefix is None or config_file.bare_title(title.value, prefix)) and program_of(hwnd) == program:
                 out.append(hwnd)
         return True
 
-    user32.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)(each), 0)
+    user32.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)(each), 0)     # type: ignore[attr-defined]
     return out
 
 
@@ -932,7 +995,7 @@ def place(hwnd, x, y, width, height):
     outer, frame = wintypes.RECT(), wintypes.RECT()
     user32.ShowWindow(wintypes.HWND(hwnd), 4)
     user32.GetWindowRect(wintypes.HWND(hwnd), ctypes.byref(outer))
-    if ctypes.WinDLL("dwmapi").DwmGetWindowAttribute(wintypes.HWND(hwnd), 9, ctypes.byref(frame), ctypes.sizeof(frame)) != 0:
+    if ctypes.WinDLL("dwmapi").DwmGetWindowAttribute(wintypes.HWND(hwnd), 9, ctypes.byref(frame), ctypes.sizeof(frame)) != 0:     # type: ignore[attr-defined]
         frame = outer
     left, top = frame.left - outer.left, frame.top - outer.top
     right, bottom = outer.right - frame.right, outer.bottom - frame.bottom
@@ -1003,7 +1066,7 @@ def browser_exe():
 PAGES = ("x", "tiktok", "facebook", "instagram", "rumble")
 WINDOW_WAIT = 30                             # seconds a new window may take to show up (a browser starting cold took 10 s in our tests)
 HANDLE_WAIT = 5                              # once the extension has placed a window: seconds the system may take to find it too
-pages = {}                                   # role -> {"url": address opened, "id": the browser's id for the window, "handle": the system's}
+pages: dict[str, dict[str, Any]] = {}        # role -> {"url": address opened, "id": the browser's id for the window, "handle": the system's}
 one_window = asyncio.Lock()                  # one opens at a time: the system's way knows a new window by its not having been there before
 
 
@@ -1214,7 +1277,7 @@ async def x_go(mode):
     return mode or "The stream is not live, so X was only opened"
 
 
-x_told = collections.deque(maxlen=3000)      # X chat lines already shown (its page reports them again after a reload)
+x_told: collections.deque[str] = collections.deque(maxlen=3000)  # X chat lines already shown (its page reports them again after a reload)
 
 
 def x_off():
@@ -1231,7 +1294,7 @@ def x_feed(first):
         return
     state["x_seen"] = time.time()
     set_status("x", "on")
-    if first("viewers").isdigit() and viewers.get("x") != int(first("viewers")):
+    if first("viewers").isdecimal() and viewers.get("x") != int(first("viewers")):
         viewers["x"] = int(first("viewers"))
         send(viewer_event())
     mid = "x-" + re.sub(r"\W", "", first("id"))[:80]
@@ -1282,7 +1345,7 @@ class PageChat:
     def __init__(self, name, wanted, address, stopped, prefix, id_junk=r"\W", id_most=80, moderated=False):
         self.name, self.wanted, self.address, self.stopped = name, wanted, address, stopped
         self.prefix, self.id_junk, self.id_most, self.moderated = prefix, id_junk, id_most, moderated
-        self.told = collections.deque(maxlen=5000)      # lines already shown (a page shows them again after a reload)
+        self.told: collections.deque[str] = collections.deque(maxlen=5000)      # lines already shown (a page shows them again after a reload)
 
     async def open(self):
         set_status(self.name, "waiting")
@@ -1307,7 +1370,7 @@ class PageChat:
             return True
         state[self.name + "_seen"] = time.time()
         set_status(self.name, "on")
-        if first("viewers").isdigit() and viewers.get(self.name) != int(first("viewers")):
+        if first("viewers").isdecimal() and viewers.get(self.name) != int(first("viewers")):
             viewers[self.name] = int(first("viewers"))
             send(viewer_event())
         try:
@@ -1332,8 +1395,8 @@ class PageChat:
 # service. CrossChat doesn't: when OBS goes live it opens the streamer's own LIVE page in their everyday browser, and
 # the extension passes on the chat lines shown there and types replies into TikTok's own chat box. On any other
 # TikTok page (someone else's LIVE, say) it reads nothing.
-tiktok_likes = {}                            # viewer -> likes not shown yet: one alert per viewer per burst of likes
-tiktok_once = {}                             # (kind, viewer) -> when last shown: a follow once a stream, a share once a minute
+tiktok_likes: dict[str, dict[str, Any]] = {}  # viewer -> likes not shown yet: one alert per viewer per burst of likes
+tiktok_once: dict[tuple[str, str], float] = {}  # (kind, viewer) -> when last shown: a follow once a stream, a share once a minute
 TIKTOK_EVENTS = ("gift", "follow", "share", "like", "join")
 TIKTOK_AGAIN = {"follow": float("inf"), "share": 60, "join": 600}       # seconds before the same viewer's shows again
 TIKTOK_SAYS = {"follow": "%s followed", "share": "%s shared the LIVE", "join": "%s joined"}
@@ -1462,9 +1525,14 @@ async def rumble_open(chat):
     await open_page("rumble", "https://rumble.com/chat/popup/" + chat, box(CFG.get("rumble_window"), "rumble"))
 
 
+def part(value, kind):
+    """`value` when it is a dict (or list) as expected, else an empty one: a platform's answer may change shape."""
+    return value if isinstance(value, kind) else kind()
+
+
 def rumble_read(data, told, last):
     """One answer from Rumble: chat lines, Rants and subs since the stream started, and the viewer count."""
-    live = next((s for s in data.get("livestreams") or [] if isinstance(s, dict) and s.get("is_live")), None)
+    live = next((s for s in part(data.get("livestreams"), list) if isinstance(s, dict) and s.get("is_live")), None)
     if not live:
         if status.get("rumble") == "on":
             viewers.pop("rumble", None)
@@ -1478,51 +1546,53 @@ def rumble_read(data, told, last):
         state["rumble_chat"] = chat_id
         if not state.get("local") and not TEST:
             spawn(rumble_open(chat_id))
-    if str(live.get("watching_now", "")).isdigit() and viewers.get("rumble") != int(live["watching_now"]):
-        viewers["rumble"] = int(live["watching_now"])
+    watching = live.get("watching_now")
+    if str(watching).isdecimal() and viewers.get("rumble") != int(str(watching)):
+        viewers["rumble"] = int(str(watching))
         send(viewer_event())
-    since = state["since"] - 30
-    chat = live.get("chat") or {}
-
-    def new(kind, item, *key):
-        mid = "rm-%s-%s" % (kind, hashlib.sha256("\n".join(str(k) for k in key).encode()).hexdigest()[:16])
-        if mid in told or rumble_time(item.get("created_on") or item.get("subscribed_on")) < since:
-            return ""
-        told.append(mid)
-        return mid
-
-    for m in reversed(chat.get("recent_messages") or []):      # (newest first in Rumble's answer)
-        if isinstance(m, dict) and m.get("username") and m.get("text"):
-            mid = new("m", m, m["username"], m.get("created_on"), m["text"])
-            if mid:
-                badges = [b for b in m.get("badges") or [] if isinstance(b, str)][:6]
-                publish("rumble", str(m["username"])[:60], " ".join(str(m["text"]).split())[:500], badges=badges, mid=mid, raw=mid)
-    for r in reversed(chat.get("recent_rants") or []):
-        if isinstance(r, dict) and r.get("username"):
-            mid = new("r", r, r["username"], r.get("created_on"), r.get("text"))
-            if mid:
-                amount = "$%.2f" % (int(r.get("amount_cents") or 0) / 100)
-                publish("rumble", str(r["username"])[:60], " ".join(str(r.get("text") or "").split())[:500], kind="event", alert="superchat",
-                        amount=amount, system="%s sent a %s Rant" % (str(r["username"])[:60], amount), mid=mid)
-    for sub in reversed((data.get("subscribers") or {}).get("recent_subscribers") or []):
-        if isinstance(sub, dict) and sub.get("username"):
-            mid = new("s", sub, sub["username"], sub.get("subscribed_on"))
-            if mid:
-                publish("rumble", str(sub["username"])[:60], "", kind="event", alert="sub", system="%s subscribed" % str(sub["username"])[:60], mid=mid)
-    gifted = data.get("gifted_subs") or {}
+    chat = part(live.get("chat"), dict)
+    for kind, items in (("m", chat.get("recent_messages")), ("r", chat.get("recent_rants")),
+                        ("s", part(data.get("subscribers"), dict).get("recent_subscribers"))):
+        for item in reversed(part(items, list)):                # (newest first in Rumble's answer)
+            try:
+                rumble_item(kind, item, told)
+            except ODD as error:                                # one line CrossChat can't read never costs the others
+                skipped("rumble", error)
+    gifted = part(data.get("gifted_subs"), dict)
     count = gifted.get("num_gifted_subs")
     if isinstance(count, int):
-        if last.get("gifts") is not None and count > last["gifts"]:
-            latest = gifted.get("latest_gifted_sub") or {}
-            who, n = str(latest.get("purchased_by") or "Someone")[:60], int(latest.get("total_gifts") or count - last["gifts"])
-            amount = gifts(str(n), "sub")
+        before, last["gifts"] = last.get("gifts"), count
+        if before is not None and count > before:
+            latest = part(gifted.get("latest_gifted_sub"), dict)
+            total = str(latest.get("total_gifts") or "")
+            who, amount = str(latest.get("purchased_by") or "Someone")[:60], gifts(total if total.isdecimal() else str(count - before), "sub")
             publish("rumble", who, "", kind="event", alert="gift", amount=amount, system="%s gifted %s" % (who, amount), mid="rm-g-%d" % count)
-        last["gifts"] = count
+
+
+def rumble_item(kind, item, told):
+    """One chat line ("m"), Rant ("r") or sub ("s") of Rumble's answer, shown unless it was already or is from before this stream."""
+    name, said = str(item.get("username") or "")[:60], " ".join(str(item.get("text") or "").split())[:500]
+    if not name or (kind == "m" and not said):
+        return
+    key = [item["username"], item.get("subscribed_on" if kind == "s" else "created_on"), *([] if kind == "s" else [item.get("text")])]
+    mid = "rm-%s-%s" % (kind, hashlib.sha256("\n".join(str(k) for k in key).encode("utf-8", "replace")).hexdigest()[:16])
+    if mid in told or rumble_time(item.get("created_on") or item.get("subscribed_on")) < state["since"] - 30:
+        return
+    told.append(mid)
+    if kind == "m":
+        publish("rumble", name, said, badges=[b for b in part(item.get("badges"), list) if isinstance(b, str)][:6], mid=mid, raw=mid)
+    elif kind == "r":
+        amount = "$%.2f" % (int(item.get("amount_cents") or 0) / 100)
+        publish("rumble", name, said, kind="event", alert="superchat", amount=amount, system="%s sent a %s Rant" % (name, amount), mid=mid)
+    else:
+        publish("rumble", name, "", kind="event", alert="sub", system="%s subscribed" % name, mid=mid)
 
 
 async def rumble_watch():
     """While OBS is live and Rumble is connected: ask Rumble every few seconds (its API answers with the latest 50)."""
-    told, last, wait, warned = collections.deque(maxlen=3000), {}, 5, ""
+    told: collections.deque[str] = collections.deque(maxlen=3000)
+    last: dict[str, Any] = {}
+    wait, warned = 5, ""
     while True:
         await streaming.wait()
         if not (RB and RB.on()) or DEMO:
@@ -1545,7 +1615,7 @@ async def rumble_watch():
 
 
 # ---- stream start and stop -------------------------------------------------------------------------
-closing = None
+closing: asyncio.Task | None = None
 
 
 async def stream_started(local=False):
@@ -1708,6 +1778,7 @@ async def obs_link():
     """Follow OBS until it closes. With --obs-pid that is the OBS process ending (with --obs-stdin, our input ending);
     started by hand, it is the connection ending (or a minute and a half without one)."""
     pid = int(arg("--obs-pid", "0") or 0)
+    following: Callable[[], bool] | None
     if "--obs-stdin" in ARGV:
         obs_gone.clear()
         threading.Thread(target=watch_stdin, args=(0,), daemon=True).start()     # (0: standard input)
@@ -1732,7 +1803,7 @@ async def obs_link():
         tries = 0
 
         async def gone(link):                    # hang up as soon as that OBS closes (or another one could be followed)
-            while following():
+            while following and following():
                 await asyncio.sleep(2)
             await link.close()
         watcher = asyncio.create_task(gone(ws)) if following else None
@@ -1949,7 +2020,7 @@ def default_theme():
 def theme_change(body, what):
     """Save, delete or pick a theme for the Studio. Returns the answer it shows."""
     name = str(body.get("name") or "")
-    if not THEME_NAME.fullmatch(name):
+    if not THEME_NAME.fullmatch(name) or config_file.is_device(name):
         return {"ok": False, "why": "A theme name is 1 to 40 lowercase letters, digits or dashes."}
     builtin = os.path.isfile(os.path.join(PRESETS, name + ".json"))
     mine = os.path.join(themes_dir(), name + ".json")
@@ -1968,7 +2039,6 @@ def theme_change(body, what):
     elif os.path.isfile(mine):
         os.remove(mine)
     log.info("theme %s: %s", what, name)
-    send({"type": "theme", "name": name, "default": default_theme()})
     return {"ok": True}
 
 
@@ -1987,7 +2057,7 @@ def feature(mid):
     return True
 
 
-SAMPLES = {
+SAMPLES: dict[str, list[tuple]] = {
     "chat": [("twitch", "pixel_pirate", "this overlay looks great", "#ff7f50"), ("youtube", "Maya Chen", "hello from Lisbon!", ""),
              ("kick", "turbo_kat", "W stream", "#53fc18"), ("x", "Dev Daily", "one chat for every platform, nice", "")],
     # (platform, name, what they said, the platform's own sentence, alert, amount)
@@ -2018,7 +2088,7 @@ async def test_event(kind):
         test_viewers_until = time.monotonic() + TEST_VIEWERS_SECONDS
         send(viewer_event())
         await asyncio.sleep(TEST_VIEWERS_SECONDS)
-        test_viewers_until = 0
+        test_viewers_until = 0.0
         send(viewer_event())                     # back to the real numbers
     else:
         return False
@@ -2037,28 +2107,28 @@ MOD_ACTIONS = {"twitch": ("delete", "timeout", "ban", "unban"), "youtube": ("del
                "facebook": ("delete",),                       # Live Producer's own comment menu, through the extension
                "rumble": ("delete", "timeout", "mute", "ban")}  # Rumble's chat pop-out: 5 minutes, this stream, forever
 QUICK_DEFAULTS = ["Welcome in! 👋", "Thanks for the follow!", "Good question, one sec", "GG", "❤️", "Be right back, 2 minutes"]
-jobs = {}                                    # job id -> future the executor's answer lands in
-TW = None                                    # the Twitch API connection (set in main)
-KK = None                                    # the Kick API connection (set in main)
-RB = None                                    # the Rumble Live Stream API URL (set in main)
-DC = None                                    # the Discord webhook chat is posted to (set in main)
-DEV = None                                   # paired devices (set in main)
-LOG = None                                   # this stream's chat history (set in main)
-EMOTES = {}                                  # third-party emote name -> picture URL
+jobs: dict[str, asyncio.Future] = {}         # job id -> future the executor's answer lands in
+TW: Any = None                               # the Twitch API connection (set in main)
+KK: Any = None                               # the Kick API connection (set in main)
+RB: Any = None                               # the Rumble Live Stream API URL (set in main)
+DC: Any = None                               # the Discord webhook chat is posted to (set in main)
+DEV: Any = None                              # paired devices (set in main)
+LOG: Any = None                              # this stream's chat history (set in main)
+EMOTES: dict[str, str] = {}                  # third-party emote name -> picture URL
 BOTS = {"nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "botrix", "sery_bot", "kofistreambot",
         "soundalerts", "own3d", "blerp"}            # well-known chat bots, hidden from the widgets when "bots" is on
-FILTER_DEFAULTS = {"words": [], "users": [], "hide_commands": True, "bots": True, "joins": False}   # joins: show TikTok's
-FILTERS = dict(FILTER_DEFAULTS)
-TTS_DEFAULTS = {"enabled": False, "read": "questions", "command": "!tts", "names": True, "max_chars": 200, "skip_links": True,
+FILTER_DEFAULTS: dict[str, Any] = {"words": [], "users": [], "hide_commands": True, "bots": True, "joins": False}   # joins: show TikTok's
+FILTERS: dict[str, Any] = dict(FILTER_DEFAULTS)
+TTS_DEFAULTS: dict[str, Any] = {"enabled": False, "read": "questions", "command": "!tts", "names": True, "max_chars": 200, "skip_links": True,
                 "platforms": "all", "voice": "", "rate": 1.0, "volume": 1.0}
-TTS = dict(TTS_DEFAULTS)
+TTS: dict[str, Any] = dict(TTS_DEFAULTS)
 
 
 def signed_out(platform, revoked, page):
     """The answer to Disconnect: the token is gone from this PC either way; say so when the platform didn't confirm."""
     if revoked:
         return {"ok": True}
-    why = ("CrossChat deleted its %s sign-in from this PC, but %s didn't confirm it was cancelled. To be sure, remove "
+    why = ("CrossChat deleted its %s sign-in from this PC, but %s didn't confirm it was canceled. To be sure, remove "
            "CrossChat at %s." % (platform, platform, page))
     note(why)
     return {"ok": True, "why": why}
@@ -2096,6 +2166,16 @@ def live_notice():
     return "\n".join(["🔴 **Live now!**"] + ["%s: %s" % (name, url) for name, url in links if url])
 
 
+saving = asyncio.Lock()
+
+
+async def away_from_chat(job, *args):
+    """Run something that writes to the disk away from the chat: a busy disk can take a second over it. One at a time, so
+    of two changes to one file neither is lost."""
+    async with saving:
+        return await asyncio.to_thread(job, *args)
+
+
 def save_setting(key, value):
     """A switch flipped in the window, written to config.json (the demo keeps it in memory only)."""
     if not DEMO:
@@ -2107,7 +2187,7 @@ def save_setting(key, value):
         CFG[section] = value
 
 
-update_state = {"checked": 0.0, "found": None, "wake": None}
+update_state: dict[str, Any] = {"checked": 0.0, "found": None, "wake": None}
 
 
 def update_wanted():
@@ -2142,7 +2222,8 @@ async def update_watch():
             except updates.UpdateError as error:
                 log.info("update check: %s", error)
             try:
-                config_file.replace_file(settings_path("update-check.json"), json.dumps({"checked": update_state["checked"], "found": update_state["found"]}))
+                known = json.dumps({"checked": update_state["checked"], "found": update_state["found"]})
+                await away_from_chat(config_file.replace_file, settings_path("update-check.json"), known)
             except OSError:
                 pass
             send(update_event(), only=local_clients)
@@ -2301,7 +2382,7 @@ async def emotes_refresh():
         await asyncio.sleep(3600)
 
 
-roles = {"executor": [], "speaker": []}       # every window that can take the role, newest last
+roles: dict[str, list[asyncio.Queue]] = {"executor": [], "speaker": []}       # every window that can take the role, newest last
 
 
 def take_role(role, queue):
@@ -2477,7 +2558,7 @@ def new_mod(body):
     job = {"id": secrets.token_hex(8), "kind": "mod", "p": p, "action": action, "name": str(body.get("name") or "")[:60],
            "message_id": re.sub(r"[^\w.:=-]", "", str(body.get("message_id") or ""))[:120],
            "user_id": re.sub(r"[^\w.:=-]", "", str(body.get("user_id") or ""))[:120],
-           "seconds": max(0, min(int(body.get("seconds") or 0), 1209600)) if str(body.get("seconds") or "0").isdigit() else 600,
+           "seconds": max(0, min(int(body.get("seconds") or 0), 1209600)) if str(body.get("seconds") or "0").isdecimal() else 600,
            "reason": " ".join(str(body.get("reason") or "").split())[:200], "video": state["youtube_video"]}
     if p == "rumble":
         # Rumble's API gives chat lines no id, so the extension finds the line in Rumble's chat by name and words: the
@@ -2504,8 +2585,13 @@ async def twitch_connect():
     """Twitch's device sign-in: show the code, then wait for the streamer to enter it at twitch.tv/activate."""
     try:
         pending = await asyncio.to_thread(TW.start)
-    except (TwitchError, requests.RequestException) as error:
+    except TwitchError as error:
         TW.why = str(error)
+        send(twitch_event())
+        return
+    except (requests.RequestException, ValueError, KeyError) as error:
+        log.info("Twitch sign-in: %s", error)
+        TW.why = "Twitch did not answer. Try again in a moment."
         send(twitch_event())
         return
     send(twitch_event())
@@ -2515,14 +2601,19 @@ async def twitch_connect():
             if await asyncio.to_thread(TW.poll):
                 log.info("Twitch connected as %s", TW.user.get("login"))
                 break
-        except (TwitchError, requests.RequestException) as error:
+        except TwitchError as error:             # refused, or the code ran out
             TW.why = str(error)
+            break
+        except requests.RequestException as error:
+            log.info("Twitch sign-in: %s", error)    # a short outage: the code on the screen still works, so keep asking
+        except OSError as error:                 # signed in, but the file couldn't be written
+            note(not_saved(error))
             break
     send(twitch_event())
 
 
 # ---- the companion: paired devices on the home network --------------------------------------------------
-remote_server = None
+remote_server: Any = None
 remote_address = ""     # where the companion listens
 remote_why = ""         # why it doesn't, for the Pair button
 PUBLIC_NETWORK = ("The companion stays off: Windows has this network down as Public, where other people could listen in. "
@@ -2622,7 +2713,8 @@ def remote_bind():
     return str((CFG.get("remote") or {}).get("bind") or "auto")
 
 
-companion_lines = {}    # an open connection of the companion (its writer) -> (the address it came in on, the paired device's id)
+# an open connection of the companion (its writer) -> (the address it came in on, the paired device's id)
+companion_lines: dict[Any, tuple[str, str | None]] = {}
 
 
 def hang_up(address=None, device=None):
@@ -2647,7 +2739,7 @@ async def remote_off():
 
 # Tailscale: the streamer's own devices in one private, encrypted network, so the phone reaches the companion from
 # anywhere. Only on the PC's own Tailscale address (see tailscale.py), only when switched on, and pairing is still needed.
-tailscale_server = None
+tailscale_server: Any = None
 tailscale_address = ""  # where it listens
 tailscale_seen = ""     # this PC's Tailscale address when last looked
 tailscale_why = ""      # why it doesn't listen there, for Settings
@@ -2735,7 +2827,7 @@ PAIR_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta 
 background:#0d141c;color:#f0e8dc}@media(prefers-color-scheme:light){body{background:#f6f1e9;color:#1d2733}}main{width:min(360px,90vw);text-align:center}
 h1{font-size:24px;margin:0 0 8px}p{opacity:.8;line-height:1.5}input{width:100%;box-sizing:border-box;font:600 28px "Cascadia Mono",Consolas,monospace;
 letter-spacing:.3em;text-align:center;padding:12px;border-radius:12px;border:1px solid #b87045;background:transparent;color:inherit;margin:12px 0}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#b87045;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}#why{color:#e8a34a;min-height:1.5em}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#a65f36;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}#why{color:#e8a34a;min-height:1.5em}
 </style></head><body><main><h1>Pair with CrossChat</h1><p id="how">On the streaming PC, open the CrossChat window, Settings, <b>Pair a device</b>,
 and type the 6-digit code here.</p><form id="f"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Pairing code"
 required pattern="[0-9]{6}"><button>Pair this device</button></form><p id="why" role="alert"></p></main><script>
@@ -2748,6 +2840,8 @@ if(/^[0-9]{6}$/.test(given)){history.replaceState(null,'','/pair');code.value=gi
 'The code is filled in. Press the button to pair this device.';f.querySelector('button').focus();}</script></body></html>""".encode()
 
 COOKIE = "cc_device"
+DEVICES_RETRY = 30                           # seconds before a list of devices that could not be saved is tried again
+saving_devices = False
 
 
 def device_cookie(token):
@@ -2762,12 +2856,53 @@ def cookie_token(headers):
     return ""
 
 
-def pair_device(code, headers):
+async def save_devices():
+    """Save the list of paired devices, away from the chat. What went wrong, or None; then it is tried again until it works."""
+    try:
+        await away_from_chat(DEV.save)
+    except OSError as error:
+        log.warning("the paired devices could not be saved: %s", error)
+        spawn(save_devices_later())
+        return error.strerror or str(error)
+    return None
+
+
+async def save_devices_later():
+    global saving_devices
+    if saving_devices:
+        return
+    saving_devices = True
+    try:
+        while DEV.unsaved:
+            await asyncio.sleep(DEVICES_RETRY)
+            try:
+                await away_from_chat(DEV.save)
+            except OSError:
+                pass
+    finally:
+        saving_devices = False
+
+
+async def pair_device(code, headers):
     token = DEV.pair(code, device_name(headers.get("user-agent", "")))
     if token:
         log.info("paired a device")
         send(devices_event(), only=local_clients)
+        await save_devices()                           # (it works without that too, until CrossChat closes)
     return token
+
+
+async def remove_device(device_id):
+    """A paired device goes: at once, whatever the disk does."""
+    if not DEV.revoke(device_id):
+        return {"ok": False, "why": "That device is gone already."}
+    hang_up(device=device_id)
+    send(devices_event(), only=local_clients)
+    why = await save_devices()
+    if why:
+        return {"ok": False, "why": "It is removed, but that could not be saved yet (%s). CrossChat keeps trying. If you close it "
+                                    "before that works, remove the device again" % why}
+    return {"ok": True}
 
 
 REMOTE_GET = ("/", "/events", "/whoami", "/version", "/viewer")
@@ -2775,7 +2910,7 @@ REMOTE_POST = ("/send", "/mod", "/feature", "/star", "/quick", "/test", "/tts/sa
 
 
 # ---- the demo stream (--demo): made-up people and lines, nothing real ------------------------------------
-DEMO_PEOPLE = {
+DEMO_PEOPLE: dict[str, list[tuple[str, str, list[str]]]] = {
     "twitch": [("pixel_pirate", "#ff7f50", []), ("nightowl_42", "#1e90ff", ["moderator"]), ("kiwi_codes", "#9acd32", ["subscriber"]),
                ("AriaPlays", "#ff69b4", ["vip"]), ("bitbucket", "#daa520", []), ("quietstorm", "#00ced1", ["subscriber"])],
     "youtube": [("Maya Chen", "", ["member"]), ("Sam Ortiz", "", []), ("Rafael Gomes", "", []), ("Priya N", "", ["member"])],
@@ -2830,14 +2965,27 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".svg": "image/svg+xml", ".ico": "image/x-icon", ".png": "image/png", ".webmanifest": "application/manifest+json",
          ".json": "application/json"}
 OPEN = "Access-Control-Allow-Origin: *\r\n"    # who may read it is decided in refused(): this only lets them
-# The CrossChat window, the Studio and the pairing page can't be put in another site's frame (where a hidden frame
-# could take the streamer's clicks).
-NO_FRAMES = "X-Frame-Options: DENY\r\nContent-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'\r\n"
+PICTURES = ("https://cdn.7tv.app https://cdn.betterttv.net https://cdn.frankerfacez.com https://static-cdn.jtvnw.net")     # emotes
+
+
+@functools.lru_cache(maxsize=8)
+def app_rules(html):
+    """The headers of a page that can act for you: the CrossChat window, the Studio, the pairing page. It runs only the
+    hub's own scripts and the ones written in it (by their checksums), so text that got into it could not become a program.
+    It loads only the hub's files, emote pictures, a theme's Google Font and YouTube's own chat, talks to the hub alone,
+    and can't be put in another site's frame, where a hidden frame could take the streamer's clicks."""
+    inside = [part.split(b"</script>", 1)[0] for part in html.replace(b"\r\n", b"\n").split(b"<script>")[1:]]
+    own = "".join(" 'sha256-%s'" % base64.b64encode(hashlib.sha256(script).digest()).decode() for script in inside)
+    return ("X-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'self'; script-src 'self'" + own
+            + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: blob: " + PICTURES + "; connect-src 'self'; frame-src 'self' https://www.youtube.com; "
+            "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n")
+
+
 # The widgets OBS shows: they load only the hub's own files, emote pictures and Google Fonts. A theme's custom CSS
 # can't fetch anything from elsewhere (which would tell that server the streamer's address each time OBS loads it).
 OVERLAY_CSP = ("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-               "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn.7tv.app https://cdn.betterttv.net "
-               "https://cdn.frankerfacez.com https://static-cdn.jtvnw.net; media-src 'self'; connect-src 'self'; object-src 'none'; "
+               "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: " + PICTURES + "; media-src 'self'; connect-src 'self'; object-src 'none'; "
                "base-uri 'none'; form-action 'none'\r\n")
 # Your own overlay pages (custom_overlays) get an address of their own, http://localhost:<port>/custom/, which the
 # browser keeps apart from the CrossChat window's http://127.0.0.1:<port>/. They read the public chat feed and their
@@ -2868,7 +3016,7 @@ def custom_file(path):
     from here instead. Only files inside that folder, of the kinds listed above, are served.
     """
     root = CFG.get("custom_overlays") or ""
-    if not root or not re.fullmatch(r"[\w .-]+(/[\w .-]+)*", path) or ".." in path.split("/"):
+    if not root or not re.fullmatch(r"[\w .-]+(/[\w .-]+)*", path) or ".." in path.split("/") or config_file.is_device(path):
         return None
     root = os.path.realpath(os.path.expandvars(root))
     full = os.path.realpath(os.path.join(root, *path.split("/")))
@@ -2985,7 +3133,7 @@ HEAD_LIMIT, HEAD_LINES, HEAD_SECONDS = 16 * 1024, 100, 10   # a request's first 
 REMOTE_HEAD_SECONDS = 5                      # ... on the companion port
 REMOTE_CONNECTIONS = 64                      # at once on the companion port: more are turned away
 REMOTE_EACH = 16                             # ... and from one address, so one device can't take every place
-remote_open = collections.Counter()          # address -> its open connections
+remote_open: collections.Counter[str] = collections.Counter()  # address -> its open connections
 VIEWER_POOL = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="viewer")   # viewer cards and chat history, one at a time
 
 
@@ -3002,7 +3150,8 @@ def log_export(name, kind):
 async def read_head(reader):
     """The request line and headers, or None when they are too big, too many or too slow (so nobody on the network can
     tie the hub up by sending headers forever)."""
-    lines, size = [], 0
+    lines: list[str] = []
+    size = 0
     while True:
         line = await reader.readline()
         size += len(line)
@@ -3040,12 +3189,12 @@ async def next_event(queue, gone, seconds):
 
 
 async def serve(reader, writer, remote=False):
-    caller = (writer.get_extra_info("peername") or ("",))[0] if remote else ""
+    address = (writer.get_extra_info("peername") or ("",))[0] if remote else ""
     if remote:
-        remote_open[caller] += 1
+        remote_open[address] += 1
         companion_lines[writer] = ((writer.get_extra_info("sockname") or ("",))[0], None)
     try:
-        if remote and (remote_open[caller] > REMOTE_EACH or remote_open.total() > REMOTE_CONNECTIONS):
+        if remote and (remote_open[address] > REMOTE_EACH or remote_open.total() > REMOTE_CONNECTIONS):
             return
         try:
             head = await asyncio.wait_for(read_head(reader), REMOTE_HEAD_SECONDS if remote else HEAD_SECONDS)
@@ -3059,9 +3208,14 @@ async def serve(reader, writer, remote=False):
         method = request[0]
         url = urllib.parse.urlsplit(request[1])
         query = urllib.parse.parse_qs(url.query)
+        if not remote and await asyncio.to_thread(caller.someone_else, writer.get_extra_info("sockname"), writer.get_extra_info("peername")):
+            await reply(writer, "403 Forbidden", "text/plain", b"not from another account on this computer")
+            return
         if ready and url.path != "/version":       # (still reading the sign-ins: nothing but "who are you" works yet)
             await ready.wait()
         device = DEV.check(cookie_token(headers)) if remote and DEV else None
+        if device and DEV.unsaved and not saving_devices:     # (when it was last seen)
+            spawn(save_devices())
         if device:
             companion_lines[writer] = (companion_lines[writer][0], device.get("id"))
             if sum(who == device.get("id") for _, who in companion_lines.values()) > REMOTE_EACH:     # (from several addresses)
@@ -3070,7 +3224,7 @@ async def serve(reader, writer, remote=False):
         if remote and method == "GET" and why != "not this address" and (url.path == "/pair" or (url.path == "/" and not device)):
             # (the QR code's link has the code: the page fills it in and waits for the button. Visiting an address never
             # pairs or uses up a try, so another website can't do either.)
-            await reply(writer, "200 OK", TYPES[".html"], PAIR_PAGE, NO_FRAMES)
+            await reply(writer, "200 OK", TYPES[".html"], PAIR_PAGE, app_rules(PAIR_PAGE))
         elif why:
             await reply(writer, "401 Unauthorized" if why.startswith("pair") else "403 Forbidden", "text/plain", why.encode())
         elif method == "POST":
@@ -3079,14 +3233,16 @@ async def serve(reader, writer, remote=False):
             body = {"remote": remote, "device": device["name"] if device else None, "version": VERSION, "lan_url": lan_url(), "app": state.get("app", "")}
             await reply(writer, "200 OK", TYPES[".json"], json.dumps(body).encode())
         elif url.path == "/":
-            await reply(writer, "200 OK", TYPES[".html"], page(WEB, "window.html"), NO_FRAMES)
+            html = page(WEB, "window.html")
+            await reply(writer, "200 OK", TYPES[".html"], html, app_rules(html))
         elif url.path == "/favicon.ico":           # browsers ask for it by themselves (OBS's overlays too)
             await reply(writer, "200 OK", TYPES[".ico"], page(WEB, "crosschat.ico"))
         elif url.path == "/studio":                # the Theme Studio
-            await reply(writer, "200 OK", TYPES[".html"], page(WEB, "studio.html"), NO_FRAMES)
+            html = page(WEB, "studio.html")
+            await reply(writer, "200 OK", TYPES[".html"], html, app_rules(html))
         elif url.path.startswith("/overlay/") and url.path[9:] in WIDGETS:     # what viewers see: OBS browser sources
             await reply(writer, "200 OK", TYPES[".html"], page(WEB, "overlay.html"), OVERLAY_CSP)
-        elif re.fullmatch(r"/web/(vendor/)?[\w-]+\.(js|css|svg|ico|png|webmanifest)", url.path):
+        elif re.fullmatch(r"/web/(vendor/)?[\w-]+\.(js|css|svg|ico|png|webmanifest)", url.path) and not config_file.is_device(url.path):
             await reply(writer, "200 OK", TYPES[os.path.splitext(url.path)[1]], page(WEB, url.path[5:]))
         elif url.path == "/logs" and LOG:               # chat history (this PC only)
             listing = await asyncio.get_running_loop().run_in_executor(VIEWER_POOL, LOG.listing)     # (every line of every file: not on the loop)
@@ -3121,8 +3277,13 @@ async def serve(reader, writer, remote=False):
                         raise KickError((query.get("error_description") or query.get("error") or ["Kick did not sign in."])[0][:200])
                     await asyncio.to_thread(KK.finish, code, got_state)
                     log.info("Kick connected as %s", KK.user.get("login"))
-                except (KickError, requests.RequestException, KeyError, ValueError) as error:
+                except KickError as error:
                     KK.why = str(error)
+                except (requests.RequestException, KeyError, ValueError) as error:
+                    log.info("Kick sign-in: %s", error)
+                    KK.why = "Kick did not answer. Press Connect Kick again."
+                except OSError as error:         # signed in, but the file couldn't be written
+                    note(not_saved(error))
                 send(kick_event())
             # On to an address without the code. This one is your overlay pages' own (localhost), and one of them could read
             # it out of a tab it had opened itself.
@@ -3134,7 +3295,7 @@ async def serve(reader, writer, remote=False):
                     "Kick was not connected. In the CrossChat window, Settings \u2192 Connections says why. You can close this tab.")
             page_ = ("<!doctype html><html lang=en><meta charset=utf-8><title>CrossChat</title><body style=\"font:16px 'Segoe UI',sans-serif;"
                      "background:#0d141c;color:#f0e8dc;display:grid;place-items:center;height:90vh\"><p>%s</p>" % html_text(text)).encode()
-            await reply(writer, "200 OK", TYPES[".html"], page_, NO_FRAMES)
+            await reply(writer, "200 OK", TYPES[".html"], page_, app_rules(b""))
         elif url.path.startswith("/custom/") and not overlay_address(headers):   # an old 127.0.0.1 address: to their own
             await reply(writer, "302 Found", "text/plain", b"", "Location: http://localhost:%d%s\r\n" % (PORT, request[1]))
         elif url.path.startswith("/custom/"):          # your own overlay pages (custom_overlays in config.json)
@@ -3249,13 +3410,17 @@ async def serve(reader, writer, remote=False):
     finally:
         if remote:
             companion_lines.pop(writer, None)
-            remote_open[caller] -= 1
-            if remote_open[caller] <= 0:
-                del remote_open[caller]
+            remote_open[address] -= 1
+            if remote_open[address] <= 0:
+                del remote_open[address]
         try:
             writer.close()
         except OSError:
             pass
+
+
+def only_for_now(error):
+    return {"ok": False, "why": "It works until CrossChat closes, but it could not be saved (%s)." % (error.strerror or error)}
 
 
 async def serve_post(reader, writer, headers, path, remote=False):
@@ -3277,7 +3442,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
         return
     extra = ""
     if path == "/pair" and remote:
-        token = pair_device(str(body.get("code") or ""), headers)
+        token = await pair_device(str(body.get("code") or ""), headers)
         result = {"ok": bool(token)} if token else {"ok": False, "why": "That code did not work. Check it, or start pairing again on the streaming PC."}
         extra = device_cookie(token) if token else ""
     elif path == "/send":
@@ -3294,9 +3459,12 @@ async def serve_post(reader, writer, headers, path, remote=False):
         if not isinstance(replies, list) or len(replies) > 30 or any(not isinstance(r, str) or not r.strip() or len(r) > 100 for r in replies):
             result = {"ok": False, "why": "Quick replies are up to 30 lines of up to 100 characters."}
         else:
-            config_file.replace_file(quick_path(), json.dumps([" ".join(r.split()) for r in replies], ensure_ascii=False, indent=1))
+            try:
+                await away_from_chat(config_file.replace_file, quick_path(), json.dumps([" ".join(r.split()) for r in replies], ensure_ascii=False, indent=1))
+                result = {"ok": True}
+            except OSError as error:
+                result = {"ok": False, "why": "Could not save your quick replies (%s)." % (error.strerror or error)}
             send({"type": "quick", "replies": quick_replies()})
-            result = {"ok": True}
     elif path == "/outbox/result" and not remote:          # the executor's answer to a job
         future = jobs.get(str(body.get("job_id") or ""))
         if future and not future.done():
@@ -3311,7 +3479,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
     elif path == "/config" and DEMO:
         result = {"ok": False, "why": "The demo doesn't change your settings."}
     elif path == "/config" and not remote:              # Settings → Channels & options: checked, saved, applied
-        result, changes = settings_ui.save(CONFIG_PATH, body, CFG, channel, PORT)
+        result, changes = await away_from_chat(settings_ui.save, CONFIG_PATH, body, CFG, channel, PORT)
         if changes:
             settings_ui.apply_live(sys.modules[__name__], changes)
             send({"type": "config", **settings_ui.editable(CFG)}, only=local_clients)
@@ -3326,10 +3494,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
                              or "The companion is switched off in config.json (\"remote\": {\"enabled\"}).")
         send({"type": "pair", **result}, only=local_clients)
     elif path == "/devices/revoke" and not remote:
-        result = {"ok": DEV.revoke(str(body.get("id") or ""))}
-        if result["ok"]:
-            hang_up(device=str(body["id"]))
-        send(devices_event(), only=local_clients)
+        result = await remove_device(str(body.get("id") or ""))
         if not DEV.devices and not DEV.pairing_open():
             await remote_off()                     # nothing left to answer
     elif path == "/twitch/connect" and not remote:
@@ -3341,20 +3506,22 @@ async def serve_post(reader, writer, headers, path, remote=False):
     elif path == "/tts" and not remote:
         try:
             TTS = clean_tts(body.get("settings") if isinstance(body.get("settings"), dict) else body)
-            config_file.replace_file(settings_path("tts.json"), json.dumps(TTS, indent=1))
             send({"type": "tts", "settings": TTS})
+            await away_from_chat(config_file.replace_file, settings_path("tts.json"), json.dumps(TTS, indent=1))
             result = {"ok": True}
+        except OSError as error:
+            result = only_for_now(error)
         except (TypeError, ValueError) as error:
             result = {"ok": False, "why": "Those text-to-speech settings don't work: %s" % error}
     elif path == "/tts/say":
         found = next((m for m in reversed(messages) if m["id"] == str(body.get("id") or "")), None)
         text = speech(found, force=True) if found and not (found.get("hidden") or found.get("gone")) else ""
-        result = {"ok": bool(text and state.get("speaker") is not None)}
-        if not text:
-            result["why"] = "That message is too old, deleted, hidden by your filters, or has nothing to read."
+        if not found or not text:
+            result = {"ok": False, "why": "That message is too old, deleted, hidden by your filters, or has nothing to read."}
         elif state.get("speaker") is None:
-            result["why"] = "Open the CrossChat window on the streaming PC: it does the talking."
+            result = {"ok": False, "why": "Open the CrossChat window on the streaming PC: it does the talking."}
         else:
+            result = {"ok": True}
             say(text, found["id"])
     elif path == "/tts/skip":
         if state.get("speaker") is not None:
@@ -3363,10 +3530,12 @@ async def serve_post(reader, writer, headers, path, remote=False):
     elif path == "/filters" and not remote:
         try:
             FILTERS = clean_filters(body.get("settings") if isinstance(body.get("settings"), dict) else body)
-            config_file.replace_file(settings_path("filters.json"), json.dumps(FILTERS, indent=1, ensure_ascii=False))
             send({"type": "filters", "settings": FILTERS})
             hide_earlier()
+            await away_from_chat(config_file.replace_file, settings_path("filters.json"), json.dumps(FILTERS, indent=1, ensure_ascii=False))
             result = {"ok": True}
+        except OSError as error:
+            result = only_for_now(error)
         except ValueError as error:
             result = {"ok": False, "why": str(error)}
     elif path == "/rumble/connect" and not remote:
@@ -3416,7 +3585,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
         result = {"ok": True}
     elif path == "/companion/tailscale" and not remote:
         try:
-            save_setting("remote.tailscale", body.get("on") is True)
+            await away_from_chat(save_setting, "remote.tailscale", body.get("on") is True)
             result = {"ok": True}
         except (OSError, ValueError) as error:
             result = {"ok": False, "why": str(error) if isinstance(error, ValueError) else "Could not write config.json."}
@@ -3427,7 +3596,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
         send(companion_event(), only=local_clients)
     elif path == "/updates" and not remote:
         try:
-            save_setting("updates.check", body.get("check") is True)
+            await away_from_chat(save_setting, "updates.check", body.get("check") is True)
             result = {"ok": True}
         except (OSError, ValueError) as error:
             result = {"ok": False, "why": str(error) if isinstance(error, ValueError) else "Could not write config.json."}
@@ -3449,7 +3618,9 @@ async def serve_post(reader, writer, headers, path, remote=False):
         send(twitch_event())
     elif path in ("/themes/save", "/themes/delete", "/themes/default"):
         try:
-            result = theme_change(body, path[8:])
+            result = await away_from_chat(theme_change, body, path[8:])
+            if result["ok"]:
+                send({"type": "theme", "name": str(body.get("name")), "default": default_theme()})
         except OSError as error:
             result = {"ok": False, "why": "Could not write the theme file: %s" % error.strerror}
     elif path == "/test":
@@ -3467,6 +3638,7 @@ async def serve_post(reader, writer, headers, path, remote=False):
 
 def start_log():
     path = arg("--log", os.path.join(HOME, "crosschat-demo.log" if DEMO else "crosschat.log"))
+    handler: logging.Handler
     try:
         handler = logging.handlers.RotatingFileHandler(path, maxBytes=512 * 1024, backupCount=1, encoding="utf-8")
     except OSError:
@@ -3515,7 +3687,7 @@ async def history_watch():
 HISTORY_EVERY = 86400
 ALREADY_RUNNING = 3                          # the exit code that says so: the OBS script's watchdog then starts no hub of its own
 PORT_TAKEN = 4                               # another program has the port: the streamer has been told, and starting again wouldn't help
-ready = None                                 # set once companion_setup is done (main makes it); requests but /version wait for it
+ready: asyncio.Event | None = None           # set once companion_setup is done (main makes it); requests but /version wait for it
 
 
 def other_hub_answers():
@@ -3589,6 +3761,11 @@ async def main():
         # 3.12.1): a chat page's live feed never ends by itself, so a chat still open in a tab kept the hub (and its
         # port) after OBS had closed.
         server.close()
+        if DEV and DEV.unsaved:                  # a removed device must not be back at the next start
+            try:
+                DEV.save()
+            except OSError as error:
+                log.warning("the paired devices could not be saved: %s", error)
     for t in tasks:
         t.cancel()
 

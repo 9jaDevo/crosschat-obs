@@ -2,7 +2,7 @@
 
 For whoever publishes CrossChat's browser extension. Everything the [developer dashboard](https://chrome.google.com/webstore/devconsole) asks for is here, ready to paste.
 
-**Listing:** item ID `bnjoldkacppoejikoiccgkblbajbenhj`, submitted for review on 8 November 2026, rejected that day for listing platform names in the description (see [Things a reviewer may question](#things-a-reviewer-may-question)), and submitted again the same day with the description below. Version 1.8.0 was approved and is public: https://chromewebstore.google.com/detail/crosschat/bnjoldkacppoejikoiccgkblbajbenhj. Version 1.9.0 was submitted on 11 November 2026; 1.8.0 stays live until it passes.
+**Listing:** https://chromewebstore.google.com/detail/crosschat/bnjoldkacppoejikoiccgkblbajbenhj, item ID `bnjoldkacppoejikoiccgkblbajbenhj`, public since November 2026. The listing shows which version is live. The first submission was rejected for listing platform names in the description: see [Things a reviewer may question](#things-a-reviewer-may-question).
 
 ## Build the upload
 

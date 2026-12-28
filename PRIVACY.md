@@ -1,6 +1,6 @@
 # CrossChat privacy policy
 
-Last updated: 8 November 2026
+Last updated: December 27, 2026
 
 CrossChat is an open-source program that runs on your own computer, and a browser extension that works with it. It has no server of its own, no account, and no analytics or crash reports. The developer never receives your data.
 
@@ -28,7 +28,7 @@ CrossChat is an open-source program that runs on your own computer, and a browse
 
 ## The CrossChat program
 
-Everything it keeps stays on your computer: its settings, your sign-ins (encrypted for your user account) and, if you leave it on, your chat history, which you can delete at any time. It connects only to the services you set up. [SECURITY.md](https://github.com/RandyNorthrup/crosschat-obs/blob/main/SECURITY.md#what-leaves-your-pc) lists every connection it makes and what it sends.
+Everything it keeps stays on your computer: its settings, your sign-ins (encrypted for your user account) and, if you leave it on, your chat history, which you can delete at any time. It connects only to the services you set up and a few named helpers. [SECURITY.md](https://github.com/RandyNorthrup/crosschat-obs/blob/main/SECURITY.md#what-leaves-your-pc) lists every connection it makes and what it sends.
 
 ## Removing your data
 

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Randy Northrup
+// SPDX-License-Identifier: MIT
 // Fills in X's "Create Livestream" form and presses Go Live. (x-chat.js takes over once the livestream runs.)
 //
 // It runs on https://studio.x.com/live only when the address ends in one of these, and only if the CrossChat

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """The demo (hub.py --demo): a made-up live stream on every platform, with nothing leaving this PC."""
 import asyncio
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Randy Northrup
+# SPDX-License-Identifier: MIT
 """Facebook Live (comments from Live Producer, through the extension) and Rumble (its official Live Stream API)."""
 import asyncio
 import json
