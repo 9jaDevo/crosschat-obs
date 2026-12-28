@@ -243,6 +243,8 @@
   "small_tasks_justification": "https://github.com/RandyNorthrup/crosschat-obs/labels/good%20first%20issue",
   "require_2FA_status": "Met",
   "require_2FA_justification": "GitHub requires it of people who contribute code, and it is on for the only account with write access.",
+  "secure_2FA_status": "Met",
+  "secure_2FA_justification": "The only account with write access uses an authenticator app with GitHub.",
   "code_review_standards_status": "Met",
   "code_review_standards_justification": "https://github.com/RandyNorthrup/crosschat-obs/blob/main/CONTRIBUTING.md#what-reviewers-look-at",
   "two_person_review_status": "Unmet",
