@@ -16,6 +16,7 @@ CrossChat has one maintainer, who makes the final decisions. Everything is discu
 
 ## If the maintainer is gone
 
+- Someone the maintainer trusts has the access to go on within a week: answer and close issues, accept changes and make releases. GitHub builds and signs a release by itself, so nothing on the maintainer's own computer is needed.
 - CrossChat runs on your own computer and needs no server of ours, so the copy you have goes on working.
 - All of it is in the public repository under the [MIT license](LICENSE): the source, the tests, the workflows that build the downloads, and this documentation. Anyone may continue it.
-- What can't be handed on that way is the name on the Windows signature, the Chrome Web Store listing and the Twitch and Kick apps that CrossChat signs in with. Your own Twitch or Kick app works in their place (`twitch_client_id` and `kick_client_id` in `config.json`).
+- What the license alone doesn't hand on is the name on the Windows signature, the Chrome Web Store listing and the Twitch and Kick apps that CrossChat signs in with. Your own Twitch or Kick app works in their place (`twitch_client_id` and `kick_client_id` in `config.json`).

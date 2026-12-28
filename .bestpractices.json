@@ -147,6 +147,8 @@
   "code_of_conduct_justification": "https://github.com/RandyNorthrup/crosschat-obs/blob/main/CODE_OF_CONDUCT.md",
   "roles_responsibilities_status": "Met",
   "roles_responsibilities_justification": "https://github.com/RandyNorthrup/crosschat-obs/blob/main/GOVERNANCE.md",
+  "access_continuity_status": "Met",
+  "access_continuity_justification": "Someone the maintainer trusts has the access to answer issues, accept changes and make releases. GitHub builds and signs the releases, so nothing on the maintainer's own computer is needed: https://github.com/RandyNorthrup/crosschat-obs/blob/main/GOVERNANCE.md#if-the-maintainer-is-gone",
   "bus_factor_status": "Unmet",
   "bus_factor_justification": "One person maintains CrossChat, and says so: https://github.com/RandyNorthrup/crosschat-obs/blob/main/GOVERNANCE.md",
   "documentation_roadmap_status": "Met",
