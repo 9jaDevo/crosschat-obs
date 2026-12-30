@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Everforest",
+  "tags": ["dark","coding","dev","forest","green","cozy","nature"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"IBM Plex Mono","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#d3c6aa","name":"platform","background":"#262f35","backgroundOpacity":0.95,"accent":"#a7c080","shadow":0.25,"twitch":"#d699b6","youtube":"#f49597","kick":"#a7c080","x":"#d3c6aa","tiktok":"#e698a8","facebook":"#7fbbb3","instagram":"#d9a0c4","rumble":"#dbbc7f"},
+  "message": {"layout":"card","radius":10,"padding":10,"gap":7,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(167, 192, 128, .24);\n  outline-offset: -1px;\n}\n"
+}

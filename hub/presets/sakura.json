@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Sakura Blossom",
+  "tags": ["light","cozy","pastel","vtuber","kawaii","pink","anime"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Quicksand","size":19,"weight":600,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#3d2230","name":"platform","background":"#fff5f8","backgroundOpacity":0.96,"accent":"#b32d5e","shadow":0.2,"twitch":"#6e38a8","youtube":"#b3263c","kick":"#1e6e42","x":"#3d2230","tiktok":"#ad2458","facebook":"#2652a8","instagram":"#a3246c","rumble":"#426b1c"},
+  "message": {"layout":"card","radius":22,"padding":10,"gap":7,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(145deg, rgba(255, 255, 255, .75), rgba(255, 208, 224, .34));\n  border: 2px solid color-mix(in srgb, var(--cc-p) 28%, #f4c8d8);\n  box-shadow: 0 6px 18px rgba(130, 48, 82, .14), inset 0 1px 0 #ffffff;\n}\n.cc-msg .cc-icon { width: 1.65em; height: 1.65em; padding: .34em; border-radius: 50%; margin-top: calc((var(--cc-line) * 1em - 1.65em) / 2); background: rgba(255, 220, 232, .7); }\n.cc-badge, .cc-first-tag, .cc-vp, .cc-total { border-radius: 999px; }\n.cc-vp { border: 2px solid color-mix(in srgb, var(--cc-p) 40%, #f4c8d8); }\n.cc-msg[data-kind=\"event\"] { border-style: dashed; border-color: #d97598; background-image: linear-gradient(135deg, rgba(255, 206, 224, .55), rgba(255, 240, 246, .6)); }\n"
+}

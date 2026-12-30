@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Catppuccin Latte",
+  "tags": ["light","coding","catppuccin","pastel","dev","cozy"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"JetBrains Mono","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#4c4f69","name":"platform","background":"#eff1f5","backgroundOpacity":0.96,"accent":"#722cd6","shadow":0.2,"twitch":"#6c2bd9","youtube":"#b81d38","kick":"#1c7026","x":"#4c4f69","tiktok":"#b31b52","facebook":"#1b55bd","instagram":"#a31c74","rumble":"#166e64"},
+  "message": {"layout":"card","radius":12,"padding":10,"gap":7,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(114, 44, 214, .2);\n  outline-offset: -1px;\n}\n"
+}

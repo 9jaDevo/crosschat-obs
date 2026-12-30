@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Comic Noir",
+  "tags": ["dark","comic","manga","noir","bubble","gaming"],
+  "font": {"family":"\"Comic Sans MS\", \"Segoe UI\", system-ui, sans-serif","google":"Balsamiq Sans","size":19,"weight":400,"nameWeight":700,"lineHeight":1.3},
+  "colors": {"text":"#f7f6f2","name":"platform","background":"#12131a","backgroundOpacity":0.96,"accent":"#ff5c6c","shadow":0,"twitch":"#c79eff","youtube":"#ff7a7a","kick":"#62f57c","x":"#f7f6f2","tiktok":"#ff7ba0","facebook":"#7bb5ff","instagram":"#ff82c8","rumble":"#a8e65c"},
+  "message": {"layout":"bubble","radius":14,"padding":11,"gap":9,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"pop","animationOut":"fade"},
+  "featured": {"scale":1.5,"animation":"pop"},
+  "viewers": {"layout":"row"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg .cc-main, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  border: 2.5px solid #f7f6f2;\n  box-shadow: 4px 4px 0 var(--cc-p);\n}\n.cc-msg .cc-icon, .cc-msg .cc-tag {\n  border: 2.5px solid #f7f6f2;\n  box-shadow: 3px 3px 0 #07080d;\n}\n.cc-name { text-transform: uppercase; letter-spacing: .04em; }\n.cc-badge { background: var(--cc-accent); color: #0b0f14; border-color: #f7f6f2; border-radius: .3em; }\n.cc-first .cc-main { border-color: var(--cc-accent); box-shadow: 5px 5px 0 var(--cc-accent); }\n.cc-first-tag { border: 1.5px solid #f7f6f2; }\n.cc-msg[data-kind=\"event\"] .cc-main {\n  background: radial-gradient(rgba(18, 19, 26, .09) 1.2px, transparent 1.2px) 0 0 / 7px 7px, #f7f6f2;\n  color: #12131a;\n  border-color: var(--cc-accent);\n  box-shadow: 4px 4px 0 var(--cc-accent);\n}\n.cc-featured {\n  background-image: radial-gradient(rgba(255, 255, 255, .07) 1.2px, transparent 1.2px);\n  background-size: 8px 8px;\n  box-shadow: 6px 6px 0 var(--cc-p);\n}\n.cc-vp { box-shadow: 3px 3px 0 var(--cc-p); }\n.cc-total { background: #f7f6f2; color: #12131a; border-color: #12131a; box-shadow: 3px 3px 0 var(--cc-accent); }\n.cc-alert {\n  background: radial-gradient(rgba(255, 255, 255, .07) 1.3px, transparent 1.3px) 0 0 / 8px 8px, #12131a;\n  border-color: #f7f6f2;\n  box-shadow: 6px 6px 0 var(--cc-accent);\n}\n.cc-alert-icon { border: 2.5px solid #f7f6f2; box-shadow: 2px 2px 0 #07080d; }\n"
+}

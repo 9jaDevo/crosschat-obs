@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Wasteland Pip",
+  "tags": ["dark","retro","gaming","terminal","green","scifi","rpg"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"IBM Plex Mono","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#6eff92","name":"platform","background":"#061409","backgroundOpacity":0.94,"accent":"#9eff6e","shadow":0,"twitch":"#b3ff9c","youtube":"#e6ff80","kick":"#5eff89","x":"#d8ffe0","tiktok":"#c7ff99","facebook":"#80ffd4","instagram":"#b8ffb8","rumble":"#a6ff6e"},
+  "message": {"layout":"card","radius":2,"padding":10,"gap":6,"accentBar":true,"accentWidth":3,"platform":"text","timestamps":true,"emoteSize":26},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "viewers": {"layout":"row","label":"SIGNAL"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: repeating-linear-gradient(180deg, rgba(110, 255, 146, .06) 0 1px, transparent 1px 3px);\n  outline: 1.5px solid rgba(110, 255, 146, .48);\n  outline-offset: -1px;\n}\n.cc-name, .cc-text { text-shadow: 0 0 6px rgba(110, 255, 146, .35); }\n.cc-tag, .cc-badge, .cc-first-tag { border-radius: 2px; text-shadow: none; }\n.cc-time { white-space: nowrap; opacity: .78; }\n"
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Pit Telemetry",
+  "tags": ["dark","racing","gaming","compact","esports","broadcast"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"JetBrains Mono","size":16,"weight":500,"nameWeight":700,"lineHeight":1.3},
+  "colors": {"text":"#f2f4f8","name":"platform","background":"#111318","backgroundOpacity":0.94,"accent":"#ff4757","shadow":0.25,"twitch":"#c49bff","youtube":"#ff8282","kick":"#6af587","x":"#eef2f6","tiktok":"#ff82a8","facebook":"#7db8ff","instagram":"#ff87cc","rumble":"#a9e364"},
+  "message": {"layout":"compact","radius":3,"padding":9,"gap":4,"accentBar":true,"accentWidth":4,"platform":"text","timestamps":true,"emoteSize":22},
+  "chat": {"max":14,"animationIn":"slide","animationOut":"fade"},
+  "featured": {"layout":"banner","scale":1.45,"animation":"slide"},
+  "viewers": {"layout":"row","label":"ON TRACK"},
+  "alerts": {"animation":"slide"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(255, 255, 255, .15);\n  outline-offset: -1px;\n}\n.cc-tag { border-radius: 2px; }\n.cc-time { white-space: nowrap; opacity: .75; }\n"
+}

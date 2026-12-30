@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "label": "High contrast",
+  "tags": ["dark", "accessible", "large", "high-contrast"],
   "font": { "family": "\"Segoe UI\", system-ui, sans-serif", "size": 26, "weight": 600, "nameWeight": 800, "lineHeight": 1.3 },
   "colors": { "text": "#ffffff", "name": "fixed", "nameColor": "#ffd400", "background": "#000000", "backgroundOpacity": 1, "accent": "#ffd400", "shadow": 0,
               "twitch": "#c9a8ff", "youtube": "#ff8a8a", "kick": "#7dff5c", "x": "#ffffff",

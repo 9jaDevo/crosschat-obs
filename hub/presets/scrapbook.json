@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Scrapbook Note",
+  "tags": ["light","cozy","handwritten","paper","art","study"],
+  "font": {"family":"\"Segoe Print\", \"Comic Sans MS\", sans-serif","google":"Shantell Sans","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#26211c","name":"platform","background":"#fffbe8","backgroundOpacity":0.97,"accent":"#b53a2a","shadow":0.25,"twitch":"#663c9e","youtube":"#a8333e","kick":"#246b40","x":"#38332f","tiktok":"#a63052","facebook":"#2b549c","instagram":"#9c3168","rumble":"#42691e"},
+  "message": {"layout":"card","radius":4,"padding":10,"gap":8,"accentBar":true,"accentWidth":4,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.4,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert {\n  background-image: repeating-linear-gradient(180deg, transparent 0 25px, rgba(84, 134, 198, .15) 25px 26px);\n  outline: 1px solid rgba(110, 92, 68, .32);\n  outline-offset: -1px;\n}\n.cc-vp, .cc-total { outline: 1px solid rgba(110, 92, 68, .32); outline-offset: -1px; }\n"
+}

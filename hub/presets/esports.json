@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Esports Broadcast",
+  "tags": ["dark","gaming","esports","fps","broadcast","sharp"],
+  "font": {"family":"\"Segoe UI Variable Display\", \"Segoe UI\", system-ui, sans-serif","google":"Barlow","size":19,"weight":600,"nameWeight":800,"lineHeight":1.3},
+  "colors": {"text":"#f4f7fb","name":"platform","background":"#0e1118","backgroundOpacity":0.94,"accent":"#ff4655","shadow":0.35,"twitch":"#c49bff","youtube":"#ff8282","kick":"#6af587","x":"#eef2f6","tiktok":"#ff82a8","facebook":"#7db8ff","instagram":"#ff87cc","rumble":"#a9e364"},
+  "message": {"layout":"card","radius":2,"padding":10,"gap":6,"accentBar":true,"accentWidth":5,"platform":"icon"},
+  "chat": {"animationIn":"slide","animationOut":"slide"},
+  "featured": {"layout":"banner","scale":1.5,"animation":"slide"},
+  "viewers": {"layout":"row","label":"LIVE"},
+  "alerts": {"animation":"slide"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(135deg, rgba(255, 255, 255, .07), transparent 55%);\n  outline: 1px solid rgba(255, 255, 255, .14);\n  outline-offset: -1px;\n}\n.cc-name, .cc-total small { text-transform: uppercase; letter-spacing: .05em; }\n.cc-badge, .cc-first-tag { border-radius: 2px; }\n"
+}

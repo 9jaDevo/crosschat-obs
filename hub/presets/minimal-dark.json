@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "label": "Ink Outline",
+  "tags": ["light","transparent","outline","minimal","gameplay"],
+  "font": {"family":"\"Segoe UI Variable Display\", \"Segoe UI\", system-ui, sans-serif","size":22,"weight":700,"nameWeight":800,"lineHeight":1.3},
+  "colors": {"text":"#0d1117","name":"platform","background":"#ffffff","backgroundOpacity":0,"accent":"#b81d24","outline":"#ffffff","outlineWidth":3,"shadow":0,"twitch":"#6422cc","youtube":"#b81818","kick":"#0e6624","x":"#141418","tiktok":"#b30e36","facebook":"#1846c4","instagram":"#a30f5c","rumble":"#335c0c"},
+  "message": {"layout":"line","gap":6,"accentBar":false,"platform":"icon","emoteSize":30},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.6,"animation":"fade"},
+  "alerts": {"animation":"slide"}
+}

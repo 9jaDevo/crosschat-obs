@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Y2K Chrome",
+  "tags": ["light","y2k","retro","metallic","cyber","pop"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Space Grotesk","size":19,"weight":500,"nameWeight":700,"lineHeight":1.3},
+  "colors": {"text":"#101424","name":"platform","background":"#edf2fa","backgroundOpacity":0.96,"accent":"#b8106e","shadow":0.25,"twitch":"#5f32b8","youtube":"#b52232","kick":"#136b3b","x":"#1d2430","tiktok":"#ad1b48","facebook":"#184db5","instagram":"#9e1c68","rumble":"#376614"},
+  "message": {"layout":"card","radius":14,"padding":10,"gap":8,"accentBar":false,"platform":"text","emoteSize":26},
+  "chat": {"animationIn":"slide","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"pop"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(160deg, rgba(255, 255, 255, .9) 0%, rgba(206, 218, 238, .5) 48%, rgba(240, 246, 255, .85) 52%, rgba(186, 200, 224, .45) 100%);\n  border: 2px solid #2a3454;\n  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 #9aa8c4, 3px 3px 0 rgba(22, 32, 68, .55);\n}\n.cc-name { letter-spacing: .03em; }\n.cc-tag { border-radius: 999px; border: 1px solid #101424; }\n.cc-vp { border-bottom: 3px solid var(--cc-p); }\n"
+}

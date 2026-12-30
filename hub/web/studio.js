@@ -38,7 +38,10 @@
 
   // Every control, by section. path = where it lives in the theme.
   const SECTIONS = [
-    { title: 'Name', open: true, fields: [{ path: 'label', type: 'text', label: 'Display name', help: 'Shown in theme lists.' }] },
+    { title: 'Name', open: true, fields: [
+      { path: 'label', type: 'text', label: 'Display name', help: 'Shown in theme lists.' },
+      { path: 'author', type: 'text', label: 'Author (optional)', placeholder: 'e.g. your name or @handle', help: 'Shown in the theme list and kept when exported.' },
+    ] },
     { title: 'Text', open: true, fields: [
       { path: 'font.family', type: 'font', label: 'Font' },
       { path: 'font.google', type: 'text', label: 'Google Font (optional)', placeholder: 'e.g. Inter, Outfit, Nunito', help: 'Loaded from fonts.google.com when the overlay is shown. Leave empty to use the font above.' },
@@ -116,7 +119,7 @@
   ];
 
   let list = { default: 'classic', themes: [] }, current = { name: null, builtin: false }, work = T.merge({}), saved = JSON.stringify(work);
-  let dirty = false, pushTimer = 0, backUrl = '', logoKey = 'all';
+  let dirty = false, pushTimer = 0, backUrl = '', logoKey = 'all', query = '', filter = 'all';
   const frames = {};
 
   // ---- small helpers ------------------------------------------------------------------------------------------
@@ -425,14 +428,30 @@
   }
 
   // ---- the theme list -----------------------------------------------------------------------------------------
+  function renderList() {
+    const ul = $('themes'), total = list.themes.length;
+    const shown = list.themes.filter((t) => T.matchesTheme(t, query, filter));
+    $('theme-count').textContent = shown.length === total ? String(total) : shown.length + ' / ' + total;
+    $('theme-filters').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+    if (!shown.length) {
+      ul.replaceChildren(el('li', { class: 'empty' },
+        el('span', { text: query.trim() ? 'No themes match “' + query.trim() + '”.' : 'No themes in this view.' }),
+        el('button', { class: 'btn small', type: 'button', text: 'Show all', onclick: () => { query = ''; filter = 'all'; $('theme-search').value = ''; renderList(); } })));
+      return;
+    }
+    ul.replaceChildren(...shown.map((t) => {
+      const meta = [t.builtin ? 'built-in' : t.name, t.name === list.default ? 'default' : ''].filter(Boolean).join(' · ');
+      const kids = [el('span', { class: 'label', text: t.label || t.name })];
+      if (t.author) kids.push(el('span', { class: 'author', text: 'by ' + t.author }));
+      kids.push(el('span', { class: 'meta', text: meta }));
+      return el('li', {}, el('button', { type: 'button', 'aria-current': String(t.name === current.name), 'data-name': t.name, onclick: () => choose(t.name) }, ...kids));
+    }));
+    buttons();
+  }
+
   async function refresh(select) {
     try { list = await call('/themes'); } catch (e) { say('Could not load themes: ' + e.message, 'bad'); }
-    const ul = $('themes');
-    ul.replaceChildren(...list.themes.map((t) => {
-      const meta = [t.builtin ? 'built-in' : t.name, t.name === list.default ? 'default' : ''].filter(Boolean).join(' · ');
-      return el('li', {}, el('button', { type: 'button', 'aria-current': String(t.name === current.name), 'data-name': t.name, onclick: () => choose(t.name) },
-        el('span', { class: 'label', text: t.label || t.name }), el('span', { class: 'meta', text: meta })));
-    }));
+    renderList();
     if (select) await choose(select, true);
     buttons();
   }
@@ -469,6 +488,8 @@
     if (!answer.ok) throw new Error(answer.why || 'not saved');
     work = theme; current = { name, builtin: false }; saved = JSON.stringify(work);
     setDirty(false);
+    if (filter !== 'all' && filter !== 'mine') filter = 'all';
+    if (query) { query = ''; $('theme-search').value = ''; }
     await refresh();
     fill();
     say('Saved “' + label + '”. Sources using ?theme=' + name + ' update now.', 'ok');
@@ -496,6 +517,14 @@
 
   // ---- buttons --------------------------------------------------------------------------------------------------
   function wire() {
+    $('theme-search').addEventListener('input', (e) => { query = e.target.value; renderList(); });
+    $('theme-search').addEventListener('keydown', (e) => { if (e.key === 'Escape' && query) { e.preventDefault(); query = ''; e.target.value = ''; renderList(); } });
+    $('theme-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-filter]');
+      if (!btn) return;
+      filter = btn.dataset.filter;
+      renderList();
+    });
     $('save').onclick = () => (current.builtin || !current.name ? saveAs() : save(current.name, work.label).catch((e) => say(e.message, 'bad')));
     $('save-as').onclick = saveAs;
     $('revert').onclick = async () => { if (current.name && (await ask('Revert?', 'Go back to the saved “' + work.label + '”.', 'Revert'))) choose(current.name, true); };

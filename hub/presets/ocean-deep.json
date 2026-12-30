@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Deep Ocean",
+  "tags": ["dark","nature","ocean","blue","teal","cozy","calm"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Outfit","size":19,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#e8fbff","name":"platform","background":"#071d29","backgroundOpacity":0.93,"accent":"#4ce8d6","shadow":0.3,"twitch":"#c49bff","youtube":"#ff8282","kick":"#6af587","x":"#eef2f6","tiktok":"#ff82a8","facebook":"#7db8ff","instagram":"#ff87cc","rumble":"#a9e364"},
+  "message": {"layout":"card","radius":16,"padding":11,"gap":8,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(145deg, rgba(76, 232, 214, .14), rgba(6, 28, 42, .1));\n  outline: 1px solid rgba(76, 232, 214, .32);\n  outline-offset: -1px;\n}\n"
+}

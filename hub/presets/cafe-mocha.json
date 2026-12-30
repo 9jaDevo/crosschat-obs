@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Coffee Shop",
+  "tags": ["dark","cozy","warm","study","lofi","brown"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Nunito","size":19,"weight":600,"nameWeight":800,"lineHeight":1.35},
+  "colors": {"text":"#f6ecde","name":"platform","background":"#211712","backgroundOpacity":0.95,"accent":"#e8a864","shadow":0.3,"twitch":"#d4a8ff","youtube":"#ff8e72","kick":"#8df06e","x":"#ffe8be","tiktok":"#ff8ba7","facebook":"#8cc4ff","instagram":"#ff96d1","rumble":"#b8e36b"},
+  "message": {"layout":"card","radius":16,"padding":11,"gap":7,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(160deg, rgba(232, 168, 100, .09), rgba(20, 12, 8, .15));\n  outline: 1px solid rgba(232, 168, 100, .24);\n  outline-offset: -1px;\n}\n"
+}

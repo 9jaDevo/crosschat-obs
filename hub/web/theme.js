@@ -29,6 +29,8 @@
   const DEFAULTS = {
     schema: SCHEMA,
     label: 'Untitled',
+    author: '',
+    tags: [],
     font: { family: SANS, google: '', size: 20, weight: 500, nameWeight: 700, lineHeight: 1.35 },
     colors: {
       text: '#f3eee6',
@@ -132,7 +134,7 @@
 
   // Free text: longest allowed, and the characters allowed where it matters.
   const TEXTS = {
-    label: [60], 'font.family': [200, /^[A-Za-z0-9 ,"'-]+$/], 'font.google': [40, /^[A-Za-z0-9 ]*$/],
+    label: [60], author: [60], 'font.family': [200, /^[A-Za-z0-9 ,"'-]+$/], 'font.google': [40, /^[A-Za-z0-9 ]*$/],
     'viewers.label': [40], css: [20000],
   };
   LOGO_KEYS.forEach((k) => { TEXTS['names.' + k] = [24]; });
@@ -166,6 +168,36 @@
     return unique.length === 0 || unique.length === PLATFORMS.length ? 'all' : unique;
   }
 
+  const TAG_MOST = 8;
+  const TAG_LEN = 24;
+
+  function cleanTags(value, issues) {
+    if (!Array.isArray(value)) { issues.push('tags: not a list of tags'); return []; }
+    const out = [];
+    for (const raw of value) {
+      if (typeof raw !== 'string') { issues.push('tags: entry is not text'); continue; }
+      const t = raw.trim().toLowerCase().replace(/[^a-z0-9 -]+/g, '').replace(/\s+/g, ' ').slice(0, TAG_LEN);
+      if (t !== raw) issues.push('tags: adjusted "' + String(raw).slice(0, 24) + '"');
+      if (t && !out.includes(t) && out.length < TAG_MOST) out.push(t);
+    }
+    if (value.length > TAG_MOST) issues.push('tags: kept first ' + TAG_MOST);
+    return out;
+  }
+
+  // Does a theme list entry match a search query and quick filter ("all", "dark", "light", "mine")?
+  function matchesTheme(entry, query, filter) {
+    if (!entry || typeof entry !== 'object') return false;
+    const f = String(filter || 'all').toLowerCase();
+    const tags = Array.isArray(entry.tags) ? entry.tags.map((t) => String(t).toLowerCase()) : [];
+    if (f === 'mine' && entry.builtin) return false;
+    if ((f === 'dark' || f === 'light') && !tags.includes(f)) return false;
+    const words = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const hay = [entry.label, entry.name, entry.author, entry.builtin ? 'built-in builtin' : 'mine custom', ...tags]
+      .filter(Boolean).join(' ').toLowerCase();
+    return words.every((w) => hay.includes(w));
+  }
+
   // A logo as a theme file may hold it, or null. Only small pictures of these types: never SVG (which can carry
   // scripts) and never an address (which would tell another server the streamer's IP each time the overlay loads).
   function logo(value) {
@@ -182,6 +214,7 @@
       if (!(key in base)) { issues.push(at + ': unknown key, ignored'); continue; }
       const want = base[key], value = input[key];
       if (at === 'chat.platforms') { out[key] = platforms(value); continue; }
+      if (at === 'tags') { out[key] = cleanTags(value, issues); continue; }
       if (at === 'schema') continue;
       if (path === 'logos') {
         const picture = logo(value);
@@ -480,7 +513,7 @@
   return {
     SCHEMA, PLATFORMS, ALERTS, QUIET_ALERTS, DEFAULTS, RANGES, ENUMS, TEXTS, LOGO_KEYS, BUBBLE, NO_NAME, LOGO_MOST, THEME_MOST,
     logoFor, platformName, platformTag, shrinkLogo, logoBox,
-    merge, problems, validName, slug, color, platforms, wanted, shows, emotePieces, fillParts,
+    merge, problems, validName, slug, color, platforms, wanted, shows, emotePieces, fillParts, matchesTheme,
     alertKind, alertParts, alertLine,
     luminance, contrast, readable, ink, nameColor, lightSurface, cssVars, switches, apply, clone,
   };

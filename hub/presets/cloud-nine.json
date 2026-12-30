@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Cloud Nine",
+  "tags": ["light","cozy","pastel","blue","bubble","vtuber","airy"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Fredoka","size":19,"weight":400,"nameWeight":600,"lineHeight":1.35},
+  "colors": {"text":"#162942","name":"platform","background":"#eef7ff","backgroundOpacity":0.96,"accent":"#1d5eb5","shadow":0.2,"twitch":"#5f32b8","youtube":"#b52232","kick":"#136b3b","x":"#1d2430","tiktok":"#ad1b48","facebook":"#184db5","instagram":"#9e1c68","rumble":"#376614"},
+  "message": {"layout":"bubble","radius":22,"padding":11,"gap":9,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"pop","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"pop"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg .cc-main, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(160deg, #ffffff, rgba(214, 236, 255, .55));\n  border: 2px solid #b5d6f5;\n  box-shadow: 0 6px 16px rgba(24, 72, 128, .14), inset 0 1px 0 #ffffff;\n}\n.cc-badge, .cc-first-tag, .cc-vp, .cc-total { border-radius: 999px; }\n.cc-vp { border: 2px solid color-mix(in srgb, var(--cc-p) 44%, #b5d6f5); }\n"
+}

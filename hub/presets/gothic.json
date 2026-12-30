@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Gothic Velvet",
+  "tags": ["dark","gothic","horror","vampire","fantasy","serif","souls"],
+  "font": {"family":"Georgia, Cambria, serif","google":"Lora","size":19,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#f4ebe8","name":"platform","background":"#14090e","backgroundOpacity":0.95,"accent":"#f26b7a","shadow":0.35,"twitch":"#d4a8ff","youtube":"#ff8e72","kick":"#8df06e","x":"#ffe8be","tiktok":"#ff8ba7","facebook":"#8cc4ff","instagram":"#ff96d1","rumble":"#b8e36b"},
+  "message": {"layout":"card","radius":3,"padding":11,"gap":8,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(160deg, rgba(180, 32, 54, .14), rgba(14, 6, 10, .25));\n  outline: 1px solid rgba(242, 107, 122, .4);\n  outline-offset: -1px;\n}\n.cc-name { letter-spacing: .03em; }\n"
+}

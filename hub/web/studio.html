@@ -53,15 +53,27 @@
 
   /* three columns: themes, settings, preview */
   .studio { display: grid; grid-template-columns: 250px minmax(340px, 410px) 1fr; min-height: 0; }
-  #library, #controls { border-right: 1px solid var(--line); overflow: auto; min-height: 0; }
-  #library { padding: 14px; background: var(--panel); display: flex; flex-direction: column; gap: 12px; }
+  #library, #controls { border-right: 1px solid var(--line); min-height: 0; }
+  #controls { overflow: auto; }
+  #library { padding: 14px; background: var(--panel); display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .lib-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  #theme-count { font: 500 11.5px var(--mono); color: var(--muted); }
+  #theme-search { width: 100%; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); font-size: 13px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .filters button { flex: 1 1 auto; padding: 4px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--raised); cursor: pointer; font-size: 12px; color: var(--muted); }
+  .filters button:hover { border-color: var(--accent); color: var(--text); }
+  .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
   h2 { margin: 0; font: 700 12px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  #themes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  #themes { list-style: none; margin: 0; padding: 0 2px 0 0; display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-height: 0; overflow: auto; }
+  #themes .empty { padding: 14px 8px; text-align: center; color: var(--muted); font-size: 13px; display: grid; gap: 8px; justify-items: center; }
+  #themes .empty .btn { width: auto; align-items: center; text-align: center; padding: 5px 12px; border: 1px solid var(--line); background: var(--raised); }
+  #themes .empty .btn:hover { border-color: var(--accent); }
   #themes button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 8px 10px; border-radius: 8px;
                    border: 1px solid transparent; background: none; cursor: pointer; }
   #themes button:hover { background: var(--raised); }
   #themes button[aria-current="true"] { background: var(--raised); border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
   #themes .label { font-weight: 600; }
+  #themes .author { font-size: 12px; color: var(--muted); }
   #themes .meta { font: 400 11.5px var(--mono); color: var(--muted); }
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
@@ -139,8 +151,10 @@
   @media (max-width: 1280px) {
     .studio { grid-template-columns: minmax(330px, 380px) 1fr; grid-template-rows: auto 1fr; }
     #library { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; align-items: center; overflow: visible; }
-    #library h2 { width: 100%; }
-    #themes { flex-direction: row; flex-wrap: wrap; flex: 1 1 400px; }
+    .lib-head { width: 100%; }
+    #theme-search { width: 220px; }
+    .filters { flex: 0 0 auto; }
+    #themes { flex-direction: row; flex-wrap: wrap; flex: 1 1 100%; max-height: 170px; }
     #themes button { width: auto; }
     .actions { grid-template-columns: repeat(6, auto); }
   }
@@ -160,7 +174,14 @@
 
 <div class="studio">
   <nav id="library" aria-label="Themes">
-    <h2 id="themes-title">Themes</h2>
+    <div class="lib-head"><h2 id="themes-title">Themes</h2><span id="theme-count" aria-live="polite"></span></div>
+    <input id="theme-search" type="search" placeholder="Search themes, style, author…" aria-label="Search themes" autocomplete="off">
+    <div class="filters" id="theme-filters" role="group" aria-label="Filter themes">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="dark" aria-pressed="false">Dark</button>
+      <button type="button" data-filter="light" aria-pressed="false">Light</button>
+      <button type="button" data-filter="mine" aria-pressed="false">Mine</button>
+    </div>
     <ul id="themes" aria-labelledby="themes-title"></ul>
     <div class="actions">
       <button class="btn small" id="new" type="button">New</button>

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Catppuccin Mocha",
+  "tags": ["dark","coding","catppuccin","pastel","dev","cozy"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"JetBrains Mono","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#cdd6f4","name":"platform","background":"#1e1e2e","backgroundOpacity":0.95,"accent":"#cba6f7","shadow":0.25,"twitch":"#cba6f7","youtube":"#f38ba8","kick":"#a6e3a1","x":"#cdd6f4","tiktok":"#f5c2e7","facebook":"#89b4fa","instagram":"#eba0ac","rumble":"#94e2d5"},
+  "message": {"layout":"card","radius":12,"padding":10,"gap":7,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(203, 166, 247, .22);\n  outline-offset: -1px;\n}\n"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Kanagawa Wave",
+  "tags": ["dark","coding","dev","japanese","warm","ink"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"JetBrains Mono","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#dcd7ba","name":"platform","background":"#1f1f28","backgroundOpacity":0.95,"accent":"#dca561","shadow":0.25,"twitch":"#b39ef0","youtube":"#e8797e","kick":"#98bb6c","x":"#dcd7ba","tiktok":"#f08db4","facebook":"#7fb4ca","instagram":"#d28cc4","rumble":"#a3c977"},
+  "message": {"layout":"card","radius":8,"padding":10,"gap":7,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(220, 165, 97, .24);\n  outline-offset: -1px;\n}\n"
+}

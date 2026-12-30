@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "label": "Pixel RPG",
+  "tags": ["dark", "pixel", "rpg", "retro", "gaming", "snes"],
+  "font": { "family": "\"Cascadia Mono\", Consolas, monospace", "google": "Jersey 15", "size": 24, "weight": 400, "nameWeight": 400, "lineHeight": 1.25 },
+  "colors": { "text": "#f8faff", "name": "platform", "background": "#152058", "backgroundOpacity": 0.96, "accent": "#ffd84d", "shadow": 0,
+              "twitch": "#d4b3ff", "youtube": "#ff8a8a", "kick": "#73ff7a", "x": "#f0f4ff",
+              "tiktok": "#ff8cb8", "facebook": "#8ac8ff", "instagram": "#ff96dc", "rumble": "#b6f26b" },
+  "message": { "layout": "card", "radius": 0, "padding": 10, "gap": 8, "accentBar": false, "platform": "icon" },
+  "chat": { "animationIn": "pop", "animationOut": "fade" },
+  "featured": { "scale": 1.45, "animation": "pop" },
+  "viewers": { "layout": "row" },
+  "alerts": { "animation": "pop" },
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(180deg, rgba(46, 72, 184, .45), rgba(8, 12, 44, .58));\n  border: 2px solid #080b20;\n  box-shadow: inset 0 0 0 2px #e8f0ff, inset 0 0 0 4px #080b20, 4px 4px 0 #080b20;\n  text-shadow: 2px 2px 0 #080b20;\n}\n.cc-msg, .cc-featured { padding-left: calc(var(--cc-pad) + 4px); padding-right: calc(var(--cc-pad) + 4px); }\n.cc-name { letter-spacing: .02em; }\n.cc-vp, .cc-total { padding: .35em .78em; }\n.cc-vp { box-shadow: inset 0 0 0 2px #e8f0ff, inset 0 -5px 0 var(--cc-p), inset 0 0 0 4px #080b20, 3px 3px 0 #080b20; }\n.cc-msg.cc-first, .cc-msg[data-kind=\"event\"] {\n  box-shadow: inset 0 0 0 2px var(--cc-accent), inset 0 0 0 4px #080b20, 4px 4px 0 #080b20;\n}\n.cc-badge, .cc-first-tag, .cc-tag, .cc-live, .cc-alert-icon { border-radius: 0; }\n.cc-first-tag, .cc-tag { text-shadow: none; }\n.cc-alert {\n  padding: 1em 1.25em 1.15em 1.05em;\n  box-shadow: inset 0 0 0 2px var(--cc-accent), inset 0 0 0 4px #080b20, 6px 6px 0 #080b20;\n}\n.cc-alert-icon { border: 2px solid #080b20; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), 2px 2px 0 #080b20; }\n"
+}

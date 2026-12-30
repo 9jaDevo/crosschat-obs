@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Gruvbox Dark",
+  "tags": ["dark","coding","gruvbox","dev","warm","retro","terminal"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"IBM Plex Mono","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#ebdbb2","name":"platform","background":"#282828","backgroundOpacity":0.95,"accent":"#fabd2f","shadow":0.25,"twitch":"#d3869b","youtube":"#fb7366","kick":"#b8bb26","x":"#ebdbb2","tiktok":"#f28fad","facebook":"#83a598","instagram":"#e698b0","rumble":"#8ec07c"},
+  "message": {"layout":"card","radius":6,"padding":10,"gap":7,"accentBar":true,"accentWidth":4,"platform":"text"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(235, 219, 178, .2);\n  outline-offset: -1px;\n}\n"
+}

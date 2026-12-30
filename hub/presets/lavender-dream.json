@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Lavender Dream",
+  "tags": ["light","cozy","pastel","vtuber","purple","dreamy"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Quicksand","size":19,"weight":600,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#2b2040","name":"platform","background":"#f5f0fc","backgroundOpacity":0.96,"accent":"#6b38b0","shadow":0.2,"twitch":"#5e2fa8","youtube":"#ad293d","kick":"#1c6b42","x":"#2b2040","tiktok":"#a62658","facebook":"#244ea8","instagram":"#96266c","rumble":"#3f691a"},
+  "message": {"layout":"card","radius":20,"padding":10,"gap":7,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(145deg, rgba(255, 255, 255, .75), rgba(220, 206, 250, .35));\n  border: 2px solid color-mix(in srgb, var(--cc-p) 30%, #d7c7f2);\n  box-shadow: 0 6px 18px rgba(72, 46, 128, .14), inset 0 1px 0 #ffffff;\n}\n.cc-badge, .cc-first-tag, .cc-vp, .cc-total { border-radius: 999px; }\n.cc-vp { border: 2px solid color-mix(in srgb, var(--cc-p) 44%, #d7c7f2); }\n.cc-msg[data-kind=\"event\"] { border-style: dashed; border-color: #8f63cc; background-image: linear-gradient(135deg, rgba(224, 208, 255, .55), rgba(250, 224, 240, .5)); }\n"
+}

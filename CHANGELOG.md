@@ -4,6 +4,14 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **Theme Studio search and filters:** search themes by name, style tag or author, and filter by **All**, **Dark**, **Light** or **Mine**.
+- **Theme author attribution:** themes can now name an `author` (shown in the Theme Studio list and preserved when exported).
+- **58 new built-in themes (66 total):**
+  - **Retro Terminal** — deep forest-charcoal cards, pale phosphor text, amber accents, timestamps and a system monospace stack. Thanks to [@surya57596](https://github.com/surya57596) ([#14](https://github.com/RandyNorthrup/crosschat-obs/pull/14)).
+  - **Variations and popular stream styles:** Amber CRT, Comic Book, Comic Noir, Cozy Pastel, Cozy Midnight, Pixel RPG, Pixel Parchment, plus 50 curated additions spanning retro OS and Y2K (Retro 95, Platinum 99, Frutiger Aero, Y2K Chrome, Vaporwave 84, VHS Tape, Pocket DMG), cozy and VTuber (Sakura Blossom, Matcha Latte, Strawberry Milk, Lavender Dream, Coffee Shop, Honeycomb, Scrapbook Note, Cloud Nine), gaming and sci-fi HUDs (Esports Broadcast, Tactical FPS, Cyberpunk, Sci-Fi Visor, Wasteland Pip, Pit Telemetry, Arcade Cabinet, Synthwave Outrun), fantasy and gothic (Celestial Tarot, Gothic Velvet, Dark Academia, Pastel Goth, Midnight Horror, Arcane Grimoire, Royal Velvet), developer palettes (Catppuccin Mocha & Latte, Dracula, Nord Frost, Gruvbox Dark, Tokyo Night, Rosé Pine, Kanagawa Wave, Everforest), modern chat and broadcast (Chat App, Chat Dark, Live Broadcast, Frost Light, Ink Outline, Bento Clean), and editorial/accessibility looks (Art Deco Gold, Bauhaus Pop, Broadsheet, Deep Ocean, Easy Read).
+
 ## [1.10.0] - 2026-12-27
 
 A security release: please update. It closes what a second look found after 1.9.3, and makes CrossChat easier to read, to update and to check.

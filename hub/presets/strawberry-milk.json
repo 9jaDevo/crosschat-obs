@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Strawberry Milk",
+  "tags": ["light","cozy","kawaii","vtuber","bubble","pink","cute"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Fredoka","size":19,"weight":400,"nameWeight":600,"lineHeight":1.35},
+  "colors": {"text":"#421e2b","name":"platform","background":"#fff0f5","backgroundOpacity":0.97,"accent":"#b82552","shadow":0.2,"twitch":"#6a35a8","youtube":"#b32436","kick":"#1b6b3e","x":"#421e2b","tiktok":"#ad2050","facebook":"#2250a6","instagram":"#9e2064","rumble":"#3e6918"},
+  "message": {"layout":"bubble","radius":22,"padding":11,"gap":9,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"pop","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"pop"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg .cc-main, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  border: 2px solid #f0adc4;\n  box-shadow: 0 5px 14px rgba(168, 52, 92, .16), inset 0 1px 0 #ffffff;\n}\n.cc-msg .cc-icon { border: 2px solid #ffffff; }\n.cc-badge, .cc-first-tag, .cc-vp, .cc-total { border-radius: 999px; }\n.cc-vp { border: 2px solid color-mix(in srgb, var(--cc-p) 44%, #f0adc4); }\n.cc-msg[data-kind=\"event\"] .cc-main { background: #b82552; color: #ffffff; border-color: #8f183d; }\n"
+}

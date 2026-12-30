@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Bauhaus Pop",
+  "tags": ["light","art","bauhaus","brutalist","modern","bold"],
+  "font": {"family":"\"Segoe UI Variable Display\", \"Segoe UI\", system-ui, sans-serif","google":"Space Grotesk","size":19,"weight":500,"nameWeight":700,"lineHeight":1.3},
+  "colors": {"text":"#121212","name":"platform","background":"#f8f5ec","backgroundOpacity":0.98,"accent":"#c92020","shadow":0,"twitch":"#6422cc","youtube":"#b81818","kick":"#0e6624","x":"#141418","tiktok":"#b30e36","facebook":"#1846c4","instagram":"#a30f5c","rumble":"#335c0c"},
+  "message": {"layout":"card","radius":0,"padding":10,"gap":8,"accentBar":true,"accentWidth":8,"platform":"text"},
+  "chat": {"animationIn":"slide","animationOut":"none"},
+  "featured": {"layout":"banner","scale":1.45,"animation":"slide"},
+  "alerts": {"animation":"slide"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 2px solid #121212;\n  outline-offset: -2px;\n  box-shadow: 4px 4px 0 #121212;\n}\n.cc-tag, .cc-badge, .cc-first-tag, .cc-live, .cc-alert-icon { border-radius: 0; }\n.cc-total { background: #ffd426; color: #121212; }\n.cc-msg[data-kind=\"event\"] { background: #ffd426; color: #121212; }\n.cc-msg[data-kind=\"event\"] .cc-text { color: #121212; }\n"
+}

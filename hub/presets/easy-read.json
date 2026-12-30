@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Easy Read",
+  "tags": ["light","accessible","dyslexia","large","clean","calm"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Lexend","size":22,"weight":500,"nameWeight":700,"lineHeight":1.5},
+  "colors": {"text":"#181c24","name":"platform","background":"#faf5e8","backgroundOpacity":0.98,"accent":"#1253a8","shadow":0.15,"twitch":"#5f32b8","youtube":"#b52232","kick":"#136b3b","x":"#1d2430","tiktok":"#ad1b48","facebook":"#184db5","instagram":"#9e1c68","rumble":"#376614"},
+  "message": {"layout":"card","radius":12,"padding":13,"gap":10,"accentBar":true,"accentWidth":5,"platform":"text","emoteSize":30},
+  "chat": {"max":7,"animationIn":"none","animationOut":"none"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1.5px solid rgba(24, 28, 36, .24);\n  outline-offset: -1.5px;\n}\n.cc-text { letter-spacing: .015em; }\n"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Nord Frost",
+  "tags": ["dark","coding","nord","dev","minimal","arctic","clean"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Inter","size":19,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#eceff4","name":"platform","background":"#2e3440","backgroundOpacity":0.95,"accent":"#88c0d0","shadow":0.25,"twitch":"#c9a6e8","youtube":"#f79ea8","kick":"#a3be8c","x":"#eceff4","tiktok":"#ebb0c8","facebook":"#88c0d0","instagram":"#e0a6d0","rumble":"#b5d696"},
+  "message": {"layout":"card","radius":10,"padding":11,"gap":7,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(136, 192, 208, .24);\n  outline-offset: -1px;\n}\n"
+}

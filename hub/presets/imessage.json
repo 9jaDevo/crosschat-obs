@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Chat App",
+  "tags": ["light","bubble","clean","modern","minimal","sms"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Inter","size":19,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#14171f","name":"platform","background":"#f2f4f8","backgroundOpacity":0.97,"accent":"#0856c4","shadow":0.2,"twitch":"#5f32b8","youtube":"#b52232","kick":"#136b3b","x":"#1d2430","tiktok":"#ad1b48","facebook":"#184db5","instagram":"#9e1c68","rumble":"#376614"},
+  "message": {"layout":"bubble","radius":20,"padding":11,"gap":8,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"pop","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"pop"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg .cc-main, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  border: 1px solid rgba(20, 23, 31, .1);\n}\n.cc-vp, .cc-total { border-radius: 999px; }\n.cc-vp { border-bottom: 3px solid var(--cc-p); }\n"
+}

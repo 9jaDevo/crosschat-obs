@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Retro Terminal",
+  "author": "Surya (@surya57596)",
+  "tags": ["dark","retro","terminal","crt","coding","green"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","size":18,"weight":400,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#d8f5dc","name":"platform","background":"#0b1410","backgroundOpacity":0.92,"accent":"#e8a849","shadow":0.25,"twitch":"#c49bff","youtube":"#ff8585","kick":"#6ef78c","x":"#e2ebe4","tiktok":"#ff85a1","facebook":"#7eb8ff","instagram":"#ff85c8","rumble":"#a8e063"},
+  "message": {"layout":"card","radius":4,"padding":11,"gap":6,"accentBar":true,"accentWidth":3,"platform":"text","emoteSize":26,"timestamps":true},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid color-mix(in srgb, var(--cc-text) 22%, transparent);\n  outline-offset: -1px;\n}\n.cc-time { white-space: nowrap; }\n"
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Midnight Horror",
+  "tags": ["dark","horror","typewriter","spooky","gaming","red"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"Courier Prime","size":18,"weight":400,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#e8e4e0","name":"platform","background":"#0b090a","backgroundOpacity":0.95,"accent":"#ff5260","shadow":0.35,"twitch":"#c49bff","youtube":"#ff8282","kick":"#6af587","x":"#eef2f6","tiktok":"#ff82a8","facebook":"#7db8ff","instagram":"#ff87cc","rumble":"#a9e364"},
+  "message": {"layout":"card","radius":0,"padding":10,"gap":7,"accentBar":true,"accentWidth":4,"platform":"text","timestamps":true,"emoteSize":24},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "viewers": {"layout":"row","label":"watching"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(90deg, rgba(255, 50, 66, .12), transparent 48%);\n  outline: 1px solid rgba(255, 82, 96, .3);\n  outline-offset: -1px;\n}\n.cc-tag, .cc-badge, .cc-first-tag, .cc-alert-icon { border-radius: 0; }\n.cc-time { white-space: nowrap; opacity: .75; }\n"
+}

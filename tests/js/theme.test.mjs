@@ -63,7 +63,28 @@ test('free text is limited and font names are sanitised', () => {
   assert.equal(T.merge({ font: { family: '"My Font", sans-serif' } }).font.family, '"My Font", sans-serif');
   assert.equal(T.merge({ font: { family: 'x; background: url(evil)' } }).font.family, T.DEFAULTS.font.family);
   assert.equal(T.merge({ label: 'x'.repeat(100) }).label.length, 60);
+  assert.equal(T.merge({ author: 'Surya (@surya57596)' }).author, 'Surya (@surya57596)');
+  assert.equal(T.merge({ author: 'a'.repeat(100) }).author.length, 60);
+  assert.match(T.problems({ author: 42 })[0], /author: not text/);
+  assert.deepEqual(T.merge({ tags: ['Dark', 'cozy', 'cozy', 'vtuber!'] }).tags, ['dark', 'cozy', 'vtuber']);
+  assert.equal(T.merge({ tags: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] }).tags.length, 8);
+  assert.match(T.problems({ tags: 'dark' })[0], /tags: not a list/);
   assert.equal(T.merge({ css: '.cc-name { color: red; }' }).css, '.cc-name { color: red; }');
+});
+
+test('theme search matches names, slugs, authors, tags and quick filters', () => {
+  const retro = { name: 'retro-terminal', label: 'Retro Terminal', author: 'Surya (@surya57596)', builtin: true, tags: ['dark', 'retro', 'terminal'] };
+  const cozy = { name: 'cozy', label: 'Cozy Pastel', builtin: true, tags: ['light', 'cozy', 'pastel', 'vtuber'] };
+  const custom = { name: 'my-look', label: 'My Stream', author: 'Alex', builtin: false, tags: ['dark'] };
+  assert.equal(T.matchesTheme(retro, '', 'all'), true);
+  assert.equal(T.matchesTheme(retro, 'surya', 'all'), true);
+  assert.equal(T.matchesTheme(retro, 'dark terminal', 'dark'), true);
+  assert.equal(T.matchesTheme(retro, 'terminal', 'light'), false);
+  assert.equal(T.matchesTheme(cozy, 'vtuber', 'light'), true);
+  assert.equal(T.matchesTheme(cozy, 'cozy', 'mine'), false);
+  assert.equal(T.matchesTheme(custom, 'alex', 'mine'), true);
+  assert.equal(T.matchesTheme(custom, 'my-look', 'all'), true);
+  assert.equal(T.matchesTheme(retro, 'missing', 'all'), false);
 });
 
 test('chat platform filter', () => {
@@ -151,19 +172,50 @@ test('css variables cover every platform and switch', () => {
   assert.equal(s.surface, 'dark');
 });
 
-test('every built-in preset is valid', () => {
+const thumbDir = path.join(here, '..', '..', 'assets', 'themes');
+const ORIGINAL_PRESETS = new Set(['bubbles', 'classic', 'compact', 'contrast', 'glass', 'minimal', 'neon', 'paper']);
+
+test('every built-in preset is valid, tagged and has a thumbnail', () => {
   const files = readdirSync(presetDir).filter((f) => f.endsWith('.json'));
-  assert.equal(files.length, 8);
+  const thumbs = new Set(readdirSync(thumbDir).filter((f) => f.endsWith('.png')));
+  const labels = new Set();
+  assert.equal(files.length, 66);
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const composite = (fg, bg, a) => {
+    const f = rgb(fg), b = rgb(bg);
+    return '#' + f.map((v, i) => Math.round(a * v + (1 - a) * b[i]).toString(16).padStart(2, '0')).join('');
+  };
   for (const f of files) {
+    const slug = f.slice(0, -5);
     const raw = JSON.parse(readFileSync(path.join(presetDir, f), 'utf8'));
     assert.deepEqual(T.problems(raw), [], f);
     assert.equal(raw.schema, 1, f);
     const t = T.merge(raw);
     assert.ok(t.label && t.label !== 'Untitled', f + ' has a label');
-    assert.ok(T.validName(f.slice(0, -5)), f + ' has a usable file name');
+    assert.equal(labels.has(t.label.toLowerCase()), false, f + ' has a unique label');
+    labels.add(t.label.toLowerCase());
+    assert.ok(T.validName(slug), f + ' has a usable file name');
+    assert.ok(thumbs.has(slug + '.png'), f + ' has a thumbnail in assets/themes/');
+    assert.ok(t.tags.includes('dark') || t.tags.includes('light'), f + ' has a dark or light tag');
     assert.ok(T.contrast(t.colors.text, t.colors.background) >= 4.5 || t.colors.backgroundOpacity < 0.35, f + ' text contrast');
     assert.ok(Object.keys(T.cssVars(t)).length > 25, f);
+    if (!ORIGINAL_PRESETS.has(slug) && t.colors.backgroundOpacity >= 0.7) {
+      for (const streamBg of ['#000000', '#ffffff']) {
+        const eff = composite(t.colors.background, streamBg, t.colors.backgroundOpacity);
+        assert.ok(T.contrast(t.colors.text, eff) >= 4.5, `${f} text contrast over ${streamBg}`);
+        assert.ok(T.contrast(t.colors.accent, eff) >= 4.5, `${f} accent contrast over ${streamBg}`);
+        for (const p of T.PLATFORMS) {
+          assert.ok(T.contrast(t.colors[p], eff) >= 4.5, `${f} ${p} contrast over ${streamBg}`);
+        }
+      }
+      assert.ok(T.contrast(T.ink(t.colors.accent), t.colors.accent) >= 4.5, `${f} accent ink contrast`);
+    }
   }
+  const retro = T.merge(JSON.parse(readFileSync(path.join(presetDir, 'retro-terminal.json'), 'utf8')));
+  assert.equal(retro.label, 'Retro Terminal');
+  assert.equal(retro.author, 'Surya (@surya57596)');
+  assert.equal(retro.font.google, '');
+  assert.match(retro.font.family, /monospace/i);
 });
 
 test('icons exist for every platform', () => {

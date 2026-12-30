@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Arcade Cabinet",
+  "tags": ["dark","retro","arcade","gaming","neon","80s","pixel"],
+  "font": {"family":"\"Segoe UI Variable Display\", \"Segoe UI\", system-ui, sans-serif","google":"Chakra Petch","size":19,"weight":600,"nameWeight":700,"lineHeight":1.3},
+  "colors": {"text":"#ffffff","name":"platform","background":"#090616","backgroundOpacity":0.95,"accent":"#ffdf33","shadow":0,"twitch":"#cc9eff","youtube":"#ff7088","kick":"#5cff72","x":"#d8f4ff","tiktok":"#ff75a8","facebook":"#70b8ff","instagram":"#ff7ad9","rumble":"#b0ff57"},
+  "message": {"layout":"card","radius":6,"padding":10,"gap":8,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"pop","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"pop"},
+  "viewers": {"layout":"row","label":"PLAYERS"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  border: 2px solid var(--cc-p);\n  box-shadow: 0 0 0 2px #090616, 0 0 12px color-mix(in srgb, var(--cc-p) 45%, transparent), inset 0 0 10px color-mix(in srgb, var(--cc-p) 18%, transparent);\n}\n.cc-name { text-transform: uppercase; letter-spacing: .04em; }\n.cc-total { border-color: var(--cc-accent); }\n"
+}

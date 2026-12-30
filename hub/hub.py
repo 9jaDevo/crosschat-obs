@@ -1981,13 +1981,26 @@ def theme_path(name):
     return None
 
 
-def theme_label(path, name):
+def theme_meta(path, name):
+    """Display name, optional author and optional search tags from a theme file."""
+    label, author, raw_tags = None, None, None
     try:
         with open(path, encoding="utf-8-sig") as f:
-            label = json.load(f).get("label")
+            data = json.load(f)
+        if isinstance(data, dict):
+            label, author, raw_tags = data.get("label"), data.get("author"), data.get("tags")
     except (OSError, ValueError, AttributeError):
-        label = None
-    return label if isinstance(label, str) and label.strip() else name.replace("-", " ").title()
+        pass
+    title = label.strip()[:60] if isinstance(label, str) and label.strip() else name.replace("-", " ").title()
+    by = author.strip()[:60] if isinstance(author, str) and author.strip() else ""
+    tags: list[str] = []
+    if isinstance(raw_tags, list):
+        for raw in raw_tags[:8]:
+            if isinstance(raw, str):
+                cleaned = re.sub(r"[^a-z0-9 -]+", "", raw.strip().lower()).strip()[:24]
+                if cleaned and cleaned not in tags:
+                    tags.append(cleaned)
+    return title, by, tags
 
 
 def theme_list():
@@ -2000,7 +2013,13 @@ def theme_list():
         for name in names:
             if name not in seen:
                 seen.add(name)
-                out.append({"name": name, "label": theme_label(os.path.join(folder, name + ".json"), name), "builtin": builtin})
+                label, author, tags = theme_meta(os.path.join(folder, name + ".json"), name)
+                entry: dict[str, object] = {"name": name, "label": label, "builtin": builtin}
+                if author:
+                    entry["author"] = author
+                if tags:
+                    entry["tags"] = tags
+                out.append(entry)
     return out
 
 

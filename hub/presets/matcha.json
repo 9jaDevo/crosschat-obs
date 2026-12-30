@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Matcha Latte",
+  "tags": ["light","cozy","pastel","green","cottagecore","study"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Fredoka","size":19,"weight":400,"nameWeight":600,"lineHeight":1.35},
+  "colors": {"text":"#243326","name":"platform","background":"#f3f7ed","backgroundOpacity":0.96,"accent":"#366b38","shadow":0.2,"twitch":"#613ba6","youtube":"#ab2e38","kick":"#1e6b3b","x":"#243326","tiktok":"#a62952","facebook":"#2452a3","instagram":"#962b68","rumble":"#3b6618"},
+  "message": {"layout":"card","radius":18,"padding":10,"gap":7,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(150deg, rgba(255, 255, 255, .65), rgba(206, 226, 188, .3));\n  border: 2px solid color-mix(in srgb, var(--cc-p) 28%, #c7d9b8);\n  box-shadow: 0 6px 16px rgba(36, 62, 38, .13), inset 0 1px 0 #ffffff;\n}\n.cc-msg .cc-icon { width: 1.65em; height: 1.65em; padding: .34em; border-radius: 50%; margin-top: calc((var(--cc-line) * 1em - 1.65em) / 2); background: rgba(214, 232, 198, .75); }\n.cc-badge, .cc-first-tag, .cc-vp, .cc-total { border-radius: 999px; }\n.cc-vp { border: 2px solid color-mix(in srgb, var(--cc-p) 42%, #c7d9b8); }\n.cc-msg[data-kind=\"event\"] { border-style: dashed; border-color: #6c9a5e; background-image: linear-gradient(135deg, rgba(208, 232, 188, .55), rgba(247, 240, 222, .6)); }\n"
+}

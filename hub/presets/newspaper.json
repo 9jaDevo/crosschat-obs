@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Broadsheet",
+  "tags": ["light","editorial","paper","serif","vintage","clean"],
+  "font": {"family":"Georgia, Cambria, serif","google":"Merriweather","size":17,"weight":400,"nameWeight":700,"lineHeight":1.4},
+  "colors": {"text":"#191714","name":"platform","background":"#f5f0e4","backgroundOpacity":0.98,"accent":"#9e211b","shadow":0.15,"twitch":"#6422cc","youtube":"#b81818","kick":"#0e6624","x":"#141418","tiktok":"#b30e36","facebook":"#1846c4","instagram":"#a30f5c","rumble":"#335c0c"},
+  "message": {"layout":"card","radius":0,"padding":10,"gap":7,"accentBar":false,"platform":"text","timestamps":true,"emoteSize":24},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.4,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  border: 1px solid #191714;\n  border-top: 3px double #191714;\n  border-bottom: 3px double #191714;\n}\n.cc-tag, .cc-badge, .cc-first-tag { border-radius: 0; }\n.cc-time { white-space: nowrap; opacity: .72; }\n"
+}

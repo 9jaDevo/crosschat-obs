@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Celestial Tarot",
+  "tags": ["dark","fantasy","celestial","witchy","gold","serif","tarot"],
+  "font": {"family":"Georgia, Cambria, serif","google":"Lora","size":19,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#f6f0e4","name":"platform","background":"#0e1026","backgroundOpacity":0.95,"accent":"#ebd07c","shadow":0.3,"twitch":"#cfb3ff","youtube":"#ff99a2","kick":"#9ce6b0","x":"#efe6f0","tiktok":"#ffa1bd","facebook":"#9dc5ff","instagram":"#f7a3d7","rumble":"#c3e38a"},
+  "message": {"layout":"card","radius":6,"padding":11,"gap":8,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: radial-gradient(circle at 92% 18%, rgba(235, 208, 124, .14), transparent 36%);\n  border: 1.5px solid rgba(235, 208, 124, .65);\n  box-shadow: inset 0 0 0 3px #0e1026, inset 0 0 0 4px rgba(235, 208, 124, .28), 0 6px 18px rgba(4, 6, 18, .45);\n}\n.cc-msg, .cc-featured { padding-left: calc(var(--cc-pad) + 3px); padding-right: calc(var(--cc-pad) + 3px); }\n.cc-vp { border-bottom: 3px solid var(--cc-p); }\n"
+}

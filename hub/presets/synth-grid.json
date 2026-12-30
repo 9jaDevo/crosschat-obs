@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Synthwave Outrun",
+  "tags": ["dark","synthwave","retro","neon","80s","gaming","purple"],
+  "font": {"family":"\"Segoe UI Variable Display\", \"Segoe UI\", system-ui, sans-serif","google":"Outfit","size":19,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#fdf2ff","name":"platform","background":"#120826","backgroundOpacity":0.93,"accent":"#ff66b8","shadow":0.3,"twitch":"#cc9eff","youtube":"#ff7088","kick":"#5cff72","x":"#d8f4ff","tiktok":"#ff75a8","facebook":"#70b8ff","instagram":"#ff7ad9","rumble":"#b0ff57"},
+  "message": {"layout":"card","radius":10,"padding":11,"gap":8,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"slide","animationOut":"fade"},
+  "featured": {"scale":1.5,"animation":"slide"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(180deg, rgba(255, 102, 184, .18) 0%, rgba(18, 8, 38, .05) 55%, rgba(92, 224, 255, .14) 100%);\n  border: 1.5px solid color-mix(in srgb, var(--cc-accent) 55%, #5ce0ff);\n  box-shadow: 0 6px 20px rgba(255, 60, 170, .2);\n}\n.cc-vp { border-bottom: 3px solid var(--cc-p); }\n"
+}

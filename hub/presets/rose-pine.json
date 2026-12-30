@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Rosé Pine",
+  "tags": ["dark","coding","cozy","dev","plum","pastel"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"IBM Plex Mono","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#e0def4","name":"platform","background":"#191724","backgroundOpacity":0.95,"accent":"#ebbcba","shadow":0.25,"twitch":"#c4a7e7","youtube":"#eb6f92","kick":"#9ccfd8","x":"#e0def4","tiktok":"#f29eb6","facebook":"#89c4e1","instagram":"#e5a4d6","rumble":"#f6c177"},
+  "message": {"layout":"card","radius":12,"padding":10,"gap":7,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(235, 188, 186, .24);\n  outline-offset: -1px;\n}\n"
+}

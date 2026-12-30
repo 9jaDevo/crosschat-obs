@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Chat Dark",
+  "tags": ["dark","clean","modern","chat","gaming","discord"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Inter","size":19,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#f2f3f5","name":"user","background":"#2b2d31","backgroundOpacity":0.95,"accent":"#9ea7ff","shadow":0.25,"twitch":"#c49bff","youtube":"#ff8282","kick":"#6af587","x":"#eef2f6","tiktok":"#ff82a8","facebook":"#7db8ff","instagram":"#ff87cc","rumble":"#a9e364"},
+  "message": {"layout":"card","radius":10,"padding":11,"gap":6,"accentBar":false,"platform":"icon","timestamps":true},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(255, 255, 255, .08);\n  outline-offset: -1px;\n}\n.cc-time { white-space: nowrap; opacity: .72; }\n"
+}

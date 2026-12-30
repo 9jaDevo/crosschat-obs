@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Pastel Goth",
+  "tags": ["dark","gothic","pastel","vtuber","cute","purple","alt"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Quicksand","size":19,"weight":600,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#f7effa","name":"platform","background":"#13101a","backgroundOpacity":0.95,"accent":"#e0b0ff","shadow":0.25,"twitch":"#cfb3ff","youtube":"#ff99a2","kick":"#9ce6b0","x":"#efe6f0","tiktok":"#ffa1bd","facebook":"#9dc5ff","instagram":"#f7a3d7","rumble":"#c3e38a"},
+  "message": {"layout":"bubble","radius":18,"padding":11,"gap":9,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"pop","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"pop"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg .cc-main, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  border: 2px solid color-mix(in srgb, var(--cc-p) 60%, #e0b0ff);\n  box-shadow: 0 0 12px color-mix(in srgb, var(--cc-accent) 22%, transparent), 3px 3px 0 #07050a;\n}\n.cc-msg .cc-icon { border: 2px solid #e0b0ff; }\n.cc-badge, .cc-first-tag, .cc-vp, .cc-total { border-radius: 999px; }\n"
+}

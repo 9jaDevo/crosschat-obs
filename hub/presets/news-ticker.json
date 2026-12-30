@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Live Broadcast",
+  "tags": ["dark","broadcast","news","podcast","talk","clean","blue"],
+  "font": {"family":"\"Segoe UI Variable Display\", \"Segoe UI\", system-ui, sans-serif","google":"Rubik","size":19,"weight":500,"nameWeight":700,"lineHeight":1.3},
+  "colors": {"text":"#f7f9fc","name":"platform","background":"#0b1b36","backgroundOpacity":0.95,"accent":"#ff5252","shadow":0.3,"twitch":"#c49bff","youtube":"#ff8282","kick":"#6af587","x":"#eef2f6","tiktok":"#ff82a8","facebook":"#7db8ff","instagram":"#ff87cc","rumble":"#a9e364"},
+  "message": {"layout":"card","radius":4,"padding":10,"gap":6,"accentBar":true,"accentWidth":5,"platform":"text"},
+  "chat": {"animationIn":"slide","animationOut":"slide"},
+  "featured": {"layout":"banner","scale":1.5,"animation":"slide"},
+  "viewers": {"layout":"row","label":"LIVE"},
+  "alerts": {"animation":"slide"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(180deg, rgba(255, 255, 255, .08), transparent 45%);\n  outline: 1px solid rgba(255, 255, 255, .18);\n  outline-offset: -1px;\n}\n.cc-total { background: #b81424; color: #ffffff; }\n.cc-total .cc-live { background: #ffffff; }\n.cc-tag { border-radius: 2px; }\n"
+}

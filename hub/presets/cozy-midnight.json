@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Cozy Midnight",
+  "tags": ["dark","cozy","pastel","lofi","vtuber"],
+  "font": {"family":"\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif","google":"Quicksand","size":19,"weight":600,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#f7eef4","name":"platform","background":"#1d1726","backgroundOpacity":0.95,"accent":"#f2a6b8","shadow":0.3,"twitch":"#cfb3ff","youtube":"#ff99a2","kick":"#9ce6b0","x":"#efe6f0","tiktok":"#ffa1bd","facebook":"#9dc5ff","instagram":"#f7a3d7","rumble":"#c3e38a"},
+  "message": {"layout":"card","radius":20,"padding":10,"gap":7,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "viewers": {"layout":"row"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(155deg, rgba(255, 224, 240, .1), rgba(140, 110, 180, .05));\n  border: 2px solid color-mix(in srgb, var(--cc-p) 34%, #352b44);\n  box-shadow: 0 6px 18px rgba(8, 5, 16, .34), inset 0 1px 0 rgba(255, 236, 248, .12);\n}\n.cc-msg .cc-icon {\n  width: 1.65em; height: 1.65em; padding: .34em; border-radius: 50%;\n  margin-top: calc((var(--cc-line) * 1em - 1.65em) / 2);\n  background: color-mix(in srgb, var(--cc-p) 18%, #282036);\n}\n.cc-badge {\n  border-radius: 999px; border-width: 1.5px;\n  background: color-mix(in srgb, var(--cc-accent) 16%, transparent);\n}\n.cc-first-tag { border-radius: 999px; }\n.cc-msg.cc-first {\n  box-shadow: 0 6px 18px rgba(8, 5, 16, .34), 0 0 0 2.5px color-mix(in srgb, var(--cc-accent) 70%, transparent);\n}\n.cc-msg[data-kind=\"event\"] {\n  border-style: dashed; border-color: color-mix(in srgb, var(--cc-accent) 60%, #352b44);\n  background-image: linear-gradient(135deg, rgba(242, 166, 184, .18), rgba(156, 230, 176, .12));\n}\n.cc-vp, .cc-total { border-radius: 999px; }\n.cc-vp { border: 2px solid color-mix(in srgb, var(--cc-p) 44%, #352b44); }\n.cc-alert {\n  border-color: color-mix(in srgb, var(--cc-p) 46%, #352b44);\n  box-shadow: 0 10px 28px rgba(8, 5, 16, .42), inset 0 1px 0 rgba(255, 236, 248, .15);\n}\n"
+}

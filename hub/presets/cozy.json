@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "label": "Cozy Pastel",
+  "tags": ["light", "cozy", "pastel", "vtuber", "cottagecore"],
+  "font": { "family": "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif", "google": "Quicksand", "size": 19, "weight": 600, "nameWeight": 700, "lineHeight": 1.35 },
+  "colors": { "text": "#382e29", "name": "platform", "background": "#fbf6ef", "backgroundOpacity": 0.96, "accent": "#9c3f58", "shadow": 0.25,
+              "twitch": "#663c9e", "youtube": "#a8333e", "kick": "#246b40", "x": "#38332f",
+              "tiktok": "#a63052", "facebook": "#2b549c", "instagram": "#9c3168", "rumble": "#42691e" },
+  "message": { "layout": "card", "radius": 20, "padding": 10, "gap": 7, "accentBar": false, "platform": "icon" },
+  "chat": { "animationIn": "fade", "animationOut": "fade" },
+  "featured": { "scale": 1.45, "animation": "fade" },
+  "viewers": { "layout": "row" },
+  "alerts": { "animation": "fade" },
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(155deg, rgba(255, 255, 255, .55), rgba(240, 224, 212, .22));\n  border: 2px solid color-mix(in srgb, var(--cc-p) 30%, #e5d8c8);\n  box-shadow: 0 6px 18px rgba(68, 48, 36, .14), inset 0 1px 0 rgba(255, 255, 255, .85);\n}\n.cc-msg .cc-icon {\n  width: 1.65em; height: 1.65em; padding: .34em; border-radius: 50%;\n  margin-top: calc((var(--cc-line) * 1em - 1.65em) / 2);\n  background: color-mix(in srgb, var(--cc-p) 14%, #ffffff);\n}\n.cc-badge {\n  border-radius: 999px; border-width: 1.5px;\n  background: color-mix(in srgb, var(--cc-accent) 12%, #ffffff);\n}\n.cc-first-tag { border-radius: 999px; }\n.cc-msg.cc-first {\n  box-shadow: 0 6px 18px rgba(68, 48, 36, .14), 0 0 0 2.5px color-mix(in srgb, var(--cc-accent) 65%, transparent);\n}\n.cc-msg[data-kind=\"event\"] {\n  border-style: dashed; border-color: color-mix(in srgb, var(--cc-accent) 55%, #e5d8c8);\n  background-image: linear-gradient(135deg, rgba(235, 198, 206, .35), rgba(206, 224, 200, .28));\n}\n.cc-vp, .cc-total { border-radius: 999px; }\n.cc-vp { border: 2px solid color-mix(in srgb, var(--cc-p) 44%, #e5d8c8); }\n.cc-alert {\n  border-color: color-mix(in srgb, var(--cc-p) 42%, #e5d8c8);\n  box-shadow: 0 10px 26px rgba(68, 48, 36, .18), inset 0 1px 0 rgba(255, 255, 255, .9);\n}\n"
+}

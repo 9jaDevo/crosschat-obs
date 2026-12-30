@@ -23,7 +23,7 @@ Open **http://127.0.0.1:4466/studio** in your browser while CrossChat is running
 
 ![Theme Studio](../assets/screenshots/studio.png)
 
-1. **Pick a theme** on the left. The eight built-in themes can't be changed in place: edit one and press **Save as copy…** to keep your version.
+1. **Pick a theme** on the left — or search by name, style tag or author, and filter by **All**, **Dark**, **Light** or **Mine**. The 66 built-in themes can't be changed in place: edit one and press **Save as copy…** to keep your version.
 2. **Change anything** in the middle column. The preview on the right updates as you go. It shows made-up chat on all four widgets.
 3. **Check it over your scene**: under *Behind the widgets*, choose the dark game scene, a light desktop, a transparency checkerboard, green screen, or **Your own picture…** (a screenshot of your game, say). The picture stays in your browser and is never uploaded. *Show* switches between the whole 1920 × 1080 stream and one widget at full size.
 4. **Save**. Every OBS source using that theme updates within a second; there is no need to refresh the source.
@@ -44,18 +44,120 @@ Leaving the page with unsaved changes asks first.
 
 ## Built-in themes
 
+CrossChat ships with **66 built-in themes** across every major stream style. Use the search box and **All / Dark / Light / Mine** filters in the Theme Studio to find one quickly.
+
+### Core
+
 | | Theme | `?theme=` | Look |
 |---|---|---|---|
 | ![](../assets/themes/classic.png) | Classic | `classic` | Dark cards, a platform-colored bar, copper accents. The default. |
-| ![](../assets/themes/minimal.png) | Minimal outline | `minimal` | No background: white text with a dark outline. Reads over any game. |
-| ![](../assets/themes/glass.png) | Glass | `glass` | See-through frosted cards with a light edge. |
+| ![](../assets/themes/minimal.png) | Minimal outline | `minimal` | No background: white text with a dark outline. Reads over any dark or busy game. |
+| ![](../assets/themes/minimal-dark.png) | Ink Outline | `minimal-dark` | No background: dark ink text with a crisp white halo for bright scenes. |
+| ![](../assets/themes/glass.png) | Glass | `glass` | See-through dark frosted cards with a light edge. |
+| ![](../assets/themes/frosted-light.png) | Frost Light | `frosted-light` | Milky translucent light glass cards with dark ink. |
 | ![](../assets/themes/bubbles.png) | Bubbles | `bubbles` | White chat bubbles, round platform avatars, the Nunito font. |
 | ![](../assets/themes/compact.png) | Compact | `compact` | One line per message; many on screen. Long messages are cut off. |
 | ![](../assets/themes/neon.png) | Neon | `neon` | Dark cards outlined and glowing in each platform's color, Bahnschrift. |
-| ![](../assets/themes/paper.png) | Paper | `paper` | Light cards with dark text. |
+| ![](../assets/themes/paper.png) | Paper | `paper` | Warm light cards with dark text. |
 | ![](../assets/themes/contrast.png) | High contrast | `contrast` | Large text, black and yellow, text tags; chat appears without animation. |
+| ![](../assets/themes/easy-read.png) | Easy Read | `easy-read` | Dyslexia-friendly Lexend font, spacious low-glare ivory cards, no animation. |
+| ![](../assets/themes/bento-slate.png) | Bento Clean | `bento-slate` | Refined dark slate cards with subtle hairlines and DM Sans. |
 
-Glass blurs only what is inside the browser source. OBS does not show a browser source what lies beneath it in the scene, so on stream the cards look tinted rather than blurred.
+### Retro, Terminal & Y2K
+
+| | Theme | `?theme=` | Look |
+|---|---|---|---|
+| ![](../assets/themes/retro-terminal.png) | Retro Terminal *(by [@surya57596](https://github.com/surya57596))* | `retro-terminal` | Deep forest-charcoal cards, pale phosphor text, amber accents, timestamps, system monospace. |
+| ![](../assets/themes/amber-crt.png) | Amber CRT | `amber-crt` | Warm P3 amber phosphor CRT terminal with subtle scanlines, JetBrains Mono, banner featured. |
+| ![](../assets/themes/win95.png) | Retro 95 | `win95` | Classic beveled gray 90s desktop windows with navy event bars and timestamps. |
+| ![](../assets/themes/mac-classic.png) | Platinum 99 | `mac-classic` | Classic light-gray desktop pinstripes with crisp dark borders. |
+| ![](../assets/themes/frutiger-aero.png) | Frutiger Aero | `frutiger-aero` | Glossy 2000s aqua glass cards with specular sky-blue sheen. |
+| ![](../assets/themes/y2k-chrome.png) | Y2K Chrome | `y2k-chrome` | Millennium metallic silver-ice panels with Space Grotesk and pill tags. |
+| ![](../assets/themes/vaporwave.png) | Vaporwave 84 | `vaporwave` | Sunset violet cards, electric cyan/pink duotone glow, Chakra Petch. |
+| ![](../assets/themes/vhs-tape.png) | VHS Tape | `vhs-tape` | Late-night analog CRT with subtle red/cyan chromatic edges and REC timestamps. |
+| ![](../assets/themes/gameboy.png) | Pocket DMG | `gameboy` | Classic olive-green pixel handheld LCD screen with crisp dot-grid texture. |
+
+### Comic & Pop Art
+
+| | Theme | `?theme=` | Look |
+|---|---|---|---|
+| ![](../assets/themes/comic.png) | Comic Book | `comic` | Ivory speech bubbles, thick black ink borders, hard offset shadows, yellow halftone alerts. |
+| ![](../assets/themes/comic-noir.png) | Comic Noir | `comic-noir` | Dark graphic-novel speech panels with stark white borders and colored comic shadows. |
+
+### Cozy, Pastel & VTuber
+
+| | Theme | `?theme=` | Look |
+|---|---|---|---|
+| ![](../assets/themes/cozy.png) | Cozy Pastel | `cozy` | Warm oat-cream cards, soft pastel icon circles, dashed event ribbon, Quicksand. |
+| ![](../assets/themes/cozy-midnight.png) | Cozy Midnight | `cozy-midnight` | Lo-fi twilight plum cards with moonlit cream text and soft rose accents. |
+| ![](../assets/themes/sakura.png) | Sakura Blossom | `sakura` | Cherry-blossom blush cream cards with petal-tinted icon badges. |
+| ![](../assets/themes/matcha.png) | Matcha Latte | `matcha` | Soft matcha-green and oat-milk cards with Fredoka typography. |
+| ![](../assets/themes/strawberry-milk.png) | Strawberry Milk | `strawberry-milk` | Sweet pastel pink kawaii chat bubbles with berry accents. |
+| ![](../assets/themes/lavender-dream.png) | Lavender Dream | `lavender-dream` | Dreamy soft-lilac cards with royal plum ink and dashed ribbons. |
+| ![](../assets/themes/cafe-mocha.png) | Coffee Shop | `cafe-mocha` | Warm roasted espresso dark cards with steamed-milk text and caramel accents. |
+| ![](../assets/themes/honey-bee.png) | Honeycomb | `honey-bee` | Warm golden-butter cream cards with amber borders and Baloo 2. |
+| ![](../assets/themes/scrapbook.png) | Scrapbook Note | `scrapbook` | Ruled cream notebook cards with Shantell Sans handwriting. |
+| ![](../assets/themes/cloud-nine.png) | Cloud Nine | `cloud-nine` | Airy pastel sky-blue bubbles with soft white sheen. |
+
+### Pixel & RPG
+
+| | Theme | `?theme=` | Look |
+|---|---|---|---|
+| ![](../assets/themes/pixel.png) | Pixel RPG | `pixel` | Classic 16-bit royal-indigo JRPG dialog boxes, double pixel frame, Jersey 15. |
+| ![](../assets/themes/pixel-parchment.png) | Pixel Parchment | `pixel-parchment` | Cozy fantasy parchment scroll dialog boxes with carved wood pixel frames, Jersey 20. |
+
+### Gaming, Esports & Sci-Fi
+
+| | Theme | `?theme=` | Look |
+|---|---|---|---|
+| ![](../assets/themes/esports.png) | Esports Broadcast | `esports` | Sharp dark carbon broadcast HUD, uppercase Barlow headers, crimson live accents. |
+| ![](../assets/themes/tactical-hud.png) | Tactical FPS | `tactical-hud` | Crisp zero-radius tactical slate HUD with compact text tags and Chakra Petch. |
+| ![](../assets/themes/cyberpunk.png) | Cyberpunk | `cyberpunk` | Pitch-dark chamfered corner panels with cyber-yellow frames and neon highlights. |
+| ![](../assets/themes/scifi-visor.png) | Sci-Fi Visor | `scifi-visor` | Deep space-navy cockpit HUD with cyan gridlines and timestamps. |
+| ![](../assets/themes/pip-wasteland.png) | Wasteland Pip | `pip-wasteland` | Phosphor-green wrist-computer terminal with scanlines and IBM Plex Mono. |
+| ![](../assets/themes/racing-telemetry.png) | Pit Telemetry | `racing-telemetry` | Compact one-line carbon timing tower with JetBrains Mono and timestamps. |
+| ![](../assets/themes/arcade-cabinet.png) | Arcade Cabinet | `arcade-cabinet` | Glowing coin-op marquee borders in vivid platform colors. |
+| ![](../assets/themes/synth-grid.png) | Synthwave Outrun | `synth-grid` | Midnight indigo cards with pink-to-cyan sunset gradient glow, Outfit. |
+
+### Fantasy, Gothic & Horror
+
+| | Theme | `?theme=` | Look |
+|---|---|---|---|
+| ![](../assets/themes/celestial.png) | Celestial Tarot | `celestial` | Deep midnight indigo framed in antique starlight gold, Lora serif. |
+| ![](../assets/themes/gothic.png) | Gothic Velvet | `gothic` | Dark oxblood-obsidian cards with crimson velvet accents and Lora serif. |
+| ![](../assets/themes/dark-academia.png) | Dark Academia | `dark-academia` | Warm walnut library cards with antique parchment text and brass borders. |
+| ![](../assets/themes/pastel-goth.png) | Pastel Goth | `pastel-goth` | Jet-charcoal speech bubbles outlined in glowing lilac and mint. |
+| ![](../assets/themes/horror-tape.png) | Midnight Horror | `horror-tape` | Stark typewriter monospace cards with blood-crimson accents and timestamps. |
+| ![](../assets/themes/emerald-grimoire.png) | Arcane Grimoire | `emerald-grimoire` | Enchanted forest-emerald cards framed in gilded double gold borders. |
+| ![](../assets/themes/stained-glass.png) | Royal Velvet | `stained-glass` | Regal plum cards with tinted platform sheen and gold hairlines. |
+
+### Developer Palettes
+
+| | Theme | `?theme=` | Look |
+|---|---|---|---|
+| ![](../assets/themes/catppuccin-mocha.png) | Catppuccin Mocha | `catppuccin-mocha` | Soothing dark pastel Catppuccin Mocha palette with JetBrains Mono. |
+| ![](../assets/themes/catppuccin-latte.png) | Catppuccin Latte | `catppuccin-latte` | Light pastel Catppuccin Latte palette with JetBrains Mono. |
+| ![](../assets/themes/dracula.png) | Dracula | `dracula` | Iconic dark purple-slate Dracula palette with Fira Code. |
+| ![](../assets/themes/nord.png) | Nord Frost | `nord` | Arctic minimalist Polar Night and Frost blue palette with Inter. |
+| ![](../assets/themes/gruvbox.png) | Gruvbox Dark | `gruvbox` | Warm retro charcoal and cream Gruvbox palette with IBM Plex Mono. |
+| ![](../assets/themes/tokyo-night.png) | Tokyo Night | `tokyo-night` | Deep neon-noir storm blue Tokyo Night palette with JetBrains Mono. |
+| ![](../assets/themes/rose-pine.png) | Rosé Pine | `rose-pine` | Muted dreamy plum, rose and gold Rosé Pine palette with IBM Plex Mono. |
+| ![](../assets/themes/kanagawa.png) | Kanagawa Wave | `kanagawa` | Japanese sumi-ink and warm parchment Kanagawa palette with JetBrains Mono. |
+| ![](../assets/themes/everforest.png) | Everforest | `everforest` | Soothing biophilic forest slate and sage Everforest palette with IBM Plex Mono. |
+
+### Messaging, Broadcast, Editorial & Nature
+
+| | Theme | `?theme=` | Look |
+|---|---|---|---|
+| ![](../assets/themes/imessage.png) | Chat App | `imessage` | Crisp modern light messaging bubbles with Inter typography. |
+| ![](../assets/themes/discord-dark.png) | Chat Dark | `discord-dark` | Familiar dark charcoal chat cards with timestamps and soft blurple accents. |
+| ![](../assets/themes/news-ticker.png) | Live Broadcast | `news-ticker` | TV news navy lower-third cards with a crimson LIVE badge and banner featured. |
+| ![](../assets/themes/art-deco.png) | Art Deco Gold | `art-deco` | Obsidian black framed in champagne gold double rules with uppercase names. |
+| ![](../assets/themes/bauhaus.png) | Bauhaus Pop | `bauhaus` | Modernist off-white geometric cards with bold black outlines and yellow accents. |
+| ![](../assets/themes/newspaper.png) | Broadsheet | `newspaper` | Warm print newsprint cards with classic double rules and Merriweather serif. |
+| ![](../assets/themes/ocean-deep.png) | Deep Ocean | `ocean-deep` | Pelagic deep-teal cards with luminous aquamarine highlights. |
+
+Glass and Frost Light blur only what is inside the browser source. OBS does not show a browser source what lies beneath it in the scene, so on stream those cards look tinted rather than blurred.
 
 ## Your own logos and names
 
@@ -126,6 +228,8 @@ Your themes live in **`%LOCALAPPDATA%\CrossChat\themes\`**, one `<file name>.jso
 |---|---|---|---|
 | `schema` | number | `1` | `1` |
 | `label` | text | up to 60 characters | `"Untitled"` |
+| `author` | text | up to 60 characters; shown in the Theme Studio list when set | `""` |
+| `tags` | list of text | up to 8 short lowercase tags (24 characters each), used by Theme Studio search | `[]` |
 | **font** | | | |
 | `font.family` | CSS font list | letters, digits, spaces, `, " ' -` | `"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif` |
 | `font.google` | Google Font name | letters, digits, spaces; empty = none | `""` |

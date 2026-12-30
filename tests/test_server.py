@@ -122,11 +122,18 @@ def test_theme_api(home):
 
     async def test():
         listed = json.loads((await http("GET", "/themes"))[1])
-        builtins = {t["name"] for t in listed["themes"] if t["builtin"]}
+        builtins = {t["name"]: t for t in listed["themes"] if t["builtin"]}
         assert "classic" in builtins and listed["default"] == "classic"
+        assert "author" not in builtins["classic"] and "dark" in builtins["classic"]["tags"]
+        assert builtins["retro-terminal"]["author"] == "Surya (@surya57596)"
         assert json.loads((await post("/themes/save", {"name": "mine", "theme": {"schema": 1, "label": "Mine"}}))[1]) == {"ok": True}
         assert json.loads((folder / "themes" / "mine.json").read_text(encoding="utf-8"))["label"] == "Mine"
         assert {"name": "mine", "label": "Mine", "builtin": False} in json.loads((await http("GET", "/themes"))[1])["themes"]
+        signed = {"schema": 1, "label": "Signed", "author": "Sam", "tags": ["Cozy!", "dark"]}
+        assert json.loads((await post("/themes/save", {"name": "signed", "theme": signed}))[1]) == {"ok": True}
+        expected = {"name": "signed", "label": "Signed", "author": "Sam", "tags": ["cozy", "dark"], "builtin": False}
+        assert expected in json.loads((await http("GET", "/themes"))[1])["themes"]
+        assert json.loads((await post("/themes/delete", {"name": "signed"}))[1]) == {"ok": True}
         assert json.loads((await http("GET", "/themes/mine"))[1])["label"] == "Mine"
         refused = json.loads((await post("/themes/save", {"name": "classic", "theme": {}}))[1])
         assert refused["ok"] is False and "comes with CrossChat" in refused["why"]

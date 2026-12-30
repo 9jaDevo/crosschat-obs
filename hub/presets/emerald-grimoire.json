@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Arcane Grimoire",
+  "tags": ["dark","fantasy","rpg","dnd","green","gold","serif"],
+  "font": {"family":"Georgia, Cambria, serif","google":"Lora","size":19,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#f4f0e0","name":"platform","background":"#0c1c17","backgroundOpacity":0.95,"accent":"#e8c266","shadow":0.3,"twitch":"#d4a8ff","youtube":"#ff8e72","kick":"#8df06e","x":"#ffe8be","tiktok":"#ff8ba7","facebook":"#8cc4ff","instagram":"#ff96d1","rumble":"#b8e36b"},
+  "message": {"layout":"card","radius":6,"padding":11,"gap":8,"accentBar":false,"platform":"icon"},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(150deg, rgba(232, 194, 102, .12), rgba(8, 22, 16, .25));\n  border: 1.5px solid rgba(232, 194, 102, .65);\n  box-shadow: inset 0 0 0 3px #0c1c17, inset 0 0 0 4px rgba(232, 194, 102, .25), 0 6px 18px rgba(4, 12, 8, .45);\n}\n.cc-vp { border-bottom: 3px solid var(--cc-p); }\n"
+}

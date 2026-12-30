@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "Pocket DMG",
+  "tags": ["dark","retro","pixel","handheld","gaming","green"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"Jersey 15","size":23,"weight":400,"nameWeight":400,"lineHeight":1.25},
+  "colors": {"text":"#ddf0a8","name":"platform","background":"#142614","backgroundOpacity":0.96,"accent":"#b7e65c","shadow":0,"twitch":"#d4f29e","youtube":"#f2e88a","kick":"#9bf582","x":"#eef8c8","tiktok":"#f0df9c","facebook":"#b8f0d0","instagram":"#e4f0a8","rumble":"#c2f279"},
+  "message": {"layout":"card","radius":0,"padding":10,"gap":7,"accentBar":false,"platform":"text","emoteSize":26},
+  "chat": {"animationIn":"none","animationOut":"none"},
+  "featured": {"scale":1.45,"animation":"none"},
+  "viewers": {"layout":"row"},
+  "alerts": {"animation":"none"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: linear-gradient(rgba(183, 230, 92, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(183, 230, 92, .05) 1px, transparent 1px);\n  background-size: 4px 4px;\n  border: 2px solid #0a140a;\n  box-shadow: inset 0 0 0 2px #8bac0f, inset 0 0 0 4px #0a140a, 3px 3px 0 #0a140a;\n}\n.cc-msg, .cc-featured { padding-left: calc(var(--cc-pad) + 4px); padding-right: calc(var(--cc-pad) + 4px); }\n.cc-tag, .cc-badge, .cc-first-tag, .cc-live, .cc-alert-icon { border-radius: 0; }\n.cc-vp { border-bottom: 2px solid #0a140a; }\n"
+}

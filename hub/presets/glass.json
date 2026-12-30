@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "label": "Glass",
+  "tags": ["dark", "transparent", "frosted", "modern", "minimal"],
   "font": { "family": "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif", "size": 20, "weight": 500, "nameWeight": 700 },
   "colors": { "text": "#ffffff", "name": "user", "background": "#1a2333", "backgroundOpacity": 0.42, "accent": "#7dd3fc", "shadow": 0.3 },
   "message": { "layout": "card", "radius": 16, "padding": 13, "gap": 8, "accentBar": false, "platform": "icon" },

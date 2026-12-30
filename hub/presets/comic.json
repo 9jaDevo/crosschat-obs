@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "label": "Comic Book",
+  "tags": ["light", "comic", "pop-art", "bubble", "fun"],
+  "font": { "family": "\"Comic Sans MS\", \"Segoe UI\", system-ui, sans-serif", "google": "Balsamiq Sans", "size": 19, "weight": 400, "nameWeight": 700, "lineHeight": 1.3 },
+  "colors": { "text": "#141418", "name": "platform", "background": "#fffdf4", "backgroundOpacity": 0.98, "accent": "#c41928", "shadow": 0,
+              "twitch": "#6422cc", "youtube": "#b81818", "kick": "#0e6624", "x": "#141418",
+              "tiktok": "#b30e36", "facebook": "#1846c4", "instagram": "#a30f5c", "rumble": "#335c0c" },
+  "message": { "layout": "bubble", "radius": 18, "padding": 11, "gap": 9, "accentBar": false, "platform": "icon" },
+  "chat": { "animationIn": "pop", "animationOut": "fade" },
+  "featured": { "scale": 1.5, "animation": "pop" },
+  "viewers": { "layout": "row" },
+  "alerts": { "animation": "pop" },
+  "css": ".cc-msg .cc-main, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  border: 2.5px solid #141418;\n  box-shadow: 4px 4px 0 #141418;\n}\n.cc-msg .cc-icon, .cc-msg .cc-tag {\n  border: 2.5px solid #141418;\n  box-shadow: 3px 3px 0 #141418;\n}\n.cc-name { text-transform: uppercase; letter-spacing: .04em; }\n.cc-badge { background: #ffe135; color: #141418; border-color: #141418; border-radius: .3em; }\n.cc-first .cc-main { box-shadow: 0 0 0 2.5px var(--cc-accent), 5px 5px 0 #141418; }\n.cc-first-tag { border: 1.5px solid #141418; }\n.cc-msg[data-kind=\"event\"] .cc-main {\n  background: radial-gradient(rgba(20, 20, 24, .09) 1.2px, transparent 1.2px) 0 0 / 7px 7px, #ffe135;\n  color: #141418;\n}\n.cc-featured {\n  background-image: radial-gradient(rgba(20, 20, 24, .055) 1.2px, transparent 1.2px);\n  background-size: 8px 8px;\n  box-shadow: 6px 6px 0 #141418;\n}\n.cc-vp { box-shadow: inset 0 -4px 0 var(--cc-p), 3px 3px 0 #141418; }\n.cc-total { background: #ffe135; color: #141418; box-shadow: 3px 3px 0 #141418; }\n.cc-alert {\n  background: radial-gradient(rgba(20, 20, 24, .08) 1.3px, transparent 1.3px) 0 0 / 8px 8px, #ffe135;\n  color: #141418;\n  box-shadow: 6px 6px 0 #141418;\n}\n.cc-alert-icon { border: 2.5px solid #141418; box-shadow: 2px 2px 0 #141418; }\n.cc-alert-amount { color: #b51220; }\n"
+}

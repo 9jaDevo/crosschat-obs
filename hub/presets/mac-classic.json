@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Platinum 99",
+  "tags": ["light","retro","os","y2k","classic","clean"],
+  "font": {"family":"\"Verdana\", \"Segoe UI\", sans-serif","size":17,"weight":400,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#16161c","name":"platform","background":"#e8e8ec","backgroundOpacity":0.97,"accent":"#2b4fa8","shadow":0,"twitch":"#5f32b8","youtube":"#b52232","kick":"#136b3b","x":"#1d2430","tiktok":"#ad1b48","facebook":"#184db5","instagram":"#9e1c68","rumble":"#376614"},
+  "message": {"layout":"card","radius":3,"padding":10,"gap":7,"accentBar":false,"platform":"icon","emoteSize":26},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"layout":"card","scale":1.4,"animation":"fade"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, .45) 0 1px, transparent 1px 3px);\n  border: 1.5px solid #2b2b33;\n  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #b8b8c2, 2px 2px 0 rgba(0, 0, 0, .28);\n}\n.cc-msg[data-kind=\"event\"] {\n  background-image: linear-gradient(180deg, rgba(164, 188, 240, .42), rgba(130, 158, 224, .22));\n}\n.cc-vp { border-bottom: 3px solid var(--cc-p); }\n"
+}

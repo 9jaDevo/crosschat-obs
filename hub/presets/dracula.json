@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "label": "Dracula",
+  "tags": ["dark","coding","dracula","dev","purple","terminal"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"Fira Code","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#f8f8f2","name":"platform","background":"#282a36","backgroundOpacity":0.95,"accent":"#bd93f9","shadow":0.25,"twitch":"#bd93f9","youtube":"#ff7b82","kick":"#50fa7b","x":"#f8f8f2","tiktok":"#ff79c6","facebook":"#8be9fd","instagram":"#ff92d0","rumble":"#f1fa8c"},
+  "message": {"layout":"card","radius":10,"padding":10,"gap":7,"accentBar":true,"accentWidth":3,"platform":"icon"},
+  "chat": {"animationIn":"slide","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "alerts": {"animation":"pop"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  outline: 1px solid rgba(189, 147, 249, .26);\n  outline-offset: -1px;\n}\n"
+}

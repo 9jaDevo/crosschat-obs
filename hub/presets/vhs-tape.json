@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "label": "VHS Tape",
+  "tags": ["dark","retro","vhs","crt","90s","analog"],
+  "font": {"family":"\"Cascadia Mono\", Consolas, monospace","google":"IBM Plex Mono","size":18,"weight":500,"nameWeight":700,"lineHeight":1.35},
+  "colors": {"text":"#f4f6fc","name":"platform","background":"#10121a","backgroundOpacity":0.93,"accent":"#ff6670","shadow":0.2,"twitch":"#c49bff","youtube":"#ff8282","kick":"#6af587","x":"#eef2f6","tiktok":"#ff82a8","facebook":"#7db8ff","instagram":"#ff87cc","rumble":"#a9e364"},
+  "message": {"layout":"card","radius":2,"padding":10,"gap":6,"accentBar":true,"accentWidth":3,"platform":"text","timestamps":true,"emoteSize":26},
+  "chat": {"animationIn":"fade","animationOut":"fade"},
+  "featured": {"scale":1.45,"animation":"fade"},
+  "viewers": {"layout":"row","label":"REC"},
+  "alerts": {"animation":"fade"},
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 3px);\n  outline: 1px solid rgba(255, 255, 255, .18);\n  outline-offset: -1px;\n}\n.cc-name, .cc-alert-title { text-shadow: -1px 0 rgba(255, 60, 80, .55), 1px 0 rgba(60, 230, 255, .55); }\n.cc-time { white-space: nowrap; opacity: .78; }\n"
+}
